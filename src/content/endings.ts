@@ -13,7 +13,9 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
   dominion: {
     name: '지배',
     choiceText: '{contractor:을} 무릎 꿇린다',
-    when: { any: [{ bond: ['master'] }, { dominanceMin: 50, lastWordsUsedMin: 1 }] },
+    hint: '남은 마지막 한마디로 묶는다',
+    // 관계를 쥐었거나, 거역할 수 없는 말을 둘 이상 아껴 두었을 때
+    when: { any: [{ bond: ['master'] }, { lastWordsMin: 2, dominanceMin: 35 }] },
     text:
       '{name:은} 장부를 빼앗아 직접 펼쳤다. {contractor:은} 처음으로, 시늉이 아니라 진짜로 고개를 숙였다.\n\n' +
       '그날 밤 하이델의 모든 계약체가 동시에 몸을 떨었다. 천 년 만에 새로운 "첫 계약자"가 태어났다.',
@@ -29,7 +31,9 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
   severance: {
     name: '해약',
     choiceText: '계약을 끊는다',
-    when: { flags: ['faction_severance'], tierMin: { suspicion: 2 }, lastWordsUsedMin: 1 },
+    hint: '남은 마지막 한마디 하나로 끊는다',
+    // 해약파의 길을 걸었고, 끊을 말 하나를 끝까지 남겨 두었을 때
+    when: { flags: ['faction_severance'], tierMin: { suspicion: 2 }, lastWordsMin: 1 },
     text:
       '해약파가 천 년 동안 꿈꾸던 일이 일어났다. {name}의 그림자가 둘에서 하나가 되었다.\n\n' +
       '{contractor:은} 비명을 지르지 않았다. 다만 오래 웃었다. 끊어진 계약의 자리로 무엇이 흘러들어올지, 도시는 아직 모른다.',
@@ -61,5 +65,5 @@ export const FINAL_EVENT: EventDef = {
   text:
     '정산의 날이 왔다. {contractor:이} 마지막 장부를 펼쳤다. 펜촉이 {name}의 이름 위에서 멈추었다.\n\n' +
     '남은 것은, 어떻게 끝낼 것인가뿐이었다.',
-  choices: ORDER.map((id) => ({ text: ENDINGS[id].choiceText, when: ENDINGS[id].when, effects: { ending: id } })),
+  choices: ORDER.map((id) => ({ text: ENDINGS[id].choiceText, hint: ENDINGS[id].hint, when: ENDINGS[id].when, effects: { ending: id } })),
 };

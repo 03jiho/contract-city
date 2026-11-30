@@ -6,6 +6,7 @@
 import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { familyOf } from '../content/families';
+import { RANKS } from '../content/ranks';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
@@ -14,6 +15,7 @@ import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeState, LogEntry, StepResult } from '../engine/types';
 import { cardPanel, registryNo } from './endingCard';
+import { showOath } from './oath';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
@@ -203,7 +205,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     ident.append(
       el('span', 'reg num', registryNo(s.seed)),
       el('span', s.flags.includes('name_erased') ? 'name erased' : 'name', s.name),
-      el('span', 'sub', `${UI.age(s.age)} · ${STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name}`),
+      el('span', 'sub', `${UI.age(s.age)} · ${STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name} · ${RANKS[s.rank]?.name ?? ''}`),
     );
   }
 
@@ -247,13 +249,19 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
     const contract = card(UI.cardContract);
     contract.append(
-      kv(UI.contractor, `${c.name} · ${GRADE_NAMES[s.contractor.grade - 1]}`),
-      kv(UI.bond, BOND_NAMES[bondOf(s)]),
-      kv(UI.lastWord, '●'.repeat(s.lastWords) + '○'.repeat(BALANCE.lastWords - s.lastWords)),
+      kv(UI.rank, RANKS[s.rank]?.name ?? ''),
       kv(UI.district, DISTRICTS[s.district]),
+      kv(UI.contractor, c.name),
+      kv(UI.grade, s.flags.includes('appraised') ? GRADE_NAMES[s.contractor.grade - 1] : UI.unappraised),
+      kv(UI.bond, BOND_NAMES[bondOf(s)]),
     );
     const fam = familyOf(s.family);
     if (fam) contract.append(kv(UI.family, fam.name));
+    const oaths = kv(UI.lastWordFull, '');
+    oaths.classList.add('oaths');
+    const marks = oaths.querySelector('.v')!;
+    for (let i = 0; i < BALANCE.lastWords; i++) marks.append(el('span', i < s.lastWords ? 'oath-mark live' : 'oath-mark spent'));
+    contract.append(oaths);
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
 
@@ -361,7 +369,19 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       }
       if (!arrows.length && !c.lastWord && c.hint) fx.append(document.createTextNode(c.hint));
       if (fx.childNodes.length) b.append(fx);
-      b.onclick = () => after(choose(s, c.index));
+      b.onclick = () => {
+        if (!c.lastWord) return after(choose(s, c.index));
+        // 혈서: 결과를 먼저 정하고 저장한 뒤, 전면 연출을 보여 주고 나서 화면을 갱신한다
+        clearTimeout(timer);
+        clearTimeout(autoTimer);
+        const remainingBefore = s.lastWords;
+        const twistsBefore = s.twists;
+        const logFrom = s.log.length;
+        const r = choose(s, c.index);
+        persist();
+        const reaction = s.log.slice(logFrom).find((e) => e.kind === 'voice')?.text ?? '';
+        showOath({ s, command: c.text, remainingBefore, twisted: s.twists > twistsBefore, reaction }, () => after(r));
+      };
       box.append(b);
     });
     return box;

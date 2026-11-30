@@ -2,6 +2,7 @@
 // 화면과 같은 장부 콘셉트: 괘선, 붉은 여백선, 엔딩 인장, 계약체 서명란.
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS } from '../content/endings';
+import { RANKS } from '../content/ranks';
 import { BOND_NAMES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { TITLE_BY_ID } from '../engine/titles';
@@ -141,7 +142,8 @@ export function drawCard(r: LifeRecord): HTMLCanvasElement {
     ctx.fillRect(MARGIN_X + 36, 205, ctx.measureText(name).width, 5);
   }
   const c = CONTRACTORS[r.contractor];
-  text(ctx, `${UI.lifespan(r.deathAge)}  ·  ${c.name} ${GRADE_NAMES[r.grade - 1]}  ·  ${BOND_NAMES[r.bond]}`, MARGIN_X + 36, 300, 30, C.dim, { font: SANS });
+  text(ctx, `${UI.lifespan(r.deathAge)}${r.rank != null ? `  ·  ${RANKS[r.rank].name}` : ''}`, MARGIN_X + 36, 300, 30, C.dim, { font: SANS });
+  text(ctx, `${c.name} ${GRADE_NAMES[r.grade - 1]}  ·  ${BOND_NAMES[r.bond]}`, MARGIN_X + 36, 344, 26, C.faint, { font: SANS });
 
   // 엔딩 인장 (오른쪽 위, 비스듬히)
   stamp(ctx, ENDINGS[r.ending].name, W - 190, 205, 64, -0.13);

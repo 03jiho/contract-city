@@ -298,6 +298,56 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .innate-grid .t2 .lv { color: var(--ink); font-weight: 700; }
 .innate-grid .t3 .lv { color: var(--seal-ink); font-weight: 700; }
 
+/* 계층 설명 · 혈서의 내력 */
+.place-desc { margin: 0.4rem 0 0; max-width: 32rem; font-family: var(--serif); font-size: 0.9rem; color: var(--faint); }
+.birth-stage[data-step='oath'] { align-content: center; justify-items: center; gap: 1.6rem; padding: 2rem 1.4rem 5rem; text-align: center; }
+@media (min-width: 900px) { .birth-stage[data-step='oath'] { grid-template-columns: auto minmax(0, 32rem); justify-content: center; align-items: center; column-gap: 4rem; text-align: left; } }
+.emblem.palm { width: min(52vw, 13rem); }
+.lore .emblem-desc { margin-top: 0.8rem; }
+.lore .quote { margin: 1rem 0 0; padding-left: 0.9rem; border-left: 2px solid var(--seal); color: var(--seal-ink); font-size: 1.05rem; }
+.lore > :nth-child(5) { animation-delay: 1.7s; }
+.lore > :nth-child(6) { animation-delay: 2.1s; }
+.palm-art .palm { stroke: var(--dim); }
+.palm-art .oath-line { stroke-width: 3.2; }
+.palm-art .oath-line.live { stroke: var(--seal-ink); filter: drop-shadow(0 0 4px rgba(224, 100, 79, 0.7)); }
+.palm-art .oath-line.spent { stroke: var(--rule-2); stroke-dasharray: 0.04 0.03 !important; stroke-dashoffset: 0 !important; animation: none !important; }
+.palm-art .oath-line.burn { stroke: #ffb199; filter: drop-shadow(0 0 10px #ff6a4d); animation: burn 1.3s ease-in forwards !important; stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes burn { 0% { stroke-dashoffset: 0; opacity: 1; } 60% { stroke: #fff1e6; } 100% { stroke-dashoffset: -1; opacity: 0.2; } }
+
+/* 혈서 마크 (상태 카드) */
+.kv.oaths .v { display: flex; gap: 0.35rem; align-items: center; }
+.oath-mark { display: inline-block; width: 1.1rem; height: 3px; transform: rotate(-12deg); }
+.oath-mark.live { background: var(--seal-ink); box-shadow: 0 0 6px rgba(224, 100, 79, 0.6); }
+.oath-mark.spent { background: var(--rule-2); }
+
+/* 혈서 연출 (전면) */
+.oath-overlay {
+  position: fixed; inset: 0; z-index: 50; cursor: pointer; user-select: none;
+  display: grid; align-content: center; justify-items: center; gap: 1.2rem; padding: 2rem 1.4rem 4rem; text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(110, 30, 22, 0.55), rgba(10, 8, 7, 0.97) 60%), #0b0909;
+  animation: ink 0.4s ease both;
+}
+.oath-label { margin: 0; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--seal-ink); }
+.oath-palm { width: min(44vw, 12rem); color: var(--ink); }
+.oath-command { margin: 0; max-width: 34rem; font-family: var(--serif); font-weight: 700; font-size: clamp(1.5rem, 4.6vw, 2.4rem); line-height: 1.4; color: #fff1e6; opacity: 0; transform: scale(1.08); transition: opacity 0.7s, transform 0.9s; text-shadow: 0 0 24px rgba(255, 106, 77, 0.45); }
+.oath-overlay.s2 .oath-command { opacity: 1; transform: none; }
+.oath-overlay.s1 { animation: quake 0.5s ease 0s 1; }
+.oath-answer { display: grid; justify-items: center; gap: 0.6rem; max-width: 32rem; opacity: 0; transition: opacity 0.8s; }
+.oath-overlay.s3 .oath-answer { opacity: 1; }
+.oath-sigil { width: 6.5rem; }
+.oath-sigil .motif { stroke: var(--seal-ink); stroke-width: 2.4; }
+.oath-sigil .shadow-own { stroke: var(--dim); }
+.oath-sigil .shadow-other { stroke: var(--seal); }
+.oath-words p { margin: 0.3rem 0; }
+.oath-voice { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--voice); }
+.oath-verdict { font-size: 0.85rem; color: var(--ink); }
+.oath-verdict.twisted { color: var(--seal-ink); }
+.oath-class { font-family: var(--serif); font-size: 0.9rem; color: var(--dim); }
+.oath-last { font-family: var(--serif); font-size: 0.9rem; color: var(--seal-ink); font-weight: 700; }
+.oath-left { font-size: 0.72rem; color: var(--faint); }
+@keyframes quake { 0%, 100% { transform: none; } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -2px); } 60% { transform: translate(-2px, 2px); } 80% { transform: translate(2px, -1px); } }
+.no-motion .oath-command, .no-motion .oath-answer { opacity: 1; transform: none; }
+
 /* 선이 그려지는 애니메이션: path에 pathLength="1" */
 .draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease forwards; }
 .skyline .draw path { animation-duration: 1.1s; }

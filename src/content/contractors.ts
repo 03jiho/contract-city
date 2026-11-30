@@ -13,6 +13,8 @@ export interface ContractorDef {
   takes: string;
   prefers: Partial<Record<TraitId, number>>;
   innate: Partial<Record<TraitId, number>>; // 타고난 기질에 더해지는 값
+  /** 혈서를 받았을 때: 친화도 변화와 반응 대사 (지켰을 때 / 비틀었을 때) */
+  oath: { affinity: number; obey: string[]; twist: string[] };
   twistMod: number;
   lines: {
     approve: string[];
@@ -27,6 +29,11 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     name: '악마', nature: '거래에 정직하고 잔혹하다', gives: '욕망의 성취', takes: '감정과 관계',
     prefers: { ambition: 1, cold: 1, compassion: -0.5 },
     innate: { ambition: 6, cold: 4 },
+    oath: {
+      affinity: 4, // 계약에 정직한 악마는 피로 쓴 명령을 존중한다
+      obey: ['"거래는 거래다. 지켜 주마."', '"좋다. 피로 쓴 글씨는 나도 거스를 수 없지."'],
+      twist: ['"말한 그대로 했다. 말하지 않은 것까지 지켜 줄 의무는 없지."', '"문구를 꼼꼼히 읽었어야지, 계약자."'],
+    },
     twistMod: -0.15, // 거래에 정직하다
     lines: {
       approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
@@ -50,6 +57,11 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     name: '망령', nature: '집착하며 곁을 떠나지 않는다', gives: '기억과 통찰', takes: '시간과 수명',
     prefers: { devotion: 1, suspicion: 1, impulse: -0.5 },
     innate: { devotion: 6, suspicion: 4 },
+    oath: {
+      affinity: -6, // 집착하는 망령은 명령받는 것을 상처로 여긴다
+      obey: ['"…네가 원한다면."', '"명령하지 않아도 들어줬을 텐데."'],
+      twist: ['"놓으라고 했지. 그래서 다른 곳을 붙잡았다."', '"네가 밀어낼수록, 나는 더 깊이 남는다."'],
+    },
     twistMod: 0,
     lines: {
       approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
@@ -72,6 +84,11 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     name: '정령', nature: '무심하고 선악을 모른다', gives: '신체 능력', takes: '감각',
     prefers: { impulse: 1, cold: 0.5, suspicion: -0.5 },
     innate: { impulse: 6, cold: 4 },
+    oath: {
+      affinity: 0, // 무심한 정령에게 명령은 바람의 방향일 뿐
+      obey: ['"알았다."', '"바람이 방향을 바꾼다."'],
+      twist: ['"그렇게 했다. 그다음은 모른다."', '"말은 지켰다. 마음은 몰랐다."'],
+    },
     twistMod: 0.05,
     lines: {
       approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
@@ -93,6 +110,11 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     name: '신의 잔재', nature: '숭배를 원한다', gives: '기적', takes: '자유의지',
     prefers: { devotion: 1, compassion: 0.5, suspicion: -1 },
     innate: { devotion: 5, compassion: 5 },
+    oath: {
+      affinity: -10, // 신에게 명령하는 것은 신성모독이다
+      obey: ['"신에게 명령하다니. 이번만은 들어주마."', '"너의 피가 기도보다 크게 울렸다."'],
+      twist: ['"뜻대로 되었다. 다만 그것은 나의 뜻이었다."', '"기적에는 대가가 따른다고 했을 텐데."'],
+    },
     twistMod: 0.1,
     lines: {
       approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
@@ -115,6 +137,11 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     name: '굶주린 것', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
     prefers: { ambition: 0.5, impulse: 0.5, cold: 0.5, devotion: 0.5 },
     innate: { impulse: 5, ambition: 5 },
+    oath: {
+      affinity: 6, // 굶주린 것은 피 냄새를 좋아한다
+      obey: ['(피 냄새를 맡는 소리) "…알았어."', '"피. 맛있다. 들어줄게."'],
+      twist: ['"말한 건 안 먹었어. 옆에 있던 걸 먹었지."', '"배고팠어."'],
+    },
     twistMod: 0.3,
     lines: {
       approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],
@@ -134,4 +161,4 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   },
 };
 
-export const GRADE_NAMES = ['최하등급', '하등급', '중등급', '상등급', '특등급'];
+export const GRADE_NAMES = ['최하등급', '하등급', '중등급', '상등급', '특등급', '규격 외'];

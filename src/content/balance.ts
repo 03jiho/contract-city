@@ -1,5 +1,5 @@
 // 밸런스 계수. 숫자 조정은 여기서만. 바꾼 뒤에는 npm run sim 으로 분포를 확인할 것.
-import type { District, Stage, TraitId } from '../engine/types';
+import type { Stage, TraitId } from '../engine/types';
 
 export const BALANCE = {
   /** [a, b, k]: a가 오르면 b가 (상승량 × k)만큼, b가 오르면 a가 깎인다 */
@@ -11,10 +11,8 @@ export const BALANCE = {
   startTrait: [4, 20] as [number, number], // 무작위 바탕. 여기에 구역·가문·계약체 기질이 더해진다
   /** 모든 성향 변화량에 곱하는 배율. 이벤트 수가 늘면 낮출 것 */
   traitGain: 2,
-  /** 계약 등급 1~5 출현 가중치 */
-  gradeWeights: [30, 30, 20, 13, 7],
-  /** 등급별 태어나는 구역 */
-  districtByGrade: ['well', 'ash', 'registry', 'gilded', 'gilded'] as District[],
+  /** 재능(계약 등급) 1~6 출현 가중치. 6 = 규격 외(이레귤러). 계층과 무관하게 정해진다 */
+  gradeWeights: [28, 28, 22, 13, 7, 2],
   /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
   fillersBetween: [1, 3] as [number, number], // 한 줄마다 한 해씩 흐른다
 
@@ -30,8 +28,10 @@ export const BALANCE = {
   voiceThreshold: 4, // 한 번에 친화도가 이만큼 움직이면 계약체가 한마디 할 수 있다
   voiceChance: 0.6,
 
-  // 마지막 한마디
+  // 혈서 (코드 이름 lastWord)
   lastWords: 3,
+  /** 혈서는 피로 쓴다: n번째로 쓸 때 치르는 대가 */
+  oathToll: [6, 10, 16],
   lastWordDominance: 15, // 쓸 때마다 주도권 +
   twistBase: 0.35, // 뒤틀릴 확률 = base - 친화도 × perAffinity + 계약체 보정
   twistPerAffinity: 0.003,

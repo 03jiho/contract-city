@@ -16,6 +16,10 @@ export function matches(s: LifeState, c?: Condition): boolean {
   if (c.titles && !c.titles.some((t) => s.titles.includes(t))) return false;
   if (c.notTitles?.some((t) => s.titles.includes(t))) return false;
   if (c.bond && !c.bond.includes(bondOf(s))) return false;
+  if (c.rankMin != null && s.rank < c.rankMin) return false;
+  if (c.rankMax != null && s.rank > c.rankMax) return false;
+  if (c.gradeMin != null && s.contractor.grade < c.gradeMin) return false;
+  if (c.gradeMax != null && s.contractor.grade > c.gradeMax) return false;
   if (c.treasure && (!s.treasure || !c.treasure.includes(s.treasure))) return false;
   if (c.affinityMin != null && s.affinity < c.affinityMin) return false;
   if (c.dominanceMin != null && s.dominance < c.dominanceMin) return false;

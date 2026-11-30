@@ -6,6 +6,9 @@ import { youngAdult } from './young-adult';
 import { midlife } from './midlife';
 import { elder } from './elder';
 import { special } from './special';
+import { more } from './more';
+import { society } from './society';
+import { kinds } from './kinds';
 
 export { FILLERS } from './filler';
-export const EVENTS: EventDef[] = [...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special];
+export const EVENTS: EventDef[] = [...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds];

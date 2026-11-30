@@ -5,7 +5,9 @@ import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS, FINAL_EVENT } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
+import { GUARD_EVENTS } from '../content/guards';
 import { NAMES } from '../content/names';
+import { MAX_RANK, RANKS } from '../content/ranks';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { affinityFromTraits, bondOf } from './affinity';
@@ -18,11 +20,11 @@ import type {
   ContractorKind, Effects, EndingId, EventDef, LifeState, LogKind, StepResult, Traits, VisibleChoice,
 } from './types';
 
-const byId = new Map([...EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
+const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
 export const ENGINE_FLAGS = ['abandoned', 'treasure_lost'];
 
@@ -50,6 +52,7 @@ export function fill(s: LifeState, text: string): string {
     grade: GRADE_NAMES[s.contractor.grade - 1],
     treasure: s.treasure ? TREASURES[s.treasure] : UI.nothing,
     family: familyOf(s.family)?.name ?? UI.someFamily,
+    rank: RANKS[s.rank]?.name ?? '',
   };
   return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
     const v = values[key];
@@ -69,9 +72,13 @@ export function newLife(seed: number, name?: string): LifeState {
   const r = { rng: seed | 0 };
   const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
   const kind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
+  // 재능(등급)과 계층은 따로 정해진다. 재능은 소년기 감정식에서야 드러난다.
   const grade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
-  const district = BALANCE.districtByGrade[grade - 1];
-  const family = pick(r, FAMILIES[district]);
+  const rank = weightedPick(r, RANKS.map((_, i) => i), (i) => RANKS[i].weight) ?? 2;
+  const district = RANKS[rank].district;
+  // 같은 계층의 가문, 없으면 같은 구역에서 계층이 가장 가까운 가문
+  const near = Math.min(...FAMILIES[district].map((f) => Math.abs(f.rank - rank)));
+  const family = pick(r, FAMILIES[district].filter((f) => Math.abs(f.rank - rank) === near));
   // 타고난 기질: 무작위 바탕 + 구역 + 가문 + 계약체 (상쇄 없이 그대로 더한다)
   for (const bias of [DISTRICT_TEMPERAMENT[district], family.traits, CONTRACTORS[kind].innate]) {
     for (const [t, v] of Object.entries(bias)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
@@ -83,6 +90,7 @@ export function newLife(seed: number, name?: string): LifeState {
     traits,
     contractor: { kind, grade },
     district,
+    rank,
     family: family.id,
     treasure: null,
     titles: [], titlesEver: [],
@@ -118,22 +126,38 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
 }
 
 function lose(s: LifeState, what: string) {
-  s.losses.push(what);
-  log(s, 'change', `${UI.lost} · ${what}`);
+  const text = fill(s, what);
+  s.losses.push(text);
+  log(s, 'change', `${UI.lost} · ${text}`);
 }
 
-/** 대가를 치른다. 100에 닿으면 조기 정산. */
+/**
+ * 대가를 치른다(음수면 덜어낸다).
+ * 가장 아끼는 것이 걷힐 때, 대가가 100에 닿을 때: 마지막 한마디가 남아 있으면
+ * "지키기" 장면(s.guard)을 끼워 넣고, 없으면 그대로 걷힌다 / 조기 정산.
+ */
 function payToll(s: LifeState, amount: number): StepResult | null {
   let a = amount;
-  if (s.flags.includes('abandoned')) a *= BALANCE.abandonedTollMult;
-  if (s.flags.includes('double_burden')) a *= 2;
+  if (a > 0 && s.flags.includes('abandoned')) a *= BALANCE.abandonedTollMult;
+  if (a > 0 && s.flags.includes('double_burden')) a *= 2;
   s.toll = clamp(s.toll + a, 0, 100);
-  if (s.toll >= BALANCE.treasureTakenAt && s.treasure && !s.flags.includes('treasure_lost')) {
-    s.flags.push('treasure_lost');
-    log(s, 'event', fill(s, UI.treasureTaken));
-    lose(s, TREASURES[s.treasure]);
+  const canGuard = s.lastWords > 0;
+  if (s.toll >= 100) {
+    if (canGuard) {
+      s.guard = 'g_death';
+      return null;
+    }
+    return finish(s, 'settlement', true);
   }
-  return s.toll >= 100 ? finish(s, 'settlement', true) : null;
+  if (s.toll >= BALANCE.treasureTakenAt && s.treasure && !s.flags.includes('treasure_lost') && !s.flags.includes('treasure_guarded')) {
+    if (canGuard) s.guard ??= 'g_treasure';
+    else {
+      s.flags.push('treasure_lost');
+      log(s, 'event', fill(s, UI.treasureTaken));
+      lose(s, TREASURES[s.treasure]);
+    }
+  }
+  return null;
 }
 
 /** 계약체의 한마디. 이번 생에 이미 한 말은 되풀이하지 않는다. 남은 말이 없으면 침묵. */
@@ -186,6 +210,16 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   for (const f of fx.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
   if (fx.unflags) s.flags = s.flags.filter((f) => !fx.unflags!.includes(f));
   if (fx.district) s.district = fx.district;
+  if (fx.rank || fx.rankAtLeast != null) {
+    let next = s.rank + (fx.rank ?? 0);
+    if (fx.rankAtLeast != null) next = Math.max(next, fx.rankAtLeast);
+    next = clamp(next, 0, MAX_RANK);
+    if (next !== s.rank) {
+      log(s, 'change', `${UI.rank} · ${RANKS[s.rank].name} → ${RANKS[next].name}`);
+      s.rank = next;
+      if (!fx.district) s.district = RANKS[next].district;
+    }
+  }
   if (fx.lose) lose(s, fx.lose);
   // 친화도가 크게 움직이면 계약체가 반응한다
   const moved = s.affinity - affinityBefore;
@@ -226,6 +260,12 @@ function present(s: LifeState, ev: EventDef): StepResult {
 export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
   if (s.awaiting) return 'choice';
+  if (s.guard) {
+    // 큰 대가가 걷히려는 순간: 마지막 한마디로 지킬지 묻는다
+    const g = byId.get(s.guard)!;
+    s.guard = null;
+    return present(s, g);
+  }
 
   const stage = STAGES[s.stageIndex];
   if (s.fillerDue > 0) {
@@ -283,22 +323,35 @@ export function choose(s: LifeState, index: number): StepResult {
 
   let effects = c.effects;
   let result = c.result;
+  let oath: { twisted: boolean; cost: number } | null = null;
   if (c.lastWord) {
-    // 마지막 한마디: 거역 불가한 명령. 다만 계약의 해석은 계약체의 몫이다.
+    // 혈서: 거역 불가한 명령. 피로 쓰므로 쓸 때마다 대가가 커지고, 해석은 계약체의 몫이다.
+    const kind = s.contractor.kind;
+    const byKind = c.lastWord.byKind?.[kind];
     log(s, 'choice', `「${UI.lastWord}」 ${fill(s, c.text)}`);
+    const nth = BALANCE.lastWords - s.lastWords; // 0, 1, 2번째
     s.lastWords--;
     s.dominance = clamp(s.dominance + BALANCE.lastWordDominance, -100, 100);
-    const p = BALANCE.twistBase - s.affinity * BALANCE.twistPerAffinity + CONTRACTORS[s.contractor.kind].twistMod;
-    if (rand(s) < p) {
+    if (!s.flags.includes('abandoned')) s.affinity = clamp(s.affinity + CONTRACTORS[kind].oath.affinity, 0, 100);
+    const p = BALANCE.twistBase - s.affinity * BALANCE.twistPerAffinity + CONTRACTORS[kind].twistMod;
+    const twisted = rand(s) < p;
+    if (twisted) {
       s.twists++;
-      effects = c.lastWord.twisted;
-      result = c.lastWord.twistedResult;
-    }
+      effects = byKind?.twisted ?? c.lastWord.twisted;
+      result = byKind?.twistedResult ?? c.lastWord.twistedResult;
+    } else if (byKind?.result) result = byKind.result;
+    oath = { twisted, cost: BALANCE.oathToll[nth] ?? 0 };
   } else {
     log(s, 'choice', fill(s, c.text));
   }
   if (result) log(s, 'result', fill(s, result));
-  return applyEffects(s, effects);
+  if (oath) {
+    speak(s, oath.twisted ? CONTRACTORS[s.contractor.kind].oath.twist : CONTRACTORS[s.contractor.kind].oath.obey);
+    log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid}`);
+  }
+  const r = applyEffects(s, effects);
+  if (r !== 'continue' || !oath) return r;
+  return payToll(s, oath.cost) ?? 'continue'; // 피의 대가 (죽음에 이르면 남은 혈서로 지킬 수 있다)
 }
 
 /** 테스트·시뮬용: 정책 함수로 선택하며 끝까지 진행. maxSteps 초과 = 데드엔드. */

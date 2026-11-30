@@ -1,6 +1,7 @@
 // 콘텐츠 정적 검증: npm run check
 import { STAGES } from '../src/content/balance';
 import { ENDINGS, FINAL_EVENT } from '../src/content/endings';
+import { GUARD_EVENTS } from '../src/content/guards';
 import { EVENTS, FILLERS } from '../src/content/events';
 import { ENGINE_FLAGS, PLACEHOLDERS } from '../src/engine/life';
 import { inStage } from '../src/engine/select';
@@ -20,7 +21,7 @@ const texts: [string, string][] = [];
 const conds: [string, Condition][] = [];
 const effects: Effects[] = [];
 
-for (const e of EVENTS) {
+for (const e of [...EVENTS, ...GUARD_EVENTS]) {
   texts.push([e.id, e.text]);
   if (e.when) conds.push([e.id, e.when]);
   e.weightMods?.forEach((m) => conds.push([e.id, m.when]));

@@ -158,6 +158,7 @@ function spiral(): string {
 }
 
 const MOTIFS: Record<CrestMotif, string[]> = {
+  crown: ['M58 132L52 72L80 100L100 58L120 100L148 72L142 132Z', 'M58 146H142', circ(100, 120, 6)],
   key: [circ(100, 68, 18), 'M100 86V152', 'M100 132H120', 'M100 146H114'],
   scale: ['M100 48V150', 'M84 150H116', 'M58 70H142', 'M58 70L46 108M58 70L70 108', 'M42 108Q58 124 74 108Z', 'M142 70L130 108M142 70L154 108', 'M126 108Q142 124 158 108Z'],
   moon: ['M118 50A52 52 0 1 0 118 150A42 42 0 1 1 118 50Z', 'M138 78l4 0', 'M146 96l3 0'],
@@ -211,4 +212,22 @@ export function sigilSvg(kind: ContractorKind): string {
     line(ell(84, 180, 42, 6), 6, 'class="shadow-own"') +
     line(ell(118, 183, 42, 6), 8, 'class="shadow-other"');
   return svg('0 0 200 200', body, 'sigil-art');
+}
+
+// ── 혈서: 손바닥과 세 줄 ────────────────────────────────────
+const PALM =
+  'M62 232L60 146Q58 124 64 112L64 62Q64 50 73 50Q82 50 82 62L82 104L84 42Q84 30 93 30Q102 30 102 42L102 100L104 36Q104 24 113 24Q122 24 122 36L122 102L124 48Q124 36 133 36Q142 36 142 48L142 124L152 98Q158 86 166 92Q173 98 167 112L148 160Q142 200 132 232Z';
+const OATH_LINES = ['M72 150Q100 138 134 146', 'M70 170Q102 160 138 168', 'M74 190Q104 182 132 190'];
+
+/**
+ * 손바닥에 그어진 혈서 세 줄.
+ * remaining = 아직 남은 줄 수, burning = 지금 타오르는 줄의 순번(없으면 -1)
+ */
+export function palmSvg(remaining: number, burning = -1): string {
+  const used = OATH_LINES.length - remaining; // 앞에서부터 쓴 줄
+  const lines = OATH_LINES.map((d, i) => {
+    const cls = i === burning ? 'oath-line burn' : i < used ? 'oath-line spent' : 'oath-line live';
+    return line(d, 6 + i * 2, `class="${cls}"`);
+  }).join('');
+  return svg('0 0 220 250', line(PALM, 0, 'class="palm"') + lines, 'palm-art');
 }

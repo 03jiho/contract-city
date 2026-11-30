@@ -21,6 +21,7 @@ export interface LifeRecord {
   titles: string[]; // 마지막에 지닌 칭호
   bond: BondStage;
   losses: number;
+  rank?: number; // 마지막 계층 (이전 기록에는 없음)
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -66,7 +67,7 @@ function migrate(raw: Partial<SaveData>): SaveData {
     version: VERSION,
     settings: { ...base.settings, ...raw.settings },
     // 엔진 필드가 바뀌어 깨진 저장은 버린다 (진행 중인 한 판만 잃음)
-    current: raw.current && Array.isArray(raw.current.log) && raw.current.traits ? raw.current : null,
+    current: raw.current && Array.isArray(raw.current.log) && raw.current.traits && typeof raw.current.rank === 'number' ? raw.current : null,
     codex: { ...base.codex, ...raw.codex }, // M5 이전 저장에는 없음 → 빈 도감
     history: Array.isArray(raw.history) ? raw.history : [],
   };
@@ -90,6 +91,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     titles: [...s.titles],
     bond: bondOf(s),
     losses: s.losses.length,
+    rank: s.rank,
   };
   const add = (arr: string[], items: string[]) => {
     for (const i of items) if (!arr.includes(i)) arr.push(i);

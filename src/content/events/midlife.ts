@@ -18,15 +18,6 @@ export const midlife: EventDef[] = [
         result: '목소리가 돌아왔다. 대신 무엇이 사라졌는지는, 끝내 알아내지 못했다.',
       },
       {
-        text: '명령한다. "목소리를 돌려놓아라."',
-        effects: { traits: { devotion: 8 } },
-        result: '목소리가 돌아왔다. 대가를 묻는 이는 없었다.',
-        lastWord: {
-          twisted: { traits: { devotion: 8, cold: 4 }, toll: 6 },
-          twistedResult: '목소리가 돌아왔다. 다만 그 사람이 입을 열 때마다 들리는 것은 {contractor}의 목소리였다.',
-        },
-      },
-      {
         text: '그대로 둔다',
         effects: { traits: { cold: 7 } },
         result: '얼굴만 남은 사람과 함께 사는 일에도 사람은 익숙해진다.',
@@ -110,15 +101,6 @@ export const midlife: EventDef[] = [
         text: '{contractor}에게 기적을 청한다',
         effects: { traits: { compassion: 6 }, affinity: 5, dominance: -8, toll: 8 },
         result: '열병은 {name}의 골목에서만 멈추었다. 대가는 다음 날 아침 청구되었다.',
-      },
-      {
-        text: '명령한다. "모두 낫게 하라."',
-        effects: { traits: { compassion: 8 }, flags: ['plague_cured'] },
-        result: '열병은 씻은 듯이 나았다. 우물가에서 처음으로 웃음소리가 들렸다.',
-        lastWord: {
-          twisted: { traits: { compassion: 4 }, toll: 10, lose: '골목 사람들의 기억 속 자신', flags: ['plague_cured'] },
-          twistedResult: '열병은 씻은 듯이 나았다. 다음 날, 골목의 누구도 {name:을} 알아보지 못했다. 병과 함께, {name}에 대한 기억도 낫게 한 것이다.',
-        },
       },
       {
         text: '문을 걸어 잠근다',

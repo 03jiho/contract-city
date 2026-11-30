@@ -3,12 +3,13 @@
 import { CONTRACTORS } from '../content/contractors';
 import { FAMILIES, STREETS, familyOf } from '../content/families';
 import { NAMES } from '../content/names';
+import { RANKS } from '../content/ranks';
 import { DISTRICTS, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { josa, newLife } from '../engine/life';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { District, LifeState } from '../engine/types';
-import { crestSvg, sigilSvg, skylineSvg, strataSvg } from './art';
+import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
 
 const ORDER: District[] = ['gilded', 'registry', 'ash', 'well'];
 const SEASONS = ['봄', '여름', '가을', '겨울'];
@@ -51,7 +52,8 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     const label = el('p', 'birth-label num', UI.birthPlace);
     const name = el('h1', 'place-name');
     const sub = el('p', 'place-sub');
-    head.append(label, name, sub);
+    const desc = el('p', 'place-desc');
+    head.append(label, name, sub, desc);
     const sky = el('div', 'skyline');
     stage.append(strata, head, sky);
 
@@ -63,7 +65,8 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     const land = () => {
       highlight(s.district);
       name.classList.add('landed');
-      sub.textContent = `${address} · ${dateLine}`;
+      sub.textContent = `${RANKS[s.rank].name} · ${address} · ${dateLine}`;
+      desc.textContent = RANKS[s.rank].desc;
       sky.innerHTML = skylineSvg(s.district, seed);
       busy = false;
       hint.hidden = false;
@@ -135,7 +138,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     art.innerHTML = crestSvg(family.crest);
     const text = el('div', 'emblem-text');
     text.append(
-      el('p', 'birth-label num', `${UI.family} · ${DISTRICTS[s.district]}`),
+      el('p', 'birth-label num', `${UI.family} · ${RANKS[s.rank].name}`),
       el('h1', '', family.name),
       el('p', 'emblem-name', s.name),
       el('p', 'emblem-desc', family.desc),
@@ -158,6 +161,18 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
       el('p', 'emblem-desc', `${c.nature}. ${josa(c.gives, '을')} 주고, ${josa(c.takes, '을')} 걷어 간다.`),
       innate(),
     );
+    stage.append(art, text);
+  }
+
+  // ── 5. 혈서의 내력
+  function oathLore() {
+    stage.dataset.step = 'oath';
+    stage.innerHTML = '';
+    const art = el('div', 'emblem palm');
+    art.innerHTML = palmSvg(3);
+    const text = el('div', 'emblem-text lore');
+    text.append(el('p', 'birth-label num', UI.lastWordFull), el('h1', '', UI.oathLoreTitle));
+    UI.oathLore.forEach((para, i) => text.append(el('p', i === 1 ? 'emblem-lead quote' : 'emblem-desc', para)));
     stage.append(art, text);
     hint.textContent = UI.birthHintLast;
   }
@@ -183,7 +198,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     return box;
   }
 
-  const steps = [place, naming, lineage, contract];
+  const steps = [place, naming, lineage, contract, oathLore];
 
   function next() {
     if (busy) return;

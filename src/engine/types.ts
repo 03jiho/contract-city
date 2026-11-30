@@ -22,6 +22,10 @@ export interface Condition {
   titles?: string[]; // 하나라도 보유
   notTitles?: string[];
   bond?: BondStage[];
+  rankMin?: number; // 계층 (content/ranks.ts)
+  rankMax?: number;
+  gradeMin?: number; // 재능(계약 등급) 1~6
+  gradeMax?: number;
   treasure?: TreasureId[];
   affinityMin?: number;
   dominanceMin?: number;
@@ -45,6 +49,8 @@ export interface Effects {
   flags?: string[];
   unflags?: string[];
   district?: District;
+  rank?: number; // 계층 오르내림 (구역도 따라 바뀐다)
+  rankAtLeast?: number; // 이 계층 아래라면 끌어올린다
   ending?: EndingId;
   death?: boolean; // 조기 사망 → 정산
 }
@@ -57,7 +63,12 @@ export interface ChoiceDef {
   result?: string;
   next?: string;
   /** 마지막 한마디 선택지. 남은 횟수가 있을 때만 보이고, 일정 확률로 twisted가 대신 적용된다 */
-  lastWord?: { twisted: Effects; twistedResult: string };
+  lastWord?: {
+    twisted: Effects;
+    twistedResult: string;
+    /** 계약체마다 다른 이행/뒤틀림 */
+    byKind?: Partial<Record<ContractorKind, { result?: string; twisted?: Effects; twistedResult?: string }>>;
+  };
 }
 
 export interface EventDef {
@@ -98,6 +109,7 @@ export interface TitleDef {
 export interface EndingDef {
   name: string;
   choiceText: string;
+  hint?: string;
   when?: Condition;
   text: string;
 }
@@ -126,6 +138,7 @@ export interface LifeState {
   traits: Traits;
   contractor: { kind: ContractorKind; grade: number };
   district: District;
+  rank: number; // 계층 0~9
   family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];
@@ -139,6 +152,7 @@ export interface LifeState {
   flags: string[];
   seen: string[];
   pendingNext: string | null;
+  guard?: string | null; // 끼어들 마지막 한마디 장면 (content/guards.ts)
   awaiting: string | null; // 선택을 기다리는 이벤트 id
   exhausted: number; // 후보가 없어 filler로 때운 슬롯 수
   log: LogEntry[];

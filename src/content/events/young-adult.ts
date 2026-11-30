@@ -54,14 +54,15 @@ export const youngAdult: EventDef[] = [
   {
     id: 'ya_adoption',
     stage: 'youngAdult',
-    weightMods: [{ when: { tierMin: { ambition: 2 } }, x: 3 }],
+    // 회랑의 양자는 아무나 되지 못한다: 재능이 눈에 띄거나 야망이 짙어야 한다
+    when: { rankMin: 3, rankMax: 6, any: [{ gradeMin: 4 }, { tierMin: { ambition: 2 } }] },
     text:
       '금빛 회랑의 한 가문이 {name:을} 양자로 들이겠다는 서신을 보냈다.\n\n' +
       '조건은 하나였다. 낳아준 이들의 이름을 다시는 입에 올리지 말 것.',
     choices: [
       {
         text: '서신에 서명한다',
-        effects: { traits: { ambition: 10, devotion: -5 }, district: 'gilded', flags: ['adopted'] },
+        effects: { traits: { ambition: 10, devotion: -5 }, rankAtLeast: 7, flags: ['adopted'] },
         result: '새 이름의 첫 글자를 쓰던 날, 어머니의 얼굴이 잠깐 떠올랐다가 사라졌다.',
       },
       {

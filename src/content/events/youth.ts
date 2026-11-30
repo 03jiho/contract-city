@@ -10,22 +10,37 @@ export const youth: EventDef[] = [
     text:
       '계약 감정식 날, 계약소의 감정관은 {name}의 손목에 차가운 은침을 꽂았다. 피 한 방울이 유리판 위에서 천천히 모양을 바꾸었다.\n\n' +
       '감정관이 등급을 읽어 내렸다. "{grade}." 장내의 시선이 한꺼번에 {name}에게 쏠렸다.\n\n' +
-      '감정식이 끝나면, 모두가 갈 길을 정해야 했다.',
+      '{rank}의 아이에게 감정식은 갈림길이다. 이날 정한 길이 남은 생의 계단이 된다.',
     choices: [
       {
         text: '계약소의 견습 감정관이 되겠다',
-        effects: { traits: { ambition: 5, suspicion: 4 }, district: 'registry', flags: ['path_registry'] },
+        // 골목 장인 이상이거나, 재능이 상등급 이상이어야 계약소가 받아 준다
+        when: { rankMax: 5, any: [{ rankMin: 3 }, { gradeMin: 4 }] },
+        effects: { traits: { ambition: 5, suspicion: 4 }, rankAtLeast: 4, flags: ['path_registry', 'appraised'] },
         result: '감정관은 피 묻은 유리판을 닦으며 말했다. "여기선 남의 계약을 읽는 법을 배우게 될 거다. 네 것도 포함해서."',
       },
       {
         text: '골목으로 돌아가 스스로 살 길을 찾겠다',
-        effects: { traits: { impulse: 5, cold: 3 }, district: 'ash', flags: ['path_alley'] },
+        when: { rankMax: 3 },
+        effects: { traits: { impulse: 5, cold: 3 }, flags: ['path_alley', 'appraised'] },
         result: '등 뒤에서 누군가 혀를 찼다. {contractor:은} 즐거워 보였다.',
+      },
+      {
+        text: '회랑의 사관학교에 들어간다',
+        when: { rankMin: 6 },
+        effects: { traits: { ambition: 5, impulse: 3 }, flags: ['path_academy', 'appraised'] },
+        result: '사관학교의 문은 등급표 순서대로 열렸다. {name}의 이름이 몇 번째에 불렸는지, 모두가 기억했다.',
+      },
+      {
+        text: '가문의 정치에 발을 들인다',
+        when: { rankMin: 6 },
+        effects: { traits: { cold: 4, suspicion: 4 }, flags: ['path_court', 'appraised'] },
+        result: '첫 연회에서 배운 것은 웃는 법이었다. 웃으면서 상대의 계약체 크기를 재는 법.',
       },
       {
         text: '가족 곁에 남겠다',
         hint: HINT,
-        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['path_family'] },
+        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['path_family', 'appraised'] },
         result: '어머니는 아무것도 묻지 않고 {name}의 손을 잡았다. 그 손이 생각보다 작았다.',
       },
     ],
@@ -41,16 +56,6 @@ export const youth: EventDef[] = [
         text: '모른 척한다',
         effects: { traits: { cold: 8 }, affinity: 8 },
         result: '친구는 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
-      },
-      {
-        text: '명령한다. "친구를 지켜라."',
-        effects: { traits: { compassion: 5, devotion: 5 }, flags: ['friend_saved'] },
-        result: '감찰관의 장부에서 친구의 이름이 사라졌다. 처음부터 없었던 것처럼.',
-        lastWord: {
-          twisted: { traits: { compassion: 5, cold: 5 }, flags: ['friend_saved', 'friend_forgot'], toll: 5, lose: '친구의 기억 속 자신' },
-          twistedResult:
-            '친구는 무사했다. 다만 다음 날, 친구는 {name:을} 처음 보는 사람처럼 바라보았다. 지켜달라고 했지, 기억해달라고는 하지 않았으니까.',
-        },
       },
       {
         text: '친구를 감싼다',

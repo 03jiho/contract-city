@@ -132,13 +132,10 @@ export const special: EventDef[] = [
       '"계약은 실로 엮여 있다. 한 가닥만 끊어보아라. 마지막 한마디로."',
     choices: [
       {
-        text: '명령한다. "한 가닥만 끊어라."',
-        effects: { traits: { suspicion: 6 }, dominance: 12, flags: ['severance_thread'] },
-        result: '실이 끊어지는 소리는 아주 작았다. {contractor:이} 처음으로 움찔했다.',
-        lastWord: {
-          twisted: { traits: { suspicion: 4 }, toll: 8, flags: ['severance_thread'], lose: '가장 오래된 인연 하나' },
-          twistedResult: '실은 끊어졌다. 다만 끊어진 것은 {contractor}와의 실이 아니라, 다른 누군가와 이어져 있던 실이었다.',
-        },
+        text: '실 한 가닥을 직접 끊어 본다',
+        hint: '이 선택은 마음에 흔적을 남긴다',
+        effects: { traits: { suspicion: 6, impulse: 3 }, dominance: 8, flags: ['severance_thread'] },
+        result: '실이 끊어지는 소리는 아주 작았다. {contractor:이} 처음으로 움찔했다. 사제가 속삭였다. "진짜는 정산의 날에 끊는다. 그때까지 한마디를 아껴 두어라."',
       },
       {
         text: '아직은 때가 아니다',
@@ -219,7 +216,7 @@ export const special: EventDef[] = [
     choices: [
       {
         text: '자리를 차지한다',
-        effects: { traits: { ambition: 8 }, district: 'gilded', dominance: 8 },
+        effects: { traits: { ambition: 8 }, rankAtLeast: 7, dominance: 8 },
         result: '의자는 생각보다 차가웠다. 앉자마자, 회랑의 모든 계약체가 {name:을} 향해 고개를 돌렸다.',
       },
       {
@@ -279,12 +276,19 @@ export const special: EventDef[] = [
         result: '그날부터 {name:은} 불리지 않았다. 불리지 않아도, 곁에 있을 수는 있었다.',
       },
       {
-        text: '명령한다. "내 이름을 돌려다오."',
+        text: '명령한다. "이름은 가져가지 마라."',
         effects: { dominance: 10, traits: { suspicion: 3 } },
         result: '이름이 돌아왔다. 입 안에서 낯선 사탕처럼 굴러다녔다.',
         lastWord: {
           twisted: { flags: ['name_erased'], toll: 6, lose: '이름' },
           twistedResult: '{contractor:은} 이름을 돌려주었다. 다만 그것은 {contractor}가 기억하는 이름, 오래전 다른 계약자의 이름이었다. {name:은} 그 이름에 대답하지 않기로 했다.',
+          byKind: {
+            demon: { twistedResult: '악마는 이름을 돌려주었다. 계약서에 적힌 글자 그대로. 다만 다른 사람들은 여전히 그 글자를 읽지 못했다.' },
+            wraith: { twistedResult: '망령은 이름을 돌려주었다. 그 이름을 부를 수 있는 것이 이제 망령 하나뿐이라는 것만 빼면.' },
+            spirit: { twistedResult: '정령은 이름을 바람에 실어 돌려보냈다. 이름은 돌아오는 길에 흩어졌다. 정령은 미안해하지 않았다.' },
+            godRemnant: { twistedResult: '이름이 돌아왔다. 신의 잔재가 새로 지어 준 이름이었다. 그 이름으로 불릴 때마다, 무릎이 저절로 굽었다.' },
+            hungry: { twistedResult: '굶주린 것은 이름을 뱉어 냈다. 반쯤 씹힌 채로. 아무도 그것을 끝까지 발음하지 못했다.' },
+          },
         },
       },
     ],
