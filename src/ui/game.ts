@@ -56,7 +56,7 @@ function group(log: LogEntry[]): Group[] {
   return out;
 }
 
-export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExit: (to?: 'codex' | 'heir') => void) {
+export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExit: (to?: 'codex' | 'heir' | 'replay') => void) {
   const settings = data.settings;
   const voiceName = CONTRACTORS[s.contractor.kind].name;
   root.innerHTML = '';
@@ -91,9 +91,13 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const story = el('main', 'story');
   const current = el('section', 'current');
   current.setAttribute('aria-live', 'polite');
-  const ledgerHead = el('h2', 'ledger-head', UI.ledger);
+  const ledgerHead = el('h2', 'ledger-head', UI.ledgerTitle);
   const ledger = el('ol', 'ledger');
   story.append(current, ledgerHead, ledger);
+  // 선택지 창: 화면 위에 뜨고, "잠시 접기"로 내려 두면 아래 기록을 읽을 수 있다
+  const dialog = el('div', 'choice-dialog');
+  dialog.setAttribute('role', 'dialog');
+  dialog.hidden = true;
   const side = el('aside', 'side');
   body.append(story, side);
 
@@ -107,7 +111,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     tabs.append(b);
     return b;
   });
-  app.append(top, body, tabs);
+  app.append(top, body, tabs, dialog);
   root.append(app);
 
   let speedIdx = Math.max(0, SPEEDS.indexOf(settings.speed));
@@ -118,6 +122,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let lastCurrentStart = -1;
   let readUpTo = s.log.length; // 여기까지는 이미 읽었다고 본다 (대기 시간 계산용)
   let omenFrom = s.log.length; // 이어하기 때 지난 연출을 다시 띄우지 않는다
+  let ledgerAll = false; // "이전 기록 더 보기"를 눌렀는가
+  let dialogFor = ''; // 지금 선택지 창이 보여 주는 사건 (같은 사건이면 접힘 상태를 유지)
+  let folded = false;
   const prevTiers = new Map<string, number>();
 
   // ── 저장·조작 상태
@@ -169,44 +176,118 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       rest.forEach((e) => followLine(e, follow));
       current.append(follow);
     }
-    if (s.awaiting) current.append(choiceList());
     if (done) {
       const rec = recordLife(data, s);
       save(data);
-      const actions: [string, () => void, boolean?][] = [[UI.codex, () => exit('codex')], [UI.again, () => exit(), true]];
+      const actions: [string, () => void, boolean?][] = [[UI.codex, () => exit('codex')], [UI.replayFate, () => exit('replay')], [UI.again, () => exit(), true]];
       if (s.ending === 'inheritance') actions.splice(1, 0, [UI.heirContinue, () => exit('heir'), true]);
       current.append(cardPanel(rec, actions));
     }
   }
 
+  /**
+   * 지난 기록: 최신이 위. 단계마다 묶고, 묶음의 머리글이 그 단계 기록들 "위"에 오게 한다.
+   * 한 줄 = 나이 + 본문. 사건은 본문 아래에 ◆고른 선택 / 결과 / 계약체의 말 / 변화 꼬리표가 붙는다.
+   */
+  const LEDGER_LIMIT = 24;
   function renderLedger(groups: Group[]) {
     ledger.innerHTML = '';
-    // 나이는 바로 앞(시간순) 기록과 달라졌을 때만 적는다
-    const showAge = new Set<Group>();
-    let lastAge = -1;
+    // 시간순으로 단계 묶음을 만든다
+    const blocks: { title?: LogEntry; rows: Group[] }[] = [];
     for (const g of groups) {
-      if (g.kind === 'stage') continue;
-      if (g.items[0].age !== lastAge) showAge.add(g);
-      lastAge = g.items[0].age;
+      if (g.kind === 'stage') blocks.push({ title: g.items[0], rows: [] });
+      else (blocks[blocks.length - 1] ?? (blocks[0] = { rows: [] })).rows.push(g);
     }
-    for (const g of groups.slice().reverse()) {
-      const [head, ...rest] = g.items;
-      if (g.kind === 'stage') {
-        const st = STAGES.find((x) => x.name === head.text);
+    const total = blocks.reduce((a, b) => a + b.rows.length, 0);
+    let budget = ledgerAll ? Infinity : LEDGER_LIMIT;
+    for (const b of blocks.slice().reverse()) {
+      if (budget <= 0) break;
+      if (b.title && b.rows.length) {
+        // (지금 단계의 첫 사건은 위의 현재 카드에 있으므로, 비어 있는 단계 머리글은 그리지 않는다)
+        const st = STAGES.find((x) => x.name === b.title!.text);
         const li = el('li', 'l-stage');
-        li.append(el('span', '', head.text), el('span', 'num', st ? `${st.ageMin}–${st.ageMax}` : ''));
+        li.append(el('span', '', b.title.text), el('span', 'num', st ? `${st.ageMin}–${st.ageMax}` : ''));
         ledger.append(li);
-        continue;
       }
-      const li = el('li', g.kind === 'filler' ? 'l-row l-filler' : 'l-row');
-      li.append(el('span', 'l-age num', showAge.has(g) ? String(head.age) : ''));
-      const content = el('div', 'l-body');
-      followLine(head, content);
-      rest.forEach((e) => followLine(e, content));
-      li.append(content);
+      for (const g of b.rows.slice().reverse()) {
+        if (budget-- <= 0) break;
+        ledger.append(ledgerRow(g));
+      }
+    }
+    if (!ledgerAll && total > LEDGER_LIMIT) {
+      const li = el('li', 'l-more');
+      const more = el('button', 'btn', UI.ledgerMore(total - LEDGER_LIMIT));
+      more.onclick = () => {
+        ledgerAll = true;
+        render();
+      };
+      li.append(more);
       ledger.append(li);
     }
     ledgerHead.hidden = !ledger.children.length;
+  }
+
+  function ledgerRow(g: Group) {
+    const [head, ...rest] = g.items;
+    const li = el('li', g.kind === 'filler' ? 'l-row l-filler' : 'l-row');
+    li.append(el('span', 'l-age num', UI.age(head.age)));
+    const body = el('div', 'l-body');
+    if (head.kind === 'choice') rest.unshift(head); // 사건 본문 없이 시작한 묶음 (드묾)
+    else for (const para of head.text.split('\n\n')) body.append(el('p', 'l-text', para));
+    const chips = el('div', 'l-chips');
+    for (const e of rest) {
+      if (e.kind === 'choice') body.append(el('p', 'l-pick', e.text));
+      else if (e.kind === 'result') body.append(el('p', 'l-result', e.text));
+      else if (e.kind === 'voice') {
+        const v = el('p', 'l-voice');
+        v.append(el('span', 'who', voiceName), document.createTextNode(e.text));
+        body.append(v);
+      } else if (e.kind === 'change') chips.append(el('span', 'chip', e.text));
+      else if (e.kind === 'title') chips.append(el('span', 'chip title', e.text));
+      else body.append(el('p', 'l-text', e.text));
+    }
+    if (chips.childNodes.length) body.append(chips);
+    li.append(body);
+    return li;
+  }
+
+  /** 선택지 창 (성배가 차는 밤처럼 화면 위에 뜬다). 접어 두면 아래 기록을 읽을 수 있다. */
+  function renderDialog(g: Group | undefined) {
+    if (!s.awaiting || done) {
+      dialog.hidden = true;
+      dialog.innerHTML = '';
+      dialogFor = '';
+      return;
+    }
+    const key = `${s.awaiting}@${s.log.length}`;
+    const fresh = key !== dialogFor;
+    if (fresh) folded = false;
+    dialogFor = key;
+    dialog.hidden = false;
+    dialog.classList.toggle('folded', folded);
+    dialog.innerHTML = '';
+    const panel = el('div', 'cd-panel');
+    const head = el('div', 'cd-head');
+    head.append(el('span', 'num', UI.age(s.age)), el('span', 'cd-stage', STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
+    const fold = el('button', 'btn cd-fold', folded ? UI.unfoldChoice : UI.foldChoice);
+    fold.onclick = () => {
+      folded = !folded;
+      renderDialog(g);
+    };
+    head.append(fold);
+    panel.append(head);
+    if (!folded) {
+      const ev = g?.items[0];
+      if (ev?.kind === 'event') {
+        const text = el('div', 'cd-text');
+        for (const para of ev.text.split('\n\n')) text.append(el('p', '', para));
+        panel.append(text);
+      }
+      panel.append(choiceList());
+      if (settings.autoDecide && !visibleChoices(s).some((c) => !c.lastWord && !c.final)) panel.append(el('p', 'cd-note', UI.autoHold));
+    }
+    dialog.append(panel);
+    if (fresh && !folded) (panel.querySelector('.opt') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   function renderIdent() {
@@ -262,7 +343,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       kv(UI.district, DISTRICTS[s.district]),
       kv(UI.contractor, c.name),
       kv(UI.grade, s.flags.includes('appraised') ? GRADE_NAMES[s.contractor.grade - 1] : UI.unappraised),
-      kv(UI.bond, BOND_NAMES[bondOf(s)]),
     );
     const fam = familyOf(s.family);
     if (fam) contract.append(kv(UI.family, fam.name));
@@ -273,6 +353,38 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     contract.append(oaths);
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
+
+    // 그것과 당신: 관계 단계 + 그 계약체다운 한 줄 묘사 + 친밀(단계 경계 눈금) + 주도권(가운데가 0인 축)
+    const rel = card(UI.relationCard);
+    const bond = bondOf(s);
+    const abandoned = s.flags.includes('abandoned');
+    rel.classList.add('relation', `bond-${bond}`);
+    const relHead = el('div', 'rel-head');
+    relHead.append(el('span', 'rel-stage', abandoned ? UI.abandonedShort : BOND_NAMES[bond]), el('span', 'rel-kind', c.name));
+    rel.append(relHead, el('p', 'rel-desc', abandoned ? UI.relAbandoned : c.relation[bond]));
+    const meter = (label: string, track: HTMLElement, value: number) => {
+      const row = el('div', 'rel-meter');
+      row.append(el('span', 'k', label), track);
+      if (settings.showNumbers) row.append(el('span', 'n num', String(Math.round(value))));
+      return row;
+    };
+    const aTrack = el('span', 'rel-track');
+    const aFill = el('span', 'fill');
+    aFill.style.width = `${s.affinity}%`;
+    aTrack.append(aFill);
+    for (const t of BALANCE.bondThresholds) {
+      const tick = el('span', 'tick');
+      tick.style.left = `${t}%`;
+      aTrack.append(tick);
+    }
+    const dTrack = el('span', 'rel-track axis');
+    const dFill = el('span', s.dominance >= 0 ? 'fill you' : 'fill it');
+    dFill.style.left = `${s.dominance >= 0 ? 50 : 50 + s.dominance / 2}%`;
+    dFill.style.width = `${Math.abs(s.dominance) / 2}%`;
+    dTrack.append(dFill, el('span', 'mid'));
+    const sides = el('div', 'rel-sides');
+    sides.append(el('span', '', UI.sideIt), el('span', 'lean', UI.domLean(s.dominance)), el('span', '', UI.sideYou));
+    rel.append(meter(UI.affinity, aTrack, s.affinity), meter(UI.dominance, dTrack, s.dominance), sides);
 
     const titles = card(UI.titles);
     const stamps = el('div', 'stamps');
@@ -306,7 +418,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       toll.append(ul);
     }
 
-    side.append(contract, titles, traits, toll, el('p', 'keys', UI.hintKeys));
+    side.append(contract, rel, titles, traits, toll, el('p', 'keys', UI.hintKeys));
   }
 
   function render() {
@@ -320,6 +432,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') { curIdx = i; break; }
     renderCurrent(groups[curIdx]);
     renderLedger(groups.filter((_, i) => i !== curIdx));
+    renderDialog(groups[curIdx]);
     renderIdent();
     renderMini();
     renderSide();
@@ -341,9 +454,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     clearTimeout(autoTimer);
     if (!settings.autoDecide || paused || !s.awaiting) return;
     autoTimer = window.setTimeout(() => {
-      const opts = visibleChoices(s);
-      const plain = opts.filter((c) => !c.lastWord); // 마지막 한마디는 자동으로 쓰지 않는다
-      const pool = plain.length ? plain : opts;
+      // 혈서·결말·되돌릴 수 없는 선택은 자동으로 고르지 않는다. 남는 게 없으면 플레이어를 기다린다
+      const pool = visibleChoices(s).filter((c) => !c.lastWord && !c.final);
+      if (!pool.length) return;
       after(choose(s, pool[Math.floor(Math.random() * pool.length)].index));
     }, AUTO_DECIDE_DELAY / SPEEDS[speedIdx]);
   }
@@ -400,7 +513,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
         const mark = Math.abs(v!) >= 8 ? (up ? '↑↑' : '↓↓') : up ? '↑' : '↓';
         fx.append(el('span', up ? 'fx up' : 'fx down', `${TRAIT_DEFS[t as keyof typeof TRAIT_DEFS].name}${mark}`));
       }
-      if (!arrows.length && !c.lastWord && c.hint) fx.append(document.createTextNode(c.hint));
+      // 관계를 직접 움직이는 선택: 친밀 / 주도권
+      for (const [label, v] of [[UI.affinity, c.affinity], [UI.dominance, c.dominance]] as const) {
+        if (v) fx.append(el('span', 'fx rel', `${label}${v > 0 ? '↑' : '↓'}`));
+      }
+      if (!arrows.length && !c.lastWord && !c.affinity && !c.dominance && c.hint) fx.append(document.createTextNode(c.hint));
       if (fx.childNodes.length) b.append(fx);
       b.onclick = () => {
         sfx('choice');
@@ -444,8 +561,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   function onKey(e: KeyboardEvent) {
     if (e.target instanceof HTMLInputElement) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 9 && s.awaiting) {
-      (current.querySelectorAll<HTMLButtonElement>('.opt')[n - 1])?.click();
+    if (n >= 1 && n <= 9 && s.awaiting && !folded) {
+      (dialog.querySelectorAll<HTMLButtonElement>('.opt')[n - 1])?.click();
+    } else if (e.key === '0' && s.awaiting) {
+      folded = !folded; // 0: 선택지 창 접기/펼치기
+      render();
     } else if (e.key === ' ') {
       e.preventDefault();
       if (!done) togglePause();
@@ -453,7 +573,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     else if (e.key === '-') setSpeed(speedIdx - 1);
   }
 
-  function exit(to?: 'codex' | 'heir') {
+  function exit(to?: 'codex' | 'heir' | 'replay') {
     clearTimeout(timer);
     clearTimeout(autoTimer);
     document.removeEventListener('keydown', onKey);

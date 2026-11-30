@@ -3,7 +3,7 @@ import { ENDINGS } from './content/endings';
 import { UI } from './content/strings';
 import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
-import { registryNo } from './ui/endingCard';
+import { parseFate, registryNo } from './ui/endingCard';
 import { applyMotion, startGame } from './ui/game';
 import { setMood, setVolumes, soundControl, startMusic } from './ui/sound';
 import { load, save } from './ui/storage';
@@ -59,6 +59,28 @@ function showTitle() {
   const start = el('button', 'btn primary big', UI.start);
   start.onclick = () => beginBirth();
   form.append(start, el('p', 'register-hint', UI.registerHint));
+  // 운명 번호로 태어나기: 엔딩 카드에 적힌 번호를 넣으면 같은 출생을 다시 산다
+  const fate = el('form', 'fate-form');
+  const fateInput = el('input');
+  fateInput.placeholder = UI.fatePlaceholder;
+  fateInput.maxLength = 7;
+  fateInput.autocomplete = 'off';
+  fateInput.setAttribute('aria-label', UI.fatePlaceholder);
+  const fateBtn = el('button', 'btn', UI.fateStart);
+  const fateErr = el('p', 'fate-err');
+  fateErr.setAttribute('role', 'alert');
+  fate.append(fateInput, fateBtn, fateErr);
+  fate.onsubmit = (e) => {
+    e.preventDefault();
+    const seed = parseFate(fateInput.value);
+    if (seed == null) {
+      fateErr.textContent = UI.fateInvalid;
+      fateInput.focus();
+      return;
+    }
+    replay(seed);
+  };
+  form.append(fate);
   main.append(form);
 
   const links = el('div', 'cover-links');
@@ -69,7 +91,7 @@ function showTitle() {
     links.append(resume);
   }
   const codexBtn = el('button', 'btn ghost', `${UI.codex} →`);
-  codexBtn.onclick = () => showCodex(app, data, showTitle);
+  codexBtn.onclick = () => showCodex(app, data, showTitle, replay);
   links.append(codexBtn);
   main.append(links);
   cover.append(main);
@@ -98,9 +120,10 @@ function showTitle() {
 }
 
 /** 다회차 정보를 담아 출생 연출을 시작한다 */
-function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life']) {
+function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number) {
   const fragments = data.codex.endings.length - data.meta.fragmentsSpent;
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
+    seed,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
     rerolls: fragments,
     onReroll: () => {
@@ -111,11 +134,17 @@ function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['lif
   });
 }
 
-const afterLife = (to?: 'codex' | 'heir') => {
-  if (to === 'codex') return showCodex(app, data, showTitle);
+const replay = (seed: number) => beginBirth(undefined, seed);
+
+const afterLife = (to?: 'codex' | 'heir' | 'replay') => {
+  if (to === 'codex') return showCodex(app, data, showTitle, replay);
   const last = data.history[0];
+  if (to === 'replay' && last) return replay(Number(last.id));
   if (to === 'heir' && last) {
-    return beginBirth({ inherit: { kind: last.contractor, family: last.family, rank: last.rank ?? 2, pastName: last.erased ? '이름 없는 자' : last.name }, world: data.meta.world });
+    return beginBirth({
+      inherit: { kind: last.contractor, family: last.family, rank: last.rank ?? 2, pastName: last.erased ? '이름 없는 자' : last.name, parentId: last.id },
+      world: data.meta.world,
+    });
   }
   showTitle();
 };

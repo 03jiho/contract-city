@@ -21,6 +21,14 @@ const C = {
 };
 
 export const registryNo = (seed: number) => `No.${String(seed % 100000).padStart(5, '0')}`;
+/** 운명 번호: 시드를 36진수로. 이 번호로 태어나면 같은 출생(구역·가문·계약체·재능·징조)을 다시 산다 */
+export const fateCode = (seed: number) => (seed >>> 0).toString(36).toUpperCase();
+export function parseFate(code: string): number | null {
+  const c = code.trim().toLowerCase();
+  if (!/^[0-9a-z]{1,7}$/.test(c)) return null;
+  const n = parseInt(c, 36);
+  return n >= 0 && n < 2 ** 32 ? n : null;
+}
 const displayName = (r: LifeRecord) => (r.erased ? UI.erasedName : r.name);
 
 /** 공백 기준으로 줄바꿈하고, 한 단어가 너무 길면 글자 단위로 자른다. */
@@ -242,7 +250,10 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   btn(UI.saveImage, () => void saveCard(canvas, r));
   if (canShareFiles()) btn(UI.share, () => void shareCard(canvas, r));
   for (const [label, fn, primary] of actions) btn(label, fn, primary);
-  wrapEl.append(img, row);
+  const fate = document.createElement('p');
+  fate.className = 'fate-code';
+  fate.textContent = UI.fateLine(fateCode(Number(r.id)));
+  wrapEl.append(img, fate, row);
   return wrapEl;
 }
 

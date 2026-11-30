@@ -97,11 +97,12 @@ describe('마지막 한마디: 지키기', () => {
 });
 
 describe('이름이 지워지는 이벤트', () => {
-  it('헌신 75 이상이면 강제로 발생하고, 받아들이면 이름이 지워진다', () => {
+  it('헌신 75 이상 + 대가 45 이상이면 강제로 발생하고, 받아들이면 이름이 지워진다', () => {
     const s = newLife(5);
     s.stageIndex = 1;
     s.age = 13;
     s.traits.devotion = 90;
+    s.toll = 50;
     for (let i = 0; i < 30 && !s.flags.includes('name_erased'); i++) {
       const r = step(s);
       if (r === 'choice') choose(s, visibleChoices(s)[0].index);
@@ -109,6 +110,20 @@ describe('이름이 지워지는 이벤트', () => {
     expect(s.seen).toContain('x_name_erased');
     expect(fill(s, '{name:은}')).toBe('이름 없는 자는');
     expect(s.losses).toContain('이름');
+  });
+
+  it('헌신만 깊고 대가가 적으면 일어나지 않는다', () => {
+    const s = newLife(5);
+    s.stageIndex = 1;
+    s.age = 13;
+    s.traits.devotion = 90;
+    for (let i = 0; i < 12; i++) {
+      const r = step(s);
+      if (r === 'choice') choose(s, visibleChoices(s)[0].index);
+      if (r === 'ending') break;
+      s.toll = Math.min(s.toll, 20);
+    }
+    expect(s.seen).not.toContain('x_name_erased');
   });
 });
 

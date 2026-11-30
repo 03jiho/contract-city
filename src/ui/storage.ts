@@ -24,6 +24,7 @@ export interface LifeRecord {
   rank?: number; // 마지막 계층 (이전 기록에는 없음)
   family?: string;
   rankHistory?: [number, number][]; // 생애 그래프
+  parentId?: string; // 이 생을 물려준 부모 생애의 id (계보)
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -106,6 +107,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     rank: s.rank,
     family: s.family,
     rankHistory: s.rankHistory ? [...s.rankHistory, [s.age, s.rank]] : undefined,
+    parentId: s.parentId,
   };
   const add = (arr: string[], items: string[]) => {
     for (const i of items) if (!arr.includes(i)) arr.push(i);

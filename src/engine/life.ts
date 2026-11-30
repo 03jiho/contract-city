@@ -29,6 +29,7 @@ export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasur
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
+  'met_friend', 'met_rival', 'met_love',
 ];
 
 const JOSA: Record<string, [string, string]> = {
@@ -74,6 +75,10 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 function log(s: LifeState, kind: LogKind, text: string) {
   s.log.push({ age: s.age, kind, text });
+  // 이름 있는 인물은 사건 본문에 처음 나온 뒤부터 분위기 문장에도 나온다 (met_friend 등)
+  if ((kind === 'event' || kind === 'result') && s.npcs) {
+    for (const [who, n] of Object.entries(s.npcs)) if (text.includes(n) && !s.flags.includes(`met_${who}`)) s.flags.push(`met_${who}`);
+  }
 }
 
 export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): LifeState {
@@ -124,6 +129,7 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
     rankHistory: [[0, rank]],
     npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
     past: inh ? { name: inh.pastName, contractor: kind, ending: 'inheritance' } : opts.past,
+    parentId: inh?.parentId,
     family: family.id,
     treasure: null,
     titles: [], titlesEver: [],
@@ -182,11 +188,12 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.awaiting = null;
   s.guard = null;
   const e = ENDINGS[id];
-  const text = [early ? UI.earlyDeath : '', e.text, epilogue(s).join(' '), e.aftermath, BOND_SUMMARY[bondOf(s)]]
+  const abandoned = s.flags.includes('abandoned'); // 떠난 계약체는 작별 인사를 하러 오지 않는다
+  const text = [early ? UI.earlyDeath : '', e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : BOND_SUMMARY[bondOf(s)]]
     .filter(Boolean)
     .join('\n\n');
   log(s, 'ending', fill(s, text));
-  log(s, 'voice', fill(s, CONTRACTORS[s.contractor.kind].lines.farewell));
+  if (!abandoned) log(s, 'voice', fill(s, CONTRACTORS[s.contractor.kind].lines.farewell));
   return 'ending';
 }
 
@@ -279,6 +286,9 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   if (fx.affinity && !frozen) s.affinity += fx.affinity;
   s.affinity = clamp(s.affinity, 0, 100);
   if (fx.dominance) s.dominance = clamp(s.dominance + fx.dominance, -100, 100);
+  // 선택이 직접 관계를 움직였으면 기록에 남긴다 (작은 변화는 생략)
+  if (fx.affinity && !frozen && Math.abs(fx.affinity) >= 5) log(s, 'change', fx.affinity > 0 ? UI.relCloser : UI.relFarther);
+  if (fx.dominance && Math.abs(fx.dominance) >= 5) log(s, 'change', fx.dominance > 0 ? UI.domYou : UI.domIt);
   if (fx.lastWords) s.lastWords = clamp(s.lastWords + fx.lastWords, 0, BALANCE.lastWords);
   if (fx.treasure) s.treasure = fx.treasure;
   for (const f of fx.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
@@ -318,7 +328,17 @@ export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
   return e.choices
     .map((c, index) => ({ c, index }))
     .filter(({ c }) => matches(s, c.when) && (!c.lastWord || s.lastWords > 0))
-    .map(({ c, index }) => ({ index, text: fill(s, c.text), hint: c.hint, lastWord: !!c.lastWord, traits: c.effects?.traits }));
+    .map(({ c, index }) => ({
+      index,
+      text: fill(s, c.text),
+      hint: c.hint,
+      lastWord: !!c.lastWord,
+      traits: c.effects?.traits,
+      affinity: c.effects?.affinity,
+      dominance: c.effects?.dominance,
+      // 결말로 바로 가거나 되돌릴 수 없는 선택: 자동 결정이 고르지 않는다
+      final: e.id === FINAL_EVENT.id || !!c.effects?.ending || !!c.effects?.death || /돌아올 수 없|돌이킬 수 없/.test(c.hint ?? ''),
+    }));
 }
 
 function present(s: LifeState, ev: EventDef): StepResult {

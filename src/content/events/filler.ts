@@ -53,9 +53,10 @@ export const FILLERS: FillerDef[] = [
   { stage: 'elder', text: '계단이 하나씩 높아졌다. {contractor:은} 기다려 주지 않았다.' },
   { stage: 'elder', text: '젊은 날의 얼굴이 꿈에 나왔다. 그 얼굴은 {contractor}처럼 웃고 있었다.' },
   { stage: 'elder', text: '창밖으로 아이 하나가 태어나는 소리가 들렸다. 또 하나의 계약이었다.' },
-  { text: '{friend:이} 보낸 짧은 편지가 왔다. 별일 없다는 말뿐이었다.' },
-  { text: '골목 끝에서 {rival}의 소식을 들었다. 여전하다고 했다.' },
-  { when: { any: [{ flags: ['lover'] }, { flags: ['partner'] }] }, text: '{love:이} 잠든 얼굴을 오래 보았다. {contractor}도 보고 있었다.' },
+  // 이름 있는 인물은 사건에서 처음 소개된 뒤에만 (met_*는 엔진이 세운다)
+  { stage: ['youth', 'youngAdult', 'midlife', 'elder'], when: { flags: ['met_friend'] }, text: '{friend:이} 보낸 짧은 편지가 왔다. 별일 없다는 말뿐이었다.' },
+  { stage: ['youngAdult', 'midlife', 'elder'], when: { flags: ['met_rival'] }, text: '골목 끝에서 {rival}의 소식을 들었다. 여전하다고 했다.' },
+  { when: { flags: ['met_love'], any: [{ flags: ['lover'] }, { flags: ['partner'] }] }, text: '{love:이} 잠든 얼굴을 오래 보았다. {contractor}도 보고 있었다.' },
   { text: '비가 그친 뒤 골목의 그림자들이 유난히 짙었다.' },
   { text: '누군가의 계약체가 지붕 위에서 밤새 노래를 불렀다. 아무도 창문을 열지 않았다.' },
   { text: '장터에서 등급표가 새로 붙었다. 사람들이 손가락으로 제 칸을 찾았다.' },

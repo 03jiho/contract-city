@@ -25,12 +25,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 export interface BirthOpts {
   life?: NewLifeOpts;
+  seed?: number; // 운명 번호로 태어날 때 (윤회의 조각은 쓸 수 없다)
   rerolls?: number; // 남은 윤회의 조각
   onReroll?: () => void; // 조각을 쓰고 다시 태어나기
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
-  const seed = (Math.random() * 2 ** 32) >>> 0;
+  const seed = bo.seed ?? (Math.random() * 2 ** 32) >>> 0;
   const s = newLife(seed, undefined, bo.life);
   const family = familyOf(s.family) ?? FAMILIES[s.district][0];
   const address = `${STREETS[s.district][seed % 3]} ${(seed % 47) + 3}번지`;
@@ -79,7 +80,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       busy = false;
       hint.hidden = false;
       // 윤회의 조각: 엔딩을 처음 볼 때마다 하나씩 생긴다. 쓰면 다시 태어난다 (물려받은 생에서는 불가)
-      if ((bo.rerolls ?? 0) > 0 && bo.onReroll && !bo.life?.inherit) {
+      if ((bo.rerolls ?? 0) > 0 && bo.onReroll && !bo.life?.inherit && bo.seed == null) {
         const btn = el('button', 'btn reroll-birth', UI.rerollBirth(bo.rerolls!));
         btn.onclick = (e) => {
           e.stopPropagation();

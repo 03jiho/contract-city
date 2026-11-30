@@ -157,6 +157,7 @@ export interface LifeState {
   npcs?: { friend: string; rival: string; love: string }; // 생애 내내 다시 등장하는 사람들
   past?: { name: string; contractor: ContractorKind; ending: EndingId }; // 지난 생 (다회차)
   usedFillers?: number[]; // 이번 생에 이미 쓴 분위기 문장
+  parentId?: string; // 물려받은 생이면 부모 생애의 기록 id (계보용)
   family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];
@@ -184,12 +185,15 @@ export interface VisibleChoice {
   hint?: string;
   lastWord?: boolean;
   traits?: Partial<Traits>; // 선택지 아래 "냉정↑" 표시용 (마지막 한마디는 뒤틀리지 않았을 때의 효과)
+  affinity?: number; // 친밀도 변화 (선택지 아래 표시용)
+  dominance?: number; // 주도권 변화
+  final?: boolean; // 결말·되돌릴 수 없는 선택 → 자동 결정이 고르지 않는다
 }
 
 /** 새 생애를 만들 때 넘기는 다회차 정보 */
 export interface NewLifeOpts {
   /** 물려준 그림자 엔딩 뒤 아이로 이어 태어날 때 */
-  inherit?: { kind: ContractorKind; family?: string; rank: number; pastName: string };
+  inherit?: { kind: ContractorKind; family?: string; rank: number; pastName: string; parentId?: string };
   /** 지난 생 */
   past?: { name: string; contractor: ContractorKind; ending: EndingId };
   /** 누적된 도시 상태 플래그 (world_*) */

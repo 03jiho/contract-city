@@ -6,8 +6,9 @@ import { UI } from '../content/strings';
 import { TITLES } from '../content/titles';
 import { josa } from '../engine/life';
 import type { ContractorKind, EndingId } from '../engine/types';
+import { familyOf } from '../content/families';
 import { cardPanel } from './endingCard';
-import type { SaveData } from './storage';
+import type { LifeRecord, SaveData } from './storage';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -28,7 +29,7 @@ function item(name: string, desc: string, unlocked: boolean) {
   return li;
 }
 
-export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void) {
+export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number) => void) {
   const { codex, history } = data;
   root.innerHTML = '';
   const page = el('div', 'codex');
@@ -44,7 +45,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void)
   const eList = el('ul', 'codex-list');
   for (const id of endingIds) {
     const got = codex.endings.includes(id);
-    eList.append(item(got ? ENDINGS[id].name : '???', got ? ENDINGS[id].choiceText.replace(/\{\w+(:[^}]*)?\}/g, '…') : UI.locked, got));
+    eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : UI.locked, got));
   }
   endings.append(eList);
 
@@ -62,7 +63,8 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void)
   }
 
   // 계약체
-  const kinds = Object.keys(CONTRACTORS) as ContractorKind[];
+  // 종언은 만나기 전까지 존재 자체를 숨긴다
+  const kinds = (Object.keys(CONTRACTORS) as ContractorKind[]).filter((k) => k !== 'calamity' || codex.contractors.includes(k));
   const contractors = section(UI.contractorsMet, kinds.filter((k) => codex.contractors.includes(k)).length, kinds.length);
   const cList = el('ul', 'codex-list');
   for (const k of kinds) {
@@ -87,7 +89,9 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void)
     b.onclick = () => {
       root.innerHTML = '';
       const view = el('div', 'codex');
-      view.append(cardPanel(r, [[UI.back, () => showCodex(root, data, onBack), true]]));
+      const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay), true]];
+      if (onReplay) acts.unshift([UI.replayFate, () => onReplay(Number(r.id))]);
+      view.append(cardPanel(r, acts));
       root.append(view);
     };
     const li = el('li');
@@ -96,7 +100,41 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void)
   }
   lives.append(hList);
 
-  page.append(endings, titles, contractors, lives);
+  page.append(endings, titles, contractors, lineage(history), lives);
   root.append(page);
   back.focus();
+}
+
+/** 계보: 「물려준 그림자」로 이어 태어난 생들을 한 줄기로 잇는다 (최근 기록 안에서) */
+function lineage(history: LifeRecord[]): HTMLElement {
+  const sec = el('section', 'codex-section');
+  const byId = new Map(history.map((r) => [r.id, r]));
+  const childOf = new Map<string, LifeRecord>();
+  for (const r of history) if (r.parentId && byId.has(r.parentId)) childOf.set(r.parentId, r);
+  // 뿌리: 자식이 있고, 부모가 기록에 없는 생
+  const roots = history.filter((r) => childOf.has(r.id) && !(r.parentId && byId.has(r.parentId)));
+  sec.append(el('h2', '', `${UI.lineage}  ${roots.length}`));
+  if (!roots.length) {
+    sec.append(el('p', 'codex-desc', UI.noLineage));
+    return sec;
+  }
+  for (const root of roots.reverse()) {
+    const chain: LifeRecord[] = [];
+    for (let r: LifeRecord | undefined = root; r && chain.length < 50; r = childOf.get(r.id)) chain.push(r);
+    const tree = el('div', 'lineage');
+    tree.append(el('h3', 'lineage-head', `${familyOf(root.family)?.name ?? UI.someFamily} · ${UI.generations(chain.length)}`));
+    const ol = el('ol', 'lineage-list');
+    chain.forEach((r, i) => {
+      const li = el('li');
+      li.append(
+        el('span', 'gen num', `${i + 1}`),
+        el('span', 'codex-name', `${r.erased ? UI.erasedName : r.name} · ${UI.lifespan(r.deathAge)}`),
+        el('span', 'codex-desc', `${CONTRACTORS[r.contractor].name} · ${ENDINGS[r.ending].name}`),
+      );
+      ol.append(li);
+    });
+    tree.append(ol);
+    sec.append(tree);
+  }
+  return sec;
 }

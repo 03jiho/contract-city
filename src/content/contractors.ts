@@ -16,6 +16,7 @@ export interface ContractorDef {
   /** 혈서를 받았을 때: 친화도 변화와 반응 대사 (지켰을 때 / 비틀었을 때) */
   oath: { affinity: number; obey: string[]; twist: string[] };
   twistMod: number;
+  relation: Record<BondStage, string>;
   lines: {
     approve: string[];
     disapprove: string[];
@@ -36,6 +37,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"말한 그대로 했다. 말하지 않은 것까지 지켜 줄 의무는 없지."', '"문구를 꼼꼼히 읽었어야지, 계약자."'],
     },
     twistMod: -0.15, // 거래에 정직하다
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '당신은 아직 장부의 한 줄일 뿐이다. 악마는 이자를 계산할 때만 당신을 본다.',
+      companion: '악마는 당신의 욕심이 어디로 향하는지 흥미롭게 지켜본다.',
+      accomplice: '같은 장부에 이름을 올린 사이. 악마는 당신의 거래를 제 일처럼 거든다.',
+      master: '악마가 당신의 셈을 따른다. 처음 있는 일이라, 그것도 조금 놀란 눈치다.',
+      mastered: '무엇을 원하는지 말하기도 전에 악마가 먼저 안다. 그 욕망이 정말 당신 것인지는 모른다.',
+    },
     lines: {
       farewell: '"계산은 끝났다. 공정한 거래였어. 너도 알 거다."',
       approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
@@ -65,6 +74,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"놓으라고 했지. 그래서 다른 곳을 붙잡았다."', '"네가 밀어낼수록, 나는 더 깊이 남는다."'],
     },
     twistMod: 0,
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '망령은 멀찍이 서서 당신을 본다. 아직은 낯선 사람을 보듯이.',
+      companion: '망령이 그림자처럼 곁을 따른다. 잠들 때도, 깰 때도.',
+      accomplice: '당신의 밤과 망령의 밤이 겹쳐진다. 누구의 기억인지 가끔 헷갈린다.',
+      master: '망령은 당신이 부를 때만 다가온다. 그 절제가 오히려 애처롭다.',
+      mastered: '망령이 당신을 놓지 않는다. 당신도 이제 놓는 법을 잊었다.',
+    },
     lines: {
       farewell: '"이제 어디로도 가지 마. 여기, 내 곁에."',
       approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
@@ -93,6 +110,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"그렇게 했다. 그다음은 모른다."', '"말은 지켰다. 마음은 몰랐다."'],
     },
     twistMod: 0.05,
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '정령에게 당신은 잠시 머무는 몸이다. 바람이 바뀌면 떠날 것이다.',
+      companion: '정령이 당신의 걸음에 맞춰 분다. 마음에 드는 모양이다.',
+      accomplice: '당신의 심장과 정령의 바람이 같은 박자로 뛴다.',
+      master: '바람이 당신이 원하는 쪽으로 분다. 정령은 그 이유를 모른다.',
+      mastered: '손끝까지 정령의 것이 되었다. 당신이 움직이는 건지 바람이 움직이는 건지.',
+    },
     lines: {
       farewell: '"바람이 멎었다. 다음 바람을 기다린다."',
       approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
@@ -120,6 +145,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"뜻대로 되었다. 다만 그것은 나의 뜻이었다."', '"기적에는 대가가 따른다고 했을 텐데."'],
     },
     twistMod: 0.1,
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '신의 잔재는 당신을 신도로 여기지 않는다. 아직은 기도가 들리지 않는다.',
+      companion: '신은 당신의 기도를 듣기 시작했다. 대답은 가끔씩만 온다.',
+      accomplice: '함께 기적을 쓴 사이. 신은 당신을 마지막 사도로 여긴다.',
+      master: '신이 당신 앞에서 무릎을 굽혔다. 신성모독인지 구원인지 아무도 모른다.',
+      mastered: '당신의 뜻과 신의 뜻을 더는 구분할 수 없다. 기도는 이제 혼잣말이다.',
+    },
     lines: {
       farewell: '"너의 마지막 기도는 들었다. 답은, 다음 생에 주마."',
       approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
@@ -148,6 +181,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"말한 건 안 먹었어. 옆에 있던 걸 먹었지."', '"배고팠어."'],
     },
     twistMod: 0.3,
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '굶주린 것에게 당신은 그릇이다. 가끔 이빨 자국 같은 시선이 느껴진다.',
+      companion: '굶주린 것이 당신 곁에서 배를 깔고 눕는다. 배가 부를 때만.',
+      accomplice: '같이 먹고, 같이 굶는 사이. 그것은 당신의 몫을 남겨 둔다.',
+      master: '굶주린 것이 당신의 허락을 기다린다. 배고픈 채로.',
+      mastered: '당신은 이미 반쯤 먹혔다. 남은 반쪽이 그것을 사랑하는지는 알 수 없다.',
+    },
     lines: {
       farewell: '"…배불러. 처음이야, 이런 거."',
       approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],
@@ -176,6 +217,14 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       twist: ['"명령은 들었다. 세계가 그 명령을 견디지 못했을 뿐."', '"네 피는 짧고, 나는 길다."'],
     },
     twistMod: 0.25,
+    /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
+    relation: {
+      bound: '종언에게 당신은 아직 깨뜨리지 않은 껍데기다.',
+      companion: '종언이 당신 안에서 몸을 웅크린다. 잠든 척을 하고 있다.',
+      accomplice: '당신과 종언은 같은 끝을 바라본다. 세계는 그 시선을 견디지 못한다.',
+      master: '세계를 끝낼 것이 당신의 고삐에 묶여 있다. 지금은.',
+      mastered: '종언이 당신의 눈으로 세계를 본다. 당신은 그것이 웃는 소리를 듣는다.',
+    },
     lines: {
       farewell: '"끝은 언제나 온다. 이번에는 네 얼굴을 하고 왔을 뿐이다."',
       approve: ['"그래. 무너뜨려라. 무너지는 소리가 내 심장 소리다."', '"너는 내 이빨이 될 자격이 있다."', '"세계가 조금 더 조용해졌군."'],
