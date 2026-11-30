@@ -9,6 +9,7 @@ import { classOf } from '../content/ranks';
 import { UI } from '../content/strings';
 import type { LifeState } from '../engine/types';
 import { palmSvg, sigilSvg } from './art';
+import { play } from './sound';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -52,6 +53,7 @@ export function showOath(scene: OathScene, onClose: () => void) {
   const hint = el('p', 'birth-hint', UI.birthHint);
   overlay.append(label, palm, cmd, answer, hint);
   document.body.append(overlay);
+  play('oath');
 
   const timers: number[] = [];
   let stage = 0;

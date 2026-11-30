@@ -8,6 +8,8 @@ export const more: EventDef[] = [
   {
     id: 'c_first_word',
     stage: 'childhood',
+    when: { ageMax: 3 },
+    weight: 40,
     text:
       '{name}의 첫 말은 "엄마"도 "아빠"도 아니었다. 어른들이 아무도 알아듣지 못하는 낱말이었다.\n\n' +
       '{contractor}만은 알아들은 것 같았다.',
@@ -93,7 +95,7 @@ export const more: EventDef[] = [
   {
     id: 'y_rival',
     stage: 'youth',
-    text: '감정식 동기 하나가 사사건건 {name:을} 앞질렀다. 등급도, 성적도, 감정관의 눈길도.',
+    text: '감정식 동기 {rival:이} 사사건건 {name:을} 앞질렀다. 등급도, 성적도, 감정관의 눈길도.',
     choices: [
       { text: '어떻게든 이긴다', effects: { traits: { ambition: 6, cold: 3 } }, result: '이겼다. 동기의 눈에서 무언가가 꺼지는 것을 보았다.' },
       { text: '먼저 손을 내민다', hint: HINT, effects: { traits: { compassion: 5 } }, result: '동기는 손을 잡지 않았다. 대신 다음 날 빵 반쪽을 나눠 주었다.' },
@@ -105,6 +107,7 @@ export const more: EventDef[] = [
   {
     id: 'ya_grade_loan',
     stage: 'youngAdult',
+    when: { any: [{ rankMax: 5 }, { gradeMax: 2 }] }, // 귀족은 재능이 낮을 때만 손을 댄다
     text:
       '재의 골목 끝에 등급을 빌려준다는 사채업자가 있었다. 한 달만 상등급처럼 보이게 해 준다는 것이다.\n\n' +
       '이자는 계약체가 직접 받아 간다고 했다.',
@@ -155,7 +158,7 @@ export const more: EventDef[] = [
     stage: 'midlife',
     when: { notFlags: ['faction_severance'] },
     text:
-      '이십 년 만에 옛 친구가 찾아왔다. 그는 해약파가 되어 있었다.\n\n' +
+      '이십 년 만에 {friend:이} 찾아왔다. 해약파가 되어 있었다.\n\n' +
       '"계약은 끊을 수 있어. 대신 정산의 날까지, 거역할 수 없는 말 하나를 아껴 둬야 해."',
     choices: [
       { text: '그 길에 함께한다', hint: HINT, effects: { traits: { suspicion: 5, compassion: 3 }, flags: ['faction_severance'] }, result: '친구는 {name}의 손바닥에 실 한 가닥을 감아 주었다. 잊지 말라는 뜻이었다.' },
@@ -190,6 +193,7 @@ export const more: EventDef[] = [
   {
     id: 'm_ash_uprising',
     stage: 'midlife',
+    when: { rankMax: 5 },
     text: '재의 골목이 들고일어났다. 징수관을 몰아내고 계약소 문에 불을 붙였다. 사람들이 {name}의 이름을 부르며 앞장서 달라고 했다.',
     choices: [
       { text: '앞장선다', hint: HINT, effects: { traits: { impulse: 6, compassion: 3 } }, result: '사흘 동안 골목은 자유로웠다. 나흘째에 회랑의 계약체들이 내려왔다.' },

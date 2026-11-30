@@ -63,6 +63,10 @@ export const UI = {
   birthPlace: '출생지',
   childBorn: '아이가 태어났다. 이름을 지어 주세요.',
   thisName: '이 이름으로',
+  rerollBirth: (n: number) => `윤회의 조각으로 다시 태어나기 (${n})`,
+  heirContinue: '아이로 이어 태어나기',
+  lifeGraph: '생애 그래프',
+  sound: '소리',
   innate: '타고난 기질',
   twoShadows: '산파가 등불을 들자, 아이의 그림자가 둘로 갈라졌다.',
   // M5: 엔딩 카드 · 도감

@@ -25,6 +25,7 @@ export function matches(s: LifeState, c?: Condition): boolean {
   if (c.dominanceMin != null && s.dominance < c.dominanceMin) return false;
   if (c.dominanceMax != null && s.dominance > c.dominanceMax) return false;
   if (c.tollMin != null && s.toll < c.tollMin) return false;
+  if (c.tollMax != null && s.toll > c.tollMax) return false;
   if (c.lastWordsMin != null && s.lastWords < c.lastWordsMin) return false;
   if (c.lastWordsUsedMin != null && BALANCE.lastWords - s.lastWords < c.lastWordsUsedMin) return false;
   if (c.ageMin != null && s.age < c.ageMin) return false;

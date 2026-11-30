@@ -17,16 +17,19 @@ import { inStage, selectEvent } from './select';
 import { evaluateTitles } from './titles';
 import { applyTraits, TRAITS } from './traits';
 import type {
-  ContractorKind, Effects, EndingId, EventDef, LifeState, LogKind, StepResult, Traits, VisibleChoice,
+  ContractorKind, Effects, EndingId, EventDef, LifeState, LogKind, NewLifeOpts, StepResult, Traits, VisibleChoice,
 } from './types';
 
 const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'pastName', 'pastContractor'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
-export const ENGINE_FLAGS = ['abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye'];
+export const ENGINE_FLAGS = [
+  'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
+  'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
+];
 
 const JOSA: Record<string, [string, string]> = {
   이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
@@ -53,6 +56,11 @@ export function fill(s: LifeState, text: string): string {
     treasure: s.treasure ? TREASURES[s.treasure] : UI.nothing,
     family: familyOf(s.family)?.name ?? UI.someFamily,
     rank: RANKS[s.rank]?.name ?? '',
+    friend: s.npcs?.friend ?? '친구',
+    rival: s.npcs?.rival ?? '그 아이',
+    love: s.npcs?.love ?? '그 사람',
+    pastName: s.past?.name ?? '누군가',
+    pastContractor: s.past ? CONTRACTORS[s.past.contractor].name : '그것',
   };
   return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
     const v = values[key];
@@ -68,39 +76,58 @@ function log(s: LifeState, kind: LogKind, text: string) {
   s.log.push({ age: s.age, kind, text });
 }
 
-export function newLife(seed: number, name?: string): LifeState {
+export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): LifeState {
   const r = { rng: seed | 0 };
   const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
-  const kind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
+  const rolledKind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
   // 재능(등급)과 계층은 따로 정해진다. 재능은 소년기 감정식에서야 드러난다.
   const grade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
-  const rank = weightedPick(r, RANKS.map((_, i) => i), (i) => RANKS[i].weight) ?? 2;
+  const rolledRank = weightedPick(r, RANKS.map((_, i) => i), (i) => RANKS[i].weight) ?? 2;
+  // 물려받은 그림자: 부모의 계약체와 계층, 가문을 그대로 잇는다
+  const inh = opts.inherit;
+  const kind = inh?.kind ?? rolledKind;
+  const rank = inh?.rank ?? rolledRank;
   const district = RANKS[rank].district;
   // 같은 계층의 가문, 없으면 같은 구역에서 계층이 가장 가까운 가문
   const near = Math.min(...FAMILIES[district].map((f) => Math.abs(f.rank - rank)));
-  const family = pick(r, FAMILIES[district].filter((f) => Math.abs(f.rank - rank) === near));
+  const rolledFamily = pick(r, FAMILIES[district].filter((f) => Math.abs(f.rank - rank) === near));
+  const family = familyOf(inh?.family) ?? rolledFamily;
   // 타고난 기질: 무작위 바탕 + 구역 + 가문 + 계약체 (상쇄 없이 그대로 더한다)
   for (const bias of [DISTRICT_TEMPERAMENT[district], family.traits, CONTRACTORS[kind].innate]) {
     for (const [t, v] of Object.entries(bias)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
   }
   // 히든 이벤트의 징조 (대부분의 생에는 아무것도 없다)
   const omens = Object.entries(BALANCE.omens).filter(([, p]) => rand(r) < p).map(([f]) => f);
+  const myName = name?.trim() || pick(r, NAMES);
+  // 생애 내내 다시 등장할 세 사람: 소꿉친구, 맞수, 마음이 가는 사람
+  const others = NAMES.filter((n) => n !== myName);
+  const npcNames: string[] = [];
+  while (npcNames.length < 3) {
+    const n = pick(r, others);
+    if (!npcNames.includes(n)) npcNames.push(n);
+  }
+  const flags = [...omens, ...(opts.world ?? [])];
+  if (inh) flags.push('inherited');
+  if (opts.past) flags.push('has_past');
   const s: LifeState = {
     seed, rng: r.rng,
-    name: name?.trim() || pick(r, NAMES),
+    name: myName,
     age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
     traits,
     contractor: { kind, grade },
     district,
     rank,
     birthRank: rank,
+    rankHistory: [[0, rank]],
+    npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
+    past: inh ? { name: inh.pastName, contractor: kind, ending: 'inheritance' } : opts.past,
     family: family.id,
     treasure: null,
     titles: [], titlesEver: [],
-    affinity: BALANCE.startAffinity, dominance: 0,
+    affinity: BALANCE.startAffinity + (inh ? 15 : 0), dominance: 0,
     lastWords: BALANCE.lastWords, twists: 0,
     toll: 0, losses: [],
-    flags: omens, seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    flags, seen: [], pendingNext: null, awaiting: null, exhausted: 0,
     log: [], ending: null,
   };
   log(s, 'stage', STAGES[0].name);
@@ -111,13 +138,15 @@ export function newLife(seed: number, name?: string): LifeState {
 const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
   slot >= stage.slots ? stage.ageMax + 1 : stage.ageMin + Math.floor(((stage.ageMax - stage.ageMin) * slot) / stage.slots);
 
+/** 분위기 한 줄. 한 생에서 같은 문장은 두 번 쓰지 않는다 (다 쓰면 그냥 건너뛴다). */
 function pickFiller(s: LifeState) {
   const stage = STAGES[s.stageIndex].id;
-  const recent = s.log.slice(-8).map((e) => e.text);
-  const pool = FILLERS.filter(
-    (f) => inStage(f.stage, stage) && matches(s, f.when) && !recent.includes(fill(s, f.text)),
-  );
-  return pool.length ? pick(s, pool) : null;
+  const used = (s.usedFillers ??= []);
+  const pool = FILLERS.map((f, i) => ({ f, i })).filter(({ f, i }) => !used.includes(i) && inStage(f.stage, stage) && matches(s, f.when));
+  if (!pool.length) return null;
+  const { f, i } = pick(s, pool);
+  used.push(i);
+  return f;
 }
 
 /** 엔딩 회고: 계층의 여정, 혈서, 가장 아끼던 것, 남긴 흔적 */
@@ -200,24 +229,30 @@ function speak(s: LifeState, lines?: string[]) {
   if (fresh.length) log(s, 'voice', fill(s, pick(s, fresh)));
 }
 
-/** 관계 단계·칭호 변화를 판정하고 로그에 남긴다. */
-function refresh(s: LifeState, bondBefore = bondOf(s)) {
+/**
+ * 관계 단계·칭호 변화를 판정하고 로그에 남긴다.
+ * 계약체의 반응 대사 후보를 돌려준다 (칭호 > 관계). 대사는 한 번에 하나만 하게 호출 쪽에서 고른다.
+ */
+function refresh(s: LifeState, bondBefore = bondOf(s)): string[] | undefined {
   const voice = CONTRACTORS[s.contractor.kind].lines;
   const bond = bondOf(s);
+  let bondLines: string[] | undefined;
+  let titleLines: string[] | undefined;
   if (bond !== bondBefore) {
     log(s, 'change', `${UI.bond} · ${BOND_NAMES[bondBefore]} → ${BOND_NAMES[bond]}`);
-    speak(s, voice.byBond[bond]);
+    bondLines = voice.byBond[bond];
   }
   const { gained, lost } = evaluateTitles(s);
   for (const t of lost) log(s, 'title', `${UI.titleLost} · ${t.name}`);
   for (const t of gained) {
     log(s, 'title', `${UI.titleGained} · ${t.name}`);
-    speak(s, voice.byTitle[t.id]);
+    titleLines ??= voice.byTitle[t.id];
     if (t.id === 'colorless' && !s.flags.includes('abandoned')) {
       s.flags.push('abandoned');
       log(s, 'event', fill(s, UI.abandoned));
     }
   }
+  return titleLines ?? bondLines;
 }
 
 function applyEffects(s: LifeState, fx?: Effects): StepResult {
@@ -250,6 +285,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     if (next !== s.rank) {
       if (next >= BALANCE.crownRank && s.rank < BALANCE.crownRank) log(s, 'omen', `crown|${UI.crownRise}|${RANKS[next].name}|glory`);
       log(s, 'change', `${UI.rank} · ${RANKS[s.rank].name} → ${RANKS[next].name}`);
+      (s.rankHistory ??= []).push([s.age, next]);
       s.rank = next;
       if (!fx.district) s.district = RANKS[next].district;
     }
@@ -257,11 +293,10 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   if (fx.lose) lose(s, fx.lose);
   // 친화도가 크게 움직이면 계약체가 반응한다
   const moved = s.affinity - affinityBefore;
-  if (Math.abs(moved) >= BALANCE.voiceThreshold && rand(s) < BALANCE.voiceChance) {
-    const voice = CONTRACTORS[s.contractor.kind].lines;
-    speak(s, moved > 0 ? voice.approve : voice.disapprove);
-  }
-  refresh(s, bondBefore);
+  const voice = CONTRACTORS[s.contractor.kind].lines;
+  const affinityLines =
+    Math.abs(moved) >= BALANCE.voiceThreshold && rand(s) < BALANCE.voiceChance ? (moved > 0 ? voice.approve : voice.disapprove) : undefined;
+  speak(s, refresh(s, bondBefore) ?? affinityLines); // 한 선택에 계약체의 말은 한 줄만
   if (fx.toll) {
     const r = payToll(s, fx.toll);
     if (r) return r;
@@ -326,7 +361,7 @@ export function step(s: LifeState): StepResult {
     s.slot = 0;
     s.age = STAGES[s.stageIndex].ageMin;
     log(s, 'stage', STAGES[s.stageIndex].name);
-    refresh(s);
+    speak(s, refresh(s));
     const toll = BALANCE.stageToll[s.stageIndex] * (BALANCE.gradeTollBase + BALANCE.gradeTollStep * s.contractor.grade);
     return payToll(s, toll) ?? 'continue';
   }

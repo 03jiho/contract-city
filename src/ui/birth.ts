@@ -8,7 +8,7 @@ import { DISTRICTS, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { josa, newLife } from '../engine/life';
 import { TRAITS, tierOf } from '../engine/traits';
-import type { District, LifeState } from '../engine/types';
+import type { District, LifeState, NewLifeOpts } from '../engine/types';
 import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
 import { showSpectacle } from './spectacle';
 import { BALANCE } from '../content/balance';
@@ -23,9 +23,15 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
-export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
+export interface BirthOpts {
+  life?: NewLifeOpts;
+  rerolls?: number; // 남은 윤회의 조각
+  onReroll?: () => void; // 조각을 쓰고 다시 태어나기
+}
+
+export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
-  const s = newLife(seed);
+  const s = newLife(seed, undefined, bo.life);
   const family = familyOf(s.family) ?? FAMILIES[s.district][0];
   const address = `${STREETS[s.district][seed % 3]} ${(seed % 47) + 3}번지`;
   const dateLine = `하이델력 ${1000 + (seed % 300)}년 · ${SEASONS[(seed >>> 3) % 4]}`;
@@ -72,6 +78,16 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
       sky.innerHTML = skylineSvg(s.district, seed);
       busy = false;
       hint.hidden = false;
+      // 윤회의 조각: 엔딩을 처음 볼 때마다 하나씩 생긴다. 쓰면 다시 태어난다 (물려받은 생에서는 불가)
+      if ((bo.rerolls ?? 0) > 0 && bo.onReroll && !bo.life?.inherit) {
+        const btn = el('button', 'btn reroll-birth', UI.rerollBirth(bo.rerolls!));
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          finishSilently();
+          bo.onReroll!();
+        };
+        head.append(btn);
+      }
     };
 
     if (!motion) return land();
@@ -219,6 +235,11 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     timers.splice(0).forEach(clearTimeout);
     if (step >= steps.length) return finish();
     steps[step++]();
+  }
+
+  function finishSilently() {
+    timers.splice(0).forEach(clearTimeout);
+    document.removeEventListener('keydown', onKey);
   }
 
   function finish() {

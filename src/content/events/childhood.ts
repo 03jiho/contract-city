@@ -15,6 +15,7 @@ export const childhood: EventDef[] = [
     id: 'c_treasure',
     stage: 'childhood',
     forced: true,
+    when: { ageMin: 4 }, // 첫 말이 먼저 나오도록
     text:
       '하이델의 아이들은 같은 말을 자장가처럼 듣고 자란다. 가장 아끼는 것이, 가장 먼저 걷힌다.\n\n' +
       '그래도 {name:은} 하나를 꼭 쥐고 놓지 않았다. {contractor:은} 그것이 무엇인지 이미 알고 있었다.',

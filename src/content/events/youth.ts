@@ -49,13 +49,13 @@ export const youth: EventDef[] = [
     id: 'y_friend_report',
     stage: 'youth',
     text:
-      '함께 자란 친구가 해약파의 전단을 품에 숨기고 다닌다는 소문이 계약소에 새어 들어갔다.\n\n' +
+      '함께 자란 {friend:이} 해약파의 전단을 품에 숨기고 다닌다는 소문이 계약소에 새어 들어갔다.\n\n' +
       '감찰관이 {name}에게 물었다. "너는 아는 게 있나?"',
     choices: [
       {
         text: '모른 척한다',
         effects: { traits: { cold: 8 }, affinity: 8 },
-        result: '친구는 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
+        result: '{friend:은} 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
       },
       {
         text: '친구를 감싼다',
@@ -74,7 +74,7 @@ export const youth: EventDef[] = [
     id: 'y_lamplighter',
     stage: 'youth',
     text:
-      '골목의 등불지기와 자주 눈이 마주쳤다. 그 사람이 등불을 켤 때마다 {name:은} 걸음을 늦췄다.\n\n' +
+      '등불지기의 아이 {love:과} 자주 눈이 마주쳤다. {love:이} 등불을 켤 때마다 {name:은} 걸음을 늦췄다.\n\n' +
       '나중에는 그 사람의 얼굴조차 흐릿해진다. 걸음을 늦췄다는 것만 오래 남는다.',
     choices: [
       {
@@ -93,6 +93,7 @@ export const youth: EventDef[] = [
   {
     id: 'y_brawl',
     stage: 'youth',
+    when: { rankMax: 5 },
     text: '재의 골목에서 시비가 붙었다. 상대의 그림자가 바닥에서 일어나 이빨을 드러냈다.',
     choices: [
       {

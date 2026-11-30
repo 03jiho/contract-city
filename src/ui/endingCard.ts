@@ -145,8 +145,16 @@ export function drawCard(r: LifeRecord): HTMLCanvasElement {
   text(ctx, `${UI.lifespan(r.deathAge)}${r.rank != null ? `  ·  ${RANKS[r.rank].name}` : ''}`, MARGIN_X + 36, 300, 30, C.dim, { font: SANS });
   text(ctx, `${c.name} ${GRADE_NAMES[r.grade - 1]}  ·  ${BOND_NAMES[r.bond]}`, MARGIN_X + 36, 344, 26, C.faint, { font: SANS });
 
-  // 엔딩 인장 (오른쪽 위, 비스듬히)
-  stamp(ctx, ENDINGS[r.ending].name, W - 190, 205, 64, -0.13);
+  // 엔딩 인장 (오른쪽 위, 비스듬히). 이름이 길면 글자를 줄여 카드 안에 들어오게 한다
+  const endName = ENDINGS[r.ending].name;
+  let stampSize = 64;
+  ctx.font = `700 ${stampSize}px ${SERIF}`;
+  while (stampSize > 30 && ctx.measureText(endName).width + stampSize * 1.1 > 330) {
+    stampSize -= 2;
+    ctx.font = `700 ${stampSize}px ${SERIF}`;
+  }
+  const stampW = ctx.measureText(endName).width + stampSize * 1.1;
+  stamp(ctx, endName, W - 60 - stampW / 2, 205, stampSize, -0.11);
 
   // 성향
   radar(ctx, r, MARGIN_X + (W - MARGIN_X) / 2, 690, 205);
@@ -216,6 +224,7 @@ export async function shareCard(canvas: HTMLCanvasElement, r: LifeRecord) {
 export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void, primary?: boolean][]): HTMLElement {
   const wrapEl = document.createElement('div');
   wrapEl.className = 'card-panel';
+  if (r.rankHistory?.length) wrapEl.append(lifeGraph(r));
   const canvas = drawCard(r);
   const img = document.createElement('img');
   img.className = 'card-img';
@@ -235,4 +244,31 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   for (const [label, fn, primary] of actions) btn(label, fn, primary);
   wrapEl.append(img, row);
   return wrapEl;
+}
+
+/** 생애 그래프: 나이(가로) × 계층(세로)의 계단선. 오르내린 삶이 한눈에 보이게 */
+function lifeGraph(r: LifeRecord): HTMLElement {
+  const box = document.createElement('figure');
+  box.className = 'life-graph';
+  const W2 = 320, H2 = 120, pad = 18;
+  const pts = r.rankHistory!.slice().sort((a, b) => a[0] - b[0]);
+  const maxAge = Math.max(r.deathAge, 1);
+  const x = (age: number) => pad + ((W2 - pad * 2) * age) / maxAge;
+  const y = (rank: number) => H2 - pad - ((H2 - pad * 2) * rank) / (RANKS.length - 1);
+  let d = `M${x(0)} ${y(pts[0][1])}`;
+  for (const [age, rank] of pts.slice(1)) d += `H${x(age).toFixed(1)}V${y(rank).toFixed(1)}`;
+  d += `H${x(maxAge)}`;
+  const dots = pts.map(([age, rank]) => `<circle cx="${x(age).toFixed(1)}" cy="${y(rank).toFixed(1)}" r="3"/>`).join('');
+  const startName = RANKS[pts[0][1]].name;
+  const endName = RANKS[pts[pts.length - 1][1]].name;
+  box.innerHTML =
+    `<figcaption>${UI.lifeGraph}</figcaption>` +
+    `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="${startName}에서 ${endName}까지">` +
+    `<line class="axis" x1="${pad}" y1="${H2 - pad}" x2="${W2 - pad}" y2="${H2 - pad}"/>` +
+    `<line class="axis" x1="${pad}" y1="${y(3.5)}" x2="${W2 - pad}" y2="${y(3.5)}"/>` +
+    `<line class="axis" x1="${pad}" y1="${y(5.5)}" x2="${W2 - pad}" y2="${y(5.5)}"/>` +
+    `<path class="line" d="${d}"/>${dots}` +
+    `<text x="${pad}" y="12">${startName}</text><text x="${W2 - pad}" y="12" text-anchor="end">${endName}</text>` +
+    `<text x="${pad}" y="${H2 - 4}">0</text><text x="${W2 - pad}" y="${H2 - 4}" text-anchor="end">${r.deathAge}세</text></svg>`;
+  return box;
 }

@@ -88,7 +88,14 @@ function run(policy: string, runs: number): Stats {
     reachedFinal = false;
     let s: LifeState;
     try {
-      s = runToEnd(newLife(seed), pol);
+      // 다회차 상황도 섞어 본다: 지난 생 / 물려받은 그림자 / 누적된 도시 상태
+      const worlds = ['world_ruined', 'world_sealed', 'world_severance', 'world_throne'];
+      const opts = {
+        past: i % 4 === 1 ? { name: '지난 생', contractor: 'demon' as const, ending: 'settlement' as const } : undefined,
+        inherit: i % 10 === 3 ? { kind: 'wraith' as const, rank: i % 10, pastName: '부모' } : undefined,
+        world: worlds.filter((_, k) => (i >> k) % 5 === 0),
+      };
+      s = runToEnd(newLife(seed, undefined, opts), pol);
     } catch (e) {
       st.deadEnds.push(`${seed}: ${(e as Error).message}`);
       continue;

@@ -22,6 +22,8 @@ export interface LifeRecord {
   bond: BondStage;
   losses: number;
   rank?: number; // 마지막 계층 (이전 기록에는 없음)
+  family?: string;
+  rankHistory?: [number, number][]; // 생애 그래프
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -37,6 +39,7 @@ export interface Settings {
   showNumbers: boolean;
   motion: boolean;
   autoDecide: boolean; // 선택지에서 잠시 뒤 무작위로 고름 (마지막 한마디 제외)
+  sound: boolean;
 }
 
 export interface SaveData {
@@ -45,6 +48,8 @@ export interface SaveData {
   current: LifeState | null; // 진행 중인 생애 (이벤트마다 자동 저장)
   codex: Codex;
   history: LifeRecord[]; // 최근 생애가 앞
+  /** 다회차: 도시에 누적된 상태(world_*), 지난 생, 쓴 윤회의 조각 수 */
+  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number };
 }
 
 const defaults = (): SaveData => ({
@@ -54,10 +59,12 @@ const defaults = (): SaveData => ({
     showNumbers: false,
     motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     autoDecide: false,
+    sound: true,
   },
   current: null,
   codex: { titles: [], endings: [], events: [], contractors: [] },
   history: [],
+  meta: { world: [], fragmentsSpent: 0 },
 });
 
 function migrate(raw: Partial<SaveData>): SaveData {
@@ -70,6 +77,7 @@ function migrate(raw: Partial<SaveData>): SaveData {
     current: raw.current && Array.isArray(raw.current.log) && raw.current.traits && typeof raw.current.rank === 'number' ? raw.current : null,
     codex: { ...base.codex, ...raw.codex }, // M5 이전 저장에는 없음 → 빈 도감
     history: Array.isArray(raw.history) ? raw.history : [],
+    meta: { ...base.meta, ...raw.meta },
   };
 }
 
@@ -92,6 +100,8 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     bond: bondOf(s),
     losses: s.losses.length,
     rank: s.rank,
+    family: s.family,
+    rankHistory: s.rankHistory ? [...s.rankHistory, [s.age, s.rank]] : undefined,
   };
   const add = (arr: string[], items: string[]) => {
     for (const i of items) if (!arr.includes(i)) arr.push(i);
@@ -101,6 +111,11 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   add(data.codex.events, s.seen);
   add(data.codex.contractors, [rec.contractor]);
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
+  // 도시에 남는 것: 다음 생들의 하이델이 달라진다
+  const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', dominion: 'world_throne' };
+  const w = leaves[rec.ending];
+  if (w && !data.meta.world.includes(w)) data.meta.world.push(w);
+  data.meta.lastLife = { name: rec.erased ? '이름 없는 자' : rec.name, contractor: rec.contractor, ending: rec.ending };
   return rec;
 }
 

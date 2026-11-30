@@ -10,7 +10,7 @@ export type District = 'gilded' | 'registry' | 'ash' | 'well';
 export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
 export type EndingId =
   | 'settlement' | 'inheritance' | 'fusion' | 'severance' | 'dominion'
-  | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin';
+  | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin' | 'quiet';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
 /** 전면 연출 (ui/spectacle.ts): art = ui/art.ts의 그림 이름 */
 export interface Spectacle { art: string; tone: 'glory' | 'dread' | 'mystery'; title: string; sub?: string }
@@ -36,6 +36,7 @@ export interface Condition {
   dominanceMin?: number;
   dominanceMax?: number;
   tollMin?: number;
+  tollMax?: number;
   lastWordsMin?: number; // 남은 횟수
   lastWordsUsedMin?: number; // 쓴 횟수
   ageMin?: number;
@@ -151,6 +152,10 @@ export interface LifeState {
   district: District;
   rank: number; // 계층 0~9
   birthRank?: number; // 태어난 계층 (엔딩 회고용)
+  rankHistory?: [age: number, rank: number][]; // 생애 그래프용
+  npcs?: { friend: string; rival: string; love: string }; // 생애 내내 다시 등장하는 사람들
+  past?: { name: string; contractor: ContractorKind; ending: EndingId }; // 지난 생 (다회차)
+  usedFillers?: number[]; // 이번 생에 이미 쓴 분위기 문장
   family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];
@@ -178,4 +183,14 @@ export interface VisibleChoice {
   hint?: string;
   lastWord?: boolean;
   traits?: Partial<Traits>; // 선택지 아래 "냉정↑" 표시용 (마지막 한마디는 뒤틀리지 않았을 때의 효과)
+}
+
+/** 새 생애를 만들 때 넘기는 다회차 정보 */
+export interface NewLifeOpts {
+  /** 물려준 그림자 엔딩 뒤 아이로 이어 태어날 때 */
+  inherit?: { kind: ContractorKind; family?: string; rank: number; pastName: string };
+  /** 지난 생 */
+  past?: { name: string; contractor: ContractorKind; ending: EndingId };
+  /** 누적된 도시 상태 플래그 (world_*) */
+  world?: string[];
 }

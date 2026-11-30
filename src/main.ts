@@ -5,7 +5,7 @@ import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
 import { registryNo } from './ui/endingCard';
 import { applyMotion, startGame } from './ui/game';
-import { load } from './ui/storage';
+import { load, save } from './ui/storage';
 
 const app = document.getElementById('app')!;
 const data = load();
@@ -43,7 +43,7 @@ function showTitle() {
   // 출생: 이름은 연출 중에 짓는다
   const form = el('div', 'register');
   const start = el('button', 'btn primary big', UI.start);
-  start.onclick = () => startBirth(app, (s) => startGame(app, s, data, afterLife));
+  start.onclick = () => beginBirth();
   form.append(start, el('p', 'register-hint', UI.registerHint));
   main.append(form);
 
@@ -83,7 +83,28 @@ function showTitle() {
   (current ? (links.firstElementChild as HTMLElement) : start).focus();
 }
 
-const afterLife = (to?: 'codex') => (to === 'codex' ? showCodex(app, data, showTitle) : showTitle());
+/** 다회차 정보를 담아 출생 연출을 시작한다 */
+function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life']) {
+  const fragments = data.codex.endings.length - data.meta.fragmentsSpent;
+  startBirth(app, (s) => startGame(app, s, data, afterLife), {
+    life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
+    rerolls: fragments,
+    onReroll: () => {
+      data.meta.fragmentsSpent++;
+      save(data);
+      beginBirth();
+    },
+  });
+}
+
+const afterLife = (to?: 'codex' | 'heir') => {
+  if (to === 'codex') return showCodex(app, data, showTitle);
+  const last = data.history[0];
+  if (to === 'heir' && last) {
+    return beginBirth({ inherit: { kind: last.contractor, family: last.family, rank: last.rank ?? 2, pastName: last.erased ? '이름 없는 자' : last.name }, world: data.meta.world });
+  }
+  showTitle();
+};
 
 showTitle();
 

@@ -5,6 +5,7 @@
 // 클릭/Space/Enter로 닫는다 (처음 0.8초는 실수로 넘기지 않게 막는다).
 import { UI } from '../content/strings';
 import { artSvg } from './art';
+import { play } from './sound';
 
 export interface SpectacleOpts {
   art: string;
@@ -49,6 +50,7 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
   const hint = el('p', 'birth-hint', UI.birthHint);
   overlay.append(particles, el('div', 'sp-flash'), art, text, hint);
   document.body.append(overlay);
+  play(o.tone);
 
   const openedAt = Date.now();
   const close = () => {

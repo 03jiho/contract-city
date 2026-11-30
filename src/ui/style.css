@@ -417,6 +417,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .mini { grid-column: 1 / -1; grid-row: 2; }
 }
 
+/* 생애 그래프 · 윤회의 조각 */
+.life-graph { margin: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--rule-2); background: var(--paper); }
+.life-graph figcaption { font-family: var(--mono); font-size: 0.7rem; color: var(--faint); margin-bottom: 0.3rem; }
+.life-graph svg { display: block; width: 100%; height: auto; }
+.life-graph .axis { stroke: var(--rule-2); stroke-width: 1; }
+.life-graph .line { fill: none; stroke: var(--seal-ink); stroke-width: 2.2; }
+.life-graph circle { fill: var(--seal-ink); }
+.life-graph text { fill: var(--dim); font-size: 10px; font-family: var(--sans); }
+.btn.reroll-birth { margin-top: 1rem; border-color: var(--seal-dim); color: var(--seal-ink); }
+
 /* ── 도시 위기: 인터페이스가 붉게 물든다 */
 .game { background: var(--bg); transition: background 1.2s; }
 .game.crisis {

@@ -17,6 +17,7 @@ import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeState, LogEntry, StepResult } from '../engine/types';
 import { cardPanel, registryNo } from './endingCard';
 import { showOath } from './oath';
+import { play as sfx, setSoundEnabled } from './sound';
 import { omenToSpectacle, showSpectacle, type SpectacleOpts } from './spectacle';
 import { recordLife, save, type SaveData } from './storage';
 
@@ -55,7 +56,7 @@ function group(log: LogEntry[]): Group[] {
   return out;
 }
 
-export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExit: (to?: 'codex') => void) {
+export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExit: (to?: 'codex' | 'heir') => void) {
   const settings = data.settings;
   const voiceName = CONTRACTORS[s.contractor.kind].name;
   root.innerHTML = '';
@@ -81,8 +82,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const autoBtn = el('button', 'btn', UI.autoDecide);
   const numBtn = el('button', 'btn', UI.numbers);
   const motionBtn = el('button', 'btn', UI.motion);
+  const soundBtn = el('button', 'btn', UI.sound);
   const exitBtn = el('button', 'btn', UI.exit);
-  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, exitBtn);
+  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, soundBtn, exitBtn);
   top.append(ident, mini, ctrl, crisisBanner);
 
   const body = el('div', 'body');
@@ -131,6 +133,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
     numBtn.setAttribute('aria-pressed', String(settings.showNumbers));
     motionBtn.setAttribute('aria-pressed', String(settings.motion));
+    soundBtn.setAttribute('aria-pressed', String(settings.sound !== false));
+    setSoundEnabled(settings.sound !== false);
     tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
     applyMotion(settings.motion);
   }
@@ -171,7 +175,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     if (done) {
       const rec = recordLife(data, s);
       save(data);
-      current.append(cardPanel(rec, [[UI.codex, () => exit('codex')], [UI.again, () => exit(), true]]));
+      const actions: [string, () => void, boolean?][] = [[UI.codex, () => exit('codex')], [UI.again, () => exit(), true]];
+      if (s.ending === 'inheritance') actions.splice(1, 0, [UI.heirContinue, () => exit('heir'), true]);
+      current.append(cardPanel(rec, actions));
     }
   }
 
@@ -394,6 +400,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       if (!arrows.length && !c.lastWord && c.hint) fx.append(document.createTextNode(c.hint));
       if (fx.childNodes.length) b.append(fx);
       b.onclick = () => {
+        sfx('choice');
         if (!c.lastWord) return after(choose(s, c.index));
         // 혈서: 결과를 먼저 정하고 저장한 뒤, 전면 연출을 보여 주고 나서 화면을 갱신한다
         clearTimeout(timer);
@@ -443,7 +450,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     else if (e.key === '-') setSpeed(speedIdx - 1);
   }
 
-  function exit(to?: 'codex') {
+  function exit(to?: 'codex' | 'heir') {
     clearTimeout(timer);
     clearTimeout(autoTimer);
     document.removeEventListener('keydown', onKey);
@@ -462,6 +469,12 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     persist();
     syncControls();
     renderSide();
+  };
+  soundBtn.onclick = () => {
+    settings.sound = settings.sound === false;
+    persist();
+    syncControls();
+    sfx('choice');
   };
   motionBtn.onclick = () => {
     settings.motion = !settings.motion;

@@ -16,6 +16,19 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
       '{name:은} 조용히 눈을 감았다. 같은 시각, 하이델 어딘가에서 아이 하나가 첫 울음을 터뜨렸고, 그 숨에 무언가가 들러붙었다.',
     aftermath: '장부는 계약소 지하 서고로 옮겨졌다. 같은 선반에 꽂힌 수만 권과 구별되지 않았다.',
   },
+  quiet: {
+    name: '작은 등불',
+    epitaph: '장부 밖에도 삶은 있었다',
+    rarity: 'uncommon',
+    art: 'end_lamp',
+    choiceText: '곁의 사람들 사이에서 조용히 눈을 감는다',
+    // 대가를 크게 치르지 않았고, 곁에 남은 사람이 있을 때
+    when: { tollMax: 60, any: [{ flags: ['partner'] }, { flags: ['lover'] }, { flags: ['has_heir'] }] },
+    text:
+      '정산의 날, {contractor:이} 장부를 펼쳤지만 {name:은} 그쪽을 보지 않았다. 곁에 앉은 사람들의 얼굴을 하나씩 보는 것으로 충분했다.\n\n' +
+      '등불 하나가 켜져 있었다. 누군가 손을 잡았다. 계약은 끝까지 계약이었지만, 그 손만은 계약이 아니었다.',
+    aftermath: '하이델의 장부에는 짧은 한 줄로 남았다. 그 집 창가에는 지금도 밤마다 작은 등불이 켜진다.',
+  },
   inheritance: {
     name: '물려준 그림자',
     epitaph: '이야기는 끝나지 않는다',
@@ -156,7 +169,7 @@ export const LEGACY_LINES: [flag: string, line: string][] = [
   ['tasted_freedom', '그림자가 하나뿐이던 하룻밤을 평생 잊지 못했다.'],
 ];
 
-const ORDER: EndingId[] = ['throne', 'dominion', 'wellking', 'exile', 'severance', 'fusion', 'inheritance', 'settlement'];
+const ORDER: EndingId[] = ['throne', 'dominion', 'wellking', 'exile', 'severance', 'fusion', 'inheritance', 'quiet', 'settlement'];
 
 export const FINAL_EVENT: EventDef = {
   id: 'final_reckoning',

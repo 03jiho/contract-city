@@ -208,7 +208,7 @@ export const special: EventDef[] = [
   {
     id: 't_council_seat',
     stage: ['midlife', 'elder'],
-    when: { titles: ['crownless', 'flame_ambition', 'loyal_blade', 'gambler_throne'] },
+    when: { rankMin: 5, titles: ['crownless', 'flame_ambition', 'loyal_blade', 'gambler_throne'] },
     weight: 30,
     text:
       '금빛 회랑의 의회에 빈자리가 났다. 그 자리는 피와 계약으로만 얻을 수 있다고들 했다.\n\n' +

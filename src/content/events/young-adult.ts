@@ -16,6 +16,7 @@ export const youngAdult: EventDef[] = [
   {
     id: 'ya_collector',
     stage: 'youngAdult',
+    when: { rankMax: 5 },
     text:
       '계약소의 징수관이 찾아왔다. 정해진 날보다 일찍.\n\n' +
       '"올해 몫입니다." 징수관은 {name}의 그림자를 한 뼘 잘라 갔다.',
@@ -77,7 +78,7 @@ export const youngAdult: EventDef[] = [
     id: 'ya_partner',
     stage: 'youngAdult',
     text:
-      '{name}의 곁에 오래 머문 사람이 있었다. 그 사람이 어느 밤 물었다.\n\n' +
+      '{love:은} 오래 {name}의 곁에 머물렀다. 그리고 어느 밤 물었다.\n\n' +
       '"네 계약체까지 함께 짊어져도 괜찮을까."',
     choices: [
       {
