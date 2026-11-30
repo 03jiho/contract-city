@@ -8,7 +8,7 @@ export const childhood: EventDef[] = [
     stage: 'childhood',
     forced: true,
     text:
-      '{district}의 어느 새벽, {name:이} 태어났다.\n\n' +
+      '{district}의 어느 새벽, {family}에서 {name:이} 태어났다.\n\n' +
       '산파는 등불 아래에서 아이의 그림자를 오래 들여다보았다. 그림자는 둘이었다. 하나는 아이의 것이었고, 다른 하나는 {contractor}의 것이었다.',
   },
   {

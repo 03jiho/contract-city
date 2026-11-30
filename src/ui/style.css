@@ -98,9 +98,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ident .sub { font-size: 0.8rem; color: var(--dim); }
 .mini { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
 .mini li { display: grid; gap: 0.25rem; }
-.mini .k { font-size: 0.7rem; color: var(--faint); }
+.mini .mh { display: flex; justify-content: space-between; gap: 0.3rem; font-size: 0.7rem; }
+.mini .k { color: var(--faint); }
+.mini .lv { color: var(--dim); }
 .mini .t2 .k { color: var(--dim); }
-.mini .t3 .k { color: var(--seal-ink); }
+.mini .t3 .k, .mini .t3 .lv { color: var(--seal-ink); }
 .bar { display: block; position: relative; height: 3px; background: var(--rule-2); overflow: hidden; }
 .bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width 0.6s ease; }
 .mini .t3 .fill, .traits .t3 .fill { background: var(--seal-ink); }
@@ -215,6 +217,90 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .history-item { display: grid; gap: 0.1rem; width: 100%; padding: 0.6rem 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); }
 .history-item:hover .codex-name { color: var(--seal-ink); }
 @media (max-width: 640px) { .codex-item { grid-template-columns: 1fr; gap: 0.1rem; } }
+
+/* ── 출생 연출 */
+.btn.big { padding: 0.75rem 1.6rem; font-size: 1rem; }
+.birth { position: relative; height: 100dvh; overflow: hidden; cursor: pointer; user-select: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 53px, rgba(42, 39, 35, 0.55) 53px 54px), var(--bg); }
+.birth-stage { position: absolute; inset: 0; display: grid; }
+.birth-skip { position: absolute; top: 1rem; right: 1rem; z-index: 3; }
+.birth-hint { position: absolute; bottom: 1.2rem; left: 0; right: 0; margin: 0; text-align: center; font-family: var(--mono); font-size: 0.72rem; color: var(--faint); z-index: 3; animation: blink 2.4s ease-in-out infinite; }
+.birth-label { margin: 0 0 0.6rem; font-size: 0.72rem; color: var(--dim); }
+
+/* 1. 출생지: 단면도 + 이름 + 거리 */
+.birth-stage[data-step='place'] { grid-template-rows: auto auto 1fr; justify-items: start; padding: clamp(1.2rem, 5vw, 4rem); gap: 1rem; }
+.strata { width: min(56vw, 15rem); color: var(--faint); }
+.strata text { fill: var(--faint); stroke: none; font-family: var(--sans); font-size: 15px; transition: fill 0.15s; }
+.strata .tick { stroke: var(--rule-2); }
+.strata .band .shape { transition: fill 0.12s, stroke 0.12s; }
+.strata .band[data-active] { color: var(--seal-ink); }
+.strata .band[data-active] .shape { fill: rgba(196, 67, 47, 0.16); }
+.strata .band[data-active] text { fill: var(--seal-ink); font-weight: 700; }
+.strata .band[data-active] .tick { stroke: var(--seal); }
+.place-head { z-index: 1; }
+.place-name { margin: 0; font-family: var(--serif); font-weight: 700; font-size: clamp(2.6rem, 10vw, 6.5rem); line-height: 1; letter-spacing: -0.04em; color: var(--dim); }
+.place-name.landed { color: var(--ink); }
+.place-sub { margin: 0.8rem 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--dim); }
+.skyline { position: absolute; left: 0; right: 0; bottom: 3.2rem; color: var(--dim); }
+.skyline svg { display: block; width: 100%; height: clamp(150px, 30vh, 280px); }
+.skyline .win { fill: var(--seal-ink); stroke: none; opacity: 0; animation: lamp 0.8s ease forwards; }
+.skyline .smoke { stroke: var(--faint); }
+@media (min-width: 900px) {
+  .birth-stage[data-step='place'] { grid-template-columns: 17rem 1fr; grid-template-rows: auto 1fr; align-items: start; column-gap: 4rem; }
+  .strata { grid-row: 1 / 3; width: 100%; }
+  .place-head { padding-top: 3rem; }
+}
+
+/* 2. 이름 짓기 패널 */
+.birth-stage.dimmed > :not(.birth-panel) { opacity: 0.3; transition: opacity 0.3s; }
+.birth-panel { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 28rem);
+  display: grid; gap: 0.9rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule-2); border-top: 2px solid var(--seal); cursor: auto; animation: ink 0.3s ease both; }
+.panel-lead { margin: 0; font-family: var(--serif); color: var(--dim); }
+.name-preview { margin: 0; font-family: var(--serif); font-size: 0.9rem; color: var(--faint); }
+.panel-row { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+/* 3·4. 문장 / 계약체의 인 */
+.birth-stage[data-step='family'], .birth-stage[data-step='contract'] {
+  align-content: center; justify-items: center; gap: 1.6rem; padding: 2rem 1.4rem 5rem; text-align: center;
+}
+.emblem { width: min(62vw, 15rem); color: var(--ink); }
+.emblem .ring, .emblem .ticks { stroke: var(--faint); }
+.emblem .motif { stroke: var(--ink); stroke-width: 2.4; }
+.sigil .motif { stroke: var(--seal-ink); }
+.sigil .shadow-own { stroke: var(--dim); }
+.sigil .shadow-other { stroke: var(--seal); }
+.emblem-text { max-width: 30rem; }
+.emblem-text h1 { margin: 0; font-family: var(--serif); font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: -0.03em; line-height: 1.1; }
+.emblem-name { margin: 0.4rem 0 0; font-family: var(--serif); font-size: 1.1rem; color: var(--seal-ink); }
+.emblem-lead { margin: 0 0 0.6rem; font-family: var(--serif); color: var(--dim); }
+.emblem-desc { margin: 1rem 0 0; font-family: var(--serif); color: var(--dim); line-height: 1.8; }
+.emblem-text > * { animation: ink 0.6s ease both; }
+.emblem-text > :nth-child(2) { animation-delay: 0.5s; }
+.emblem-text > :nth-child(3) { animation-delay: 0.9s; }
+.emblem-text > :nth-child(4) { animation-delay: 1.3s; }
+@media (min-width: 900px) {
+  .birth-stage[data-step='family'], .birth-stage[data-step='contract'] { grid-template-columns: auto minmax(0, 30rem); justify-content: center; align-items: center; column-gap: 4rem; text-align: left; }
+  .emblem { width: 17rem; }
+}
+
+/* 타고난 기질 */
+.innate { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--rule-2); text-align: left; }
+.innate-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem 1.2rem; }
+.innate-grid li { display: grid; gap: 0.3rem; }
+.innate-grid .mh { display: flex; justify-content: space-between; font-size: 0.82rem; }
+.innate-grid .k { color: var(--dim); }
+.innate-grid .t2 .lv { color: var(--ink); font-weight: 700; }
+.innate-grid .t3 .lv { color: var(--seal-ink); font-weight: 700; }
+
+/* 선이 그려지는 애니메이션: path에 pathLength="1" */
+.draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease forwards; }
+.skyline .draw path { animation-duration: 1.1s; }
+.no-motion .draw path { stroke-dashoffset: 0; }
+.no-motion .skyline .win { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .draw path { stroke-dashoffset: 0; } .skyline .win { opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes lamp { to { opacity: 0.85; } }
+@keyframes blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
 /* ── 움직임 */
 @keyframes ink { from { opacity: 0; } to { opacity: 1; } }

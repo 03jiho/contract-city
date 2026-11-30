@@ -1,5 +1,6 @@
 // 계약체.
 //   prefers  = 친화도 가중치 (+ 좋아함 / - 싫어함)
+//   innate   = 이 계약체와 태어난 아이의 타고난 기질 보정
 //   twistMod = 마지막 한마디 뒤틀림 확률 보정
 //   lines    = 대사. approve/disapprove는 친화도가 크게 움직일 때, byBond는 관계가 바뀔 때,
 //              byTitle은 그 칭호를 얻을 때 랜덤으로 하나 나온다. {name} 등 치환 가능.
@@ -11,6 +12,7 @@ export interface ContractorDef {
   gives: string;
   takes: string;
   prefers: Partial<Record<TraitId, number>>;
+  innate: Partial<Record<TraitId, number>>; // 타고난 기질에 더해지는 값
   twistMod: number;
   lines: {
     approve: string[];
@@ -24,6 +26,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   demon: {
     name: '악마', nature: '거래에 정직하고 잔혹하다', gives: '욕망의 성취', takes: '감정과 관계',
     prefers: { ambition: 1, cold: 1, compassion: -0.5 },
+    innate: { ambition: 6, cold: 4 },
     twistMod: -0.15, // 거래에 정직하다
     lines: {
       approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
@@ -46,6 +49,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   wraith: {
     name: '망령', nature: '집착하며 곁을 떠나지 않는다', gives: '기억과 통찰', takes: '시간과 수명',
     prefers: { devotion: 1, suspicion: 1, impulse: -0.5 },
+    innate: { devotion: 6, suspicion: 4 },
     twistMod: 0,
     lines: {
       approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
@@ -67,6 +71,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   spirit: {
     name: '정령', nature: '무심하고 선악을 모른다', gives: '신체 능력', takes: '감각',
     prefers: { impulse: 1, cold: 0.5, suspicion: -0.5 },
+    innate: { impulse: 6, cold: 4 },
     twistMod: 0.05,
     lines: {
       approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
@@ -87,6 +92,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   godRemnant: {
     name: '신의 잔재', nature: '숭배를 원한다', gives: '기적', takes: '자유의지',
     prefers: { devotion: 1, compassion: 0.5, suspicion: -1 },
+    innate: { devotion: 5, compassion: 5 },
     twistMod: 0.1,
     lines: {
       approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
@@ -108,6 +114,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   hungry: {
     name: '굶주린 것', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
     prefers: { ambition: 0.5, impulse: 0.5, cold: 0.5, devotion: 0.5 },
+    innate: { impulse: 5, ambition: 5 },
     twistMod: 0.3,
     lines: {
       approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],

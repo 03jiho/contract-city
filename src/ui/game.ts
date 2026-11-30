@@ -5,8 +5,9 @@
 // 매 걸음 뒤 자동 저장. 렌더는 state.log에서 매번 다시 그린다(항목 100여 개라 충분히 가볍다).
 import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
+import { familyOf } from '../content/families';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
-import { TRAIT_DEFS } from '../content/traits';
+import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
 import { choose, step, visibleChoices } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
@@ -211,8 +212,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       const d = TRAIT_DEFS[t];
       const tier = tierOf(s.traits[t]);
       const li = el('li', `t${tier}`);
-      li.title = `${d.name} · ${d.tierNames[tier]}`;
-      li.append(el('span', 'k', d.name), bar(s.traits[t], 'bar mini-bar'));
+      li.title = `${d.name} · ${TIER_LABELS[tier]}`;
+      const head = el('span', 'mh');
+      head.append(el('span', 'k', d.name), el('span', 'lv', TIER_LABELS[tier]));
+      li.append(head, bar(s.traits[t], 'bar mini-bar'));
       mini.append(li);
     }
   }
@@ -240,6 +243,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       kv(UI.lastWord, '●'.repeat(s.lastWords) + '○'.repeat(BALANCE.lastWords - s.lastWords)),
       kv(UI.district, DISTRICTS[s.district]),
     );
+    const fam = familyOf(s.family);
+    if (fam) contract.append(kv(UI.family, fam.name));
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
 
@@ -258,7 +263,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       prevTiers.set(t, tier);
       const li = el('li', `t${tier}${changed ? ' pulse' : ''}`);
       const head = el('div', 'row');
-      head.append(el('span', 'k', d.name), el('span', 'v', d.tierNames[tier]));
+      head.append(el('span', 'k', d.name), el('span', 'v', TIER_LABELS[tier]));
       if (settings.showNumbers) head.append(el('span', 'n num', String(Math.round(s.traits[t]))));
       li.append(head, bar(s.traits[t]));
       list.append(li);

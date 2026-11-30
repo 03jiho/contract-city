@@ -1,0 +1,214 @@
+// 출생 연출용 SVG 선화. 모두 코드로 그린다(외부 이미지 없음).
+//   strataSvg  : 하이델 단면도 — 위에서부터 금빛 회랑 / 계약소 / 재의 골목 / 빚의 우물
+//   skylineSvg : 구역별 거리 실루엣 (시드로 매번 조금씩 다름)
+//   crestSvg   : 가문 문장 12종
+//   sigilSvg   : 계약체 인(印) 5종 + 발밑의 두 그림자
+// 선은 pathLength=1 로 정규화해서 CSS(.draw)가 stroke-dashoffset으로 "그려지는" 애니메이션을 준다.
+import type { CrestMotif } from '../content/families';
+import { DISTRICTS } from '../content/strings';
+import { rand } from '../engine/rng';
+import type { ContractorKind, District } from '../engine/types';
+
+const svg = (viewBox: string, body: string, cls = '', aspect = 'xMidYMid meet') =>
+  `<svg class="art draw ${cls}" viewBox="${viewBox}" preserveAspectRatio="${aspect}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+/** 그려지는 선. i는 순서(지연) */
+const line = (d: string, i = 0, extra = '') => `<path pathLength="1" d="${d}" style="animation-delay:${(i * 0.09).toFixed(2)}s" ${extra}/>`;
+const circ = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const ell = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
+
+// ── 하이델 단면도 ───────────────────────────────────────────
+const BANDS: { d: District; shape: string; texture: string[]; labelY: number }[] = [
+  {
+    d: 'gilded',
+    shape: 'M30 110L30 72L46 72L54 26L62 72L84 72L84 56L98 42L112 56L112 72L132 72L140 18L148 72L170 72L170 52L186 52L186 72L204 72L214 34L224 72L230 72L230 110Z',
+    texture: ['M46 90H214', 'M98 72V110', 'M170 72V110'],
+    labelY: 80,
+  },
+  {
+    d: 'registry',
+    shape: 'M30 110H230V200H30Z',
+    texture: ['M50 124V188', 'M72 124V188', 'M94 124V188', 'M166 124V188', 'M188 124V188', 'M210 124V188', circ(130, 150, 16), 'M130 150V140M130 150L138 154'],
+    labelY: 160,
+  },
+  {
+    d: 'ash',
+    shape: 'M30 200H230V300H30Z',
+    texture: ['M44 300V244L60 230L76 244V300', 'M96 300V256L118 238L140 256V300', 'M160 300V250L176 236L196 250V300', 'M70 236V214', 'M184 240V218', 'M70 212Q78 204 70 196', 'M184 216Q192 208 184 200'],
+    labelY: 255,
+  },
+  {
+    d: 'well',
+    shape: 'M30 300H230L190 420H70Z',
+    texture: [ell(130, 330, 46, 10), 'M84 330L100 410', 'M176 330L160 410', 'M108 340V400M152 340V400', 'M108 356H152M108 374H152M108 392H152'],
+    labelY: 360,
+  },
+];
+
+export function strataSvg(): string {
+  const body = BANDS.map(
+    (b, bi) =>
+      `<g class="band" data-d="${b.d}">${line(b.shape, bi * 2, 'class="shape"')}${b.texture.map((t, i) => line(t, bi * 2 + i * 0.4, 'class="tex"')).join('')}` +
+      `<line class="tick" x1="236" x2="252" y1="${b.labelY}" y2="${b.labelY}"/><text x="258" y="${b.labelY + 5}">${DISTRICTS[b.d]}</text></g>`,
+  ).join('');
+  return svg('0 0 360 440', body, 'strata-art');
+}
+
+// ── 거리 실루엣 ─────────────────────────────────────────────
+type Rng = { rng: number };
+const between = (r: Rng, a: number, b: number) => a + rand(r) * (b - a);
+const G = 236; // 지면
+
+function windows(r: Rng, x: number, w: number, top: number, density: number): string {
+  let out = '';
+  for (let y = top + 14; y < G - 10; y += 16)
+    for (let wx = x + 8; wx < x + w - 8; wx += 14)
+      if (rand(r) < density) out += `<rect class="win" x="${wx.toFixed(0)}" y="${y.toFixed(0)}" width="4" height="6" style="animation-delay:${(1.2 + rand(r) * 1.5).toFixed(2)}s"/>`;
+  return out;
+}
+
+export function skylineSvg(district: District, seed: number): string {
+  const r: Rng = { rng: seed ^ 0x5eed };
+  const parts: string[] = [line(`M0 ${G}H1200`)];
+  let wins = '';
+  let i = 1;
+  let x = between(r, -20, 10);
+
+  if (district === 'well') {
+    // 우물: 가장자리의 판잣집 몇 채와 가운데의 거대한 갱도, 도르래
+    for (const [from, to] of [[0, 330], [870, 1200]]) {
+      x = from;
+      while (x < to) {
+        const w = between(r, 36, 64), h = between(r, 26, 58);
+        parts.push(line(`M${x} ${G}V${G - h}L${x + w * 0.5} ${G - h - between(r, 8, 18)}L${x + w} ${G - h}V${G}`, i++));
+        if (rand(r) < 0.4) wins += windows(r, x, w, G - h, 0.25);
+        x += w + between(r, 6, 30);
+      }
+    }
+    parts.push(
+      line(ell(600, 204, 150, 24), i++),
+      line('M450 204L470 236M750 204L730 236', i++),
+      line('M490 204V84M710 204V84M470 84H730', i++),
+      line(circ(600, 84, 14), i++),
+      line('M600 98V176', i++),
+      line('M586 176H614L610 192H590Z', i++),
+    );
+    wins += `<rect class="win" x="596" y="70" width="8" height="8" style="animation-delay:2s"/>`;
+    return svg('0 0 1200 240', parts.join('') + wins, 'skyline-art', 'xMidYMax slice');
+  }
+
+  while (x < 1200) {
+    let w: number, h: number;
+    if (district === 'gilded') {
+      w = between(r, 44, 96);
+      h = between(r, 90, 190);
+      const kind = rand(r);
+      if (kind < 0.4) {
+        // 첨탑
+        parts.push(line(`M${x} ${G}V${G - h}L${x + w / 2} ${G - h - between(r, 40, 80)}L${x + w} ${G - h}V${G}`, i++));
+      } else if (kind < 0.7) {
+        // 돔
+        parts.push(line(`M${x} ${G}V${G - h}A${w / 2} ${w / 2.4} 0 0 1 ${x + w} ${G - h}V${G}`, i++));
+        parts.push(line(`M${x + w / 2} ${G - h - w / 2.4}V${G - h - w / 2.4 - 18}`, i++));
+      } else {
+        parts.push(line(`M${x} ${G}V${G - h}H${x + w}V${G}`, i++));
+      }
+      wins += windows(r, x, w, G - h, 0.35);
+    } else if (district === 'registry') {
+      w = between(r, 60, 110);
+      h = between(r, 70, 120);
+      if (x > 540 && x < 640) {
+        // 시계탑
+        w = 80;
+        h = 200;
+        parts.push(line(`M${x} ${G}V${G - h}L${x + 40} ${G - h - 30}L${x + 80} ${G - h}V${G}`, i++));
+        parts.push(line(circ(x + 40, G - h + 34, 20), i++));
+        parts.push(line(`M${x + 40} ${G - h + 34}V${G - h + 20}M${x + 40} ${G - h + 34}L${x + 50} ${G - h + 40}`, i++));
+      } else {
+        parts.push(line(`M${x} ${G}V${G - h}H${x + w}V${G}M${x} ${G - h + 10}H${x + w}`, i++));
+      }
+      wins += windows(r, x, w, G - h + 10, 0.55);
+    } else {
+      // 재의 골목: 기운 지붕, 굴뚝, 연기
+      w = between(r, 38, 72);
+      h = between(r, 36, 84);
+      const tilt = between(r, -10, 10);
+      parts.push(line(`M${x} ${G}V${G - h}L${x + w / 2 + tilt} ${G - h - between(r, 14, 30)}L${x + w} ${G - h + tilt / 2}V${G}`, i++));
+      if (rand(r) < 0.5) {
+        const cx = x + w * between(r, 0.2, 0.7);
+        const top = G - h - 34;
+        parts.push(line(`M${cx} ${G - h}V${top}H${cx + 8}V${G - h}`, i++));
+        parts.push(line(`M${cx + 4} ${top - 4}Q${cx + 16} ${top - 18} ${cx + 4} ${top - 30}Q${cx - 8} ${top - 42} ${cx + 6} ${top - 56}`, i++, 'class="smoke"'));
+      }
+      wins += windows(r, x, w, G - h, 0.18);
+    }
+    x += w + between(r, 0, district === 'ash' ? 14 : 8);
+  }
+  return svg('0 0 1200 240', parts.join('') + wins, 'skyline-art', 'xMidYMax slice');
+}
+
+// ── 가문 문장 ───────────────────────────────────────────────
+function spiral(): string {
+  let d = '';
+  for (let t = 0; t <= Math.PI * 7; t += 0.15) {
+    const rr = 4 + t * 2.4;
+    d += `${d ? 'L' : 'M'}${(100 + Math.cos(t) * rr).toFixed(1)} ${(100 + Math.sin(t) * rr).toFixed(1)}`;
+  }
+  return d;
+}
+
+const MOTIFS: Record<CrestMotif, string[]> = {
+  key: [circ(100, 68, 18), 'M100 86V152', 'M100 132H120', 'M100 146H114'],
+  scale: ['M100 48V150', 'M84 150H116', 'M58 70H142', 'M58 70L46 108M58 70L70 108', 'M42 108Q58 124 74 108Z', 'M142 70L130 108M142 70L154 108', 'M126 108Q142 124 158 108Z'],
+  moon: ['M118 50A52 52 0 1 0 118 150A42 42 0 1 1 118 50Z', 'M138 78l4 0', 'M146 96l3 0'],
+  eye: ['M42 100Q100 52 158 100Q100 148 42 100Z', circ(100, 100, 17), circ(100, 100, 5)],
+  quill: ['M66 150Q86 96 140 50Q122 104 66 150Z', 'M66 150L118 76', 'M58 158L72 144'],
+  chain: [ell(70, 100, 24, 14), ell(100, 100, 24, 14), ell(130, 100, 24, 14)],
+  bell: ['M68 132Q66 72 100 64Q134 72 132 132Z', 'M60 132H140', circ(100, 142, 6), 'M100 64V54', circ(100, 47, 7)],
+  rope: ['M64 100C64 56 136 144 136 100C136 56 64 144 64 100Z', 'M100 100V158', 'M92 158H108'],
+  candle: ['M88 92H112V150H88Z', 'M100 58Q114 78 100 90Q86 78 100 58Z', 'M76 150H124'],
+  hand: ['M78 150V106Q78 96 86 96Q93 96 93 106V84Q93 70 100 70Q107 70 107 84V80Q107 70 114 70Q122 70 122 80V114Q122 142 100 152Q82 150 78 150Z', circ(100, 120, 7)],
+  spiral: [spiral()],
+  thorn: ['M100 48V156', 'M100 70L82 60', 'M100 92L120 80', 'M100 114L80 104', 'M100 136L118 126'],
+};
+
+export function crestSvg(motif: CrestMotif): string {
+  const ticks = Array.from({ length: 24 }, (_, k) => {
+    const a = (k / 24) * Math.PI * 2;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    return `M${(100 + c * 82).toFixed(1)} ${(100 + s * 82).toFixed(1)}L${(100 + c * 88).toFixed(1)} ${(100 + s * 88).toFixed(1)}`;
+  }).join('');
+  const body =
+    line(circ(100, 100, 94), 0, 'class="ring"') +
+    line(circ(100, 100, 76), 1, 'class="ring"') +
+    line(ticks, 2, 'class="ticks"') +
+    MOTIFS[motif].map((d, i) => line(d, 4 + i, 'class="motif"')).join('');
+  return svg('0 0 200 200', body, 'crest-art');
+}
+
+// ── 계약체 인 ───────────────────────────────────────────────
+function rays(): string {
+  let d = '';
+  for (let k = 0; k < 16; k++) {
+    if (k % 5 === 3) continue; // 부서진 빛
+    const a = (k / 16) * Math.PI * 2;
+    d += `M${(100 + Math.cos(a) * 62).toFixed(1)} ${(92 + Math.sin(a) * 62).toFixed(1)}L${(100 + Math.cos(a) * (k % 2 ? 72 : 80)).toFixed(1)} ${(92 + Math.sin(a) * (k % 2 ? 72 : 80)).toFixed(1)}`;
+  }
+  return d;
+}
+
+const SIGILS: Record<ContractorKind, string[]> = {
+  demon: ['M60 70L140 70L100 146Z', 'M60 70Q46 44 66 28', 'M140 70Q154 44 134 28', circ(100, 92, 6)],
+  wraith: ['M50 104Q48 36 100 22Q152 36 150 104', 'M50 104L44 152L58 138L66 162L80 144L92 166L104 146L116 166L128 144L140 162L146 138L156 152L150 104', ell(86, 86, 5, 9), ell(114, 86, 5, 9), ell(100, 120, 6, 10)],
+  spirit: ['M50 110Q70 60 110 80Q140 96 120 120Q104 136 92 120', 'M76 64Q118 34 152 72', 'M56 140Q100 160 152 126'],
+  godRemnant: [circ(100, 92, 30), rays(), 'M100 122V150'],
+  hungry: [circ(100, 92, 56), 'M56 92L66 80L76 96L86 78L96 98L106 76L116 96L126 80L136 94L144 88', 'M58 100L68 112L78 100L88 116L98 100L108 118L118 100L128 114L140 100'],
+};
+
+export function sigilSvg(kind: ContractorKind): string {
+  const body =
+    SIGILS[kind].map((d, i) => line(d, i, 'class="motif"')).join('') +
+    line(ell(84, 180, 42, 6), 6, 'class="shadow-own"') +
+    line(ell(118, 183, 42, 6), 8, 'class="shadow-other"');
+  return svg('0 0 200 200', body, 'sigil-art');
+}

@@ -1,8 +1,7 @@
 import './ui/style.css';
 import { ENDINGS } from './content/endings';
-import { NAMES } from './content/names';
 import { UI } from './content/strings';
-import { newLife } from './engine/life';
+import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
 import { registryNo } from './ui/endingCard';
 import { applyMotion, startGame } from './ui/game';
@@ -10,7 +9,6 @@ import { load } from './ui/storage';
 
 const app = document.getElementById('app')!;
 const data = load();
-const randomName = () => NAMES[Math.floor(Math.random() * NAMES.length)];
 applyMotion(data.settings.motion);
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
@@ -42,26 +40,11 @@ function showTitle() {
   }
   main.append(facts);
 
-  // 출생 등록
-  const form = el('form', 'register');
-  const label = el('label', 'register-field');
-  label.append(el('span', '', UI.nameLabel));
-  const input = el('input');
-  input.maxLength = 12;
-  input.autocomplete = 'off';
-  input.value = randomName();
-  label.append(input);
-  const reroll = el('button', 'btn', UI.reroll);
-  reroll.type = 'button';
-  reroll.onclick = () => (input.value = randomName());
-  const start = el('button', 'btn primary', UI.start);
-  start.type = 'submit';
-  form.append(label, reroll, start, el('p', 'register-hint', UI.registerHint));
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const seed = (Math.random() * 2 ** 32) >>> 0;
-    startGame(app, newLife(seed, input.value), data, afterLife);
-  };
+  // 출생: 이름은 연출 중에 짓는다
+  const form = el('div', 'register');
+  const start = el('button', 'btn primary big', UI.start);
+  start.onclick = () => startBirth(app, (s) => startGame(app, s, data, afterLife));
+  form.append(start, el('p', 'register-hint', UI.registerHint));
   main.append(form);
 
   const links = el('div', 'cover-links');

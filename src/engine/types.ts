@@ -126,6 +126,7 @@ export interface LifeState {
   traits: Traits;
   contractor: { kind: ContractorKind; grade: number };
   district: District;
+  family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];
   titlesEver: string[];

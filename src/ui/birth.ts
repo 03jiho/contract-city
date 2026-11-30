@@ -1,0 +1,219 @@
+// 출생 연출: 태어날 곳(단면도 룰렛 → 거리 실루엣) → 이름 짓기 → 가문 문장 → 계약체의 인 → 게임 시작.
+// 클릭 / Space / Enter 로 다음 장면. "건너뛰기"는 바로 게임으로.
+import { CONTRACTORS } from '../content/contractors';
+import { FAMILIES, STREETS, familyOf } from '../content/families';
+import { NAMES } from '../content/names';
+import { DISTRICTS, UI } from '../content/strings';
+import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
+import { josa, newLife } from '../engine/life';
+import { TRAITS, tierOf } from '../engine/traits';
+import type { District, LifeState } from '../engine/types';
+import { crestSvg, sigilSvg, skylineSvg, strataSvg } from './art';
+
+const ORDER: District[] = ['gilded', 'registry', 'ash', 'well'];
+const SEASONS = ['봄', '여름', '가을', '겨울'];
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
+  const seed = (Math.random() * 2 ** 32) >>> 0;
+  const s = newLife(seed);
+  const family = familyOf(s.family) ?? FAMILIES[s.district][0];
+  const address = `${STREETS[s.district][seed % 3]} ${(seed % 47) + 3}번지`;
+  const dateLine = `하이델력 ${1000 + (seed % 300)}년 · ${SEASONS[(seed >>> 3) % 4]}`;
+  const motion = !document.documentElement.classList.contains('no-motion');
+
+  root.innerHTML = '';
+  const wrap = el('div', 'birth');
+  const stage = el('div', 'birth-stage');
+  const skip = el('button', 'btn ghost birth-skip', UI.skip);
+  const hint = el('p', 'birth-hint', UI.birthHint);
+  wrap.append(stage, skip, hint);
+  root.append(wrap);
+
+  let step = 0;
+  let busy = false; // 룰렛 중이거나 이름 입력 중이면 클릭으로 넘기지 않는다
+  const timers: number[] = [];
+  const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+
+  // ── 1. 태어날 곳
+  function place() {
+    stage.dataset.step = 'place';
+    stage.innerHTML = '';
+    const strata = el('div', 'strata');
+    strata.innerHTML = strataSvg();
+    const head = el('div', 'place-head');
+    const label = el('p', 'birth-label num', UI.birthPlace);
+    const name = el('h1', 'place-name');
+    const sub = el('p', 'place-sub');
+    head.append(label, name, sub);
+    const sky = el('div', 'skyline');
+    stage.append(strata, head, sky);
+
+    const bands = strata.querySelectorAll<SVGGElement>('.band');
+    const highlight = (d: District) => {
+      bands.forEach((b) => b.toggleAttribute('data-active', b.dataset.d === d));
+      name.textContent = DISTRICTS[d];
+    };
+    const land = () => {
+      highlight(s.district);
+      name.classList.add('landed');
+      sub.textContent = `${address} · ${dateLine}`;
+      sky.innerHTML = skylineSvg(s.district, seed);
+      busy = false;
+      hint.hidden = false;
+    };
+
+    if (!motion) return land();
+    // 룰렛: 단면도를 위아래로 훑다가 점점 느려지며 태어날 층에 멈춘다
+    busy = true;
+    hint.hidden = true;
+    const target = ORDER.indexOf(s.district);
+    const total = 13 + target; // 마지막 칸(12 + target)이 target 층이 되도록
+    let t = 0;
+    let delay = 55;
+    for (let k = 0; k < total; k++) {
+      const d = ORDER[k % 4];
+      later(() => highlight(d), t);
+      t += delay;
+      delay *= 1.13;
+    }
+    later(land, t);
+  }
+
+  // ── 2. 이름
+  function naming() {
+    busy = true;
+    hint.hidden = true;
+    stage.classList.add('dimmed');
+    const panel = el('form', 'birth-panel name-panel');
+    panel.append(el('p', 'panel-lead', `${DISTRICTS[s.district]}, ${address}. ${UI.childBorn}`));
+    const field = el('label', 'register-field');
+    field.append(el('span', '', UI.nameLabel));
+    const input = el('input');
+    input.maxLength = 12;
+    input.autocomplete = 'off';
+    input.value = s.name;
+    field.append(input);
+    const preview = el('p', 'name-preview', `${s.name} · ${family.name}`);
+    input.oninput = () => (preview.textContent = `${input.value.trim() || '…'} · ${family.name}`);
+    const row = el('div', 'panel-row');
+    const reroll = el('button', 'btn', UI.reroll);
+    reroll.type = 'button';
+    reroll.onclick = () => {
+      input.value = NAMES[Math.floor(Math.random() * NAMES.length)];
+      input.dispatchEvent(new Event('input'));
+    };
+    const ok = el('button', 'btn primary', UI.thisName);
+    ok.type = 'submit';
+    row.append(reroll, ok);
+    panel.append(field, preview, row);
+    panel.onsubmit = (e) => {
+      e.preventDefault();
+      s.name = input.value.trim() || s.name;
+      panel.remove();
+      stage.classList.remove('dimmed');
+      busy = false;
+      next();
+    };
+    stage.append(panel);
+    input.focus();
+    input.select();
+  }
+
+  // ── 3. 가문
+  function lineage() {
+    stage.dataset.step = 'family';
+    stage.innerHTML = '';
+    hint.hidden = false;
+    const art = el('div', 'emblem crest');
+    art.innerHTML = crestSvg(family.crest);
+    const text = el('div', 'emblem-text');
+    text.append(
+      el('p', 'birth-label num', `${UI.family} · ${DISTRICTS[s.district]}`),
+      el('h1', '', family.name),
+      el('p', 'emblem-name', s.name),
+      el('p', 'emblem-desc', family.desc),
+    );
+    stage.append(art, text);
+  }
+
+  // ── 4. 계약체
+  function contract() {
+    stage.dataset.step = 'contract';
+    stage.innerHTML = '';
+    const c = CONTRACTORS[s.contractor.kind];
+    const art = el('div', 'emblem sigil');
+    art.innerHTML = sigilSvg(s.contractor.kind);
+    const text = el('div', 'emblem-text');
+    text.append(
+      el('p', 'birth-label num', UI.contractor),
+      el('p', 'emblem-lead', UI.twoShadows),
+      el('h1', '', c.name),
+      el('p', 'emblem-desc', `${c.nature}. ${josa(c.gives, '을')} 주고, ${josa(c.takes, '을')} 걷어 간다.`),
+      innate(),
+    );
+    stage.append(art, text);
+    hint.textContent = UI.birthHintLast;
+  }
+
+  /** 타고난 기질: 구역·가문·계약체가 기울인 시작 성향 */
+  function innate() {
+    const box = el('div', 'innate');
+    box.append(el('p', 'birth-label num', UI.innate));
+    const grid = el('ul', 'innate-grid');
+    for (const t of TRAITS) {
+      const tier = tierOf(s.traits[t]);
+      const li = el('li', `t${tier}`);
+      const head = el('span', 'mh');
+      head.append(el('span', 'k', TRAIT_DEFS[t].name), el('span', 'lv', TIER_LABELS[tier]));
+      const bar = el('span', 'bar');
+      const fill = el('span', 'fill');
+      fill.style.width = `${s.traits[t]}%`;
+      bar.append(fill);
+      li.append(head, bar);
+      grid.append(li);
+    }
+    box.append(grid);
+    return box;
+  }
+
+  const steps = [place, naming, lineage, contract];
+
+  function next() {
+    if (busy) return;
+    timers.splice(0).forEach(clearTimeout);
+    if (step >= steps.length) return finish();
+    steps[step++]();
+  }
+
+  function finish() {
+    timers.splice(0).forEach(clearTimeout);
+    document.removeEventListener('keydown', onKey);
+    onDone(s);
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.target instanceof HTMLInputElement) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      next();
+    } else if (e.key === 'Escape') finish();
+  }
+
+  wrap.onclick = (e) => {
+    if ((e.target as HTMLElement).closest('button, input, form')) return;
+    next();
+  };
+  skip.onclick = () => {
+    busy = false;
+    finish();
+  };
+  document.addEventListener('keydown', onKey);
+  next();
+}

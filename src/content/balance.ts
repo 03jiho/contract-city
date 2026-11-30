@@ -8,7 +8,7 @@ export const BALANCE = {
     ['suspicion', 'devotion', 0.3],
     ['impulse', 'cold', 0.2],
   ] as [TraitId, TraitId, number][],
-  startTrait: [10, 35] as [number, number],
+  startTrait: [4, 20] as [number, number], // 무작위 바탕. 여기에 구역·가문·계약체 기질이 더해진다
   /** 모든 성향 변화량에 곱하는 배율. 이벤트 수가 늘면 낮출 것 */
   traitGain: 2,
   /** 계약 등급 1~5 출현 가중치 */

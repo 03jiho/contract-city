@@ -3,7 +3,7 @@
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS } from '../content/endings';
 import { BOND_NAMES, UI } from '../content/strings';
-import { TRAIT_DEFS } from '../content/traits';
+import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeRecord } from './storage';
@@ -110,7 +110,7 @@ function radar(ctx: CanvasRenderingContext2D, r: LifeRecord, cx: number, cy: num
     const d = TRAIT_DEFS[t];
     const tier = tierOf(r.traits[t]);
     text(ctx, d.name, x, y - 8, 24, C.faint, { font: SANS, align: 'center' });
-    text(ctx, d.tierNames[tier], x, y + 24, 26, tier === 3 ? C.sealInk : C.ink, { align: 'center', weight: tier === 3 ? 700 : 400 });
+    text(ctx, TIER_LABELS[tier], x, y + 24, 26, tier === 3 ? C.sealInk : C.ink, { align: 'center', weight: tier === 3 ? 700 : 400 });
   });
 }
 

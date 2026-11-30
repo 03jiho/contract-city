@@ -4,9 +4,10 @@ import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS, FINAL_EVENT } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
+import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { NAMES } from '../content/names';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
-import { TRAIT_DEFS } from '../content/traits';
+import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { affinityFromTraits, bondOf } from './affinity';
 import { matches } from './conditions';
 import { pick, rand, randInt, weightedPick } from './rng';
@@ -21,7 +22,7 @@ const byId = new Map([...EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
 export const ENGINE_FLAGS = ['abandoned', 'treasure_lost'];
 
@@ -48,6 +49,7 @@ export function fill(s: LifeState, text: string): string {
     district: DISTRICTS[s.district],
     grade: GRADE_NAMES[s.contractor.grade - 1],
     treasure: s.treasure ? TREASURES[s.treasure] : UI.nothing,
+    family: familyOf(s.family)?.name ?? UI.someFamily,
   };
   return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
     const v = values[key];
@@ -68,13 +70,20 @@ export function newLife(seed: number, name?: string): LifeState {
   const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
   const kind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
   const grade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
+  const district = BALANCE.districtByGrade[grade - 1];
+  const family = pick(r, FAMILIES[district]);
+  // 타고난 기질: 무작위 바탕 + 구역 + 가문 + 계약체 (상쇄 없이 그대로 더한다)
+  for (const bias of [DISTRICT_TEMPERAMENT[district], family.traits, CONTRACTORS[kind].innate]) {
+    for (const [t, v] of Object.entries(bias)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
+  }
   const s: LifeState = {
     seed, rng: r.rng,
     name: name?.trim() || pick(r, NAMES),
     age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
     traits,
     contractor: { kind, grade },
-    district: BALANCE.districtByGrade[grade - 1],
+    district,
+    family: family.id,
     treasure: null,
     titles: [], titlesEver: [],
     affinity: BALANCE.startAffinity, dominance: 0,
@@ -161,7 +170,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     ) as Partial<Traits>;
     for (const c of applyTraits(s.traits, delta)) {
       const d = TRAIT_DEFS[c.trait];
-      log(s, 'change', `${d.name} · ${d.tierNames[c.from]} → ${d.tierNames[c.to]}`);
+      log(s, 'change', `${d.name} · ${TIER_LABELS[c.from]} → ${TIER_LABELS[c.to]}`);
     }
     if (!frozen) s.affinity += affinityFromTraits(s.contractor.kind, delta);
   }
