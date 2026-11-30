@@ -8,6 +8,7 @@ import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { familyOf } from '../content/families';
 import { RANKS } from '../content/ranks';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
+import { ENDINGS, RARITY_NAMES } from '../content/endings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
 import { choose, step, visibleChoices } from '../engine/life';
@@ -16,6 +17,7 @@ import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeState, LogEntry, StepResult } from '../engine/types';
 import { cardPanel, registryNo } from './endingCard';
 import { showOath } from './oath';
+import { omenToSpectacle, showSpectacle, type SpectacleOpts } from './spectacle';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
@@ -40,6 +42,7 @@ type Group = { kind: 'stage' | 'episode' | 'filler'; start: number; items: LogEn
 function group(log: LogEntry[]): Group[] {
   const out: Group[] = [];
   log.forEach((e, i) => {
+    if (e.kind === 'omen') return; // 전면 연출 표식은 기록에 그리지 않는다
     if (e.kind === 'stage') out.push({ kind: 'stage', start: i, items: [e] });
     else if (e.kind === 'event' || e.kind === 'ending') out.push({ kind: 'episode', start: i, items: [e] });
     else if (e.kind === 'filler') out.push({ kind: 'filler', start: i, items: [e] });
@@ -62,6 +65,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   app.dataset.tab = 'log';
   const top = el('header', 'topbar');
   const ident = el('div', 'ident');
+  const crisisBanner = el('div', 'crisis-banner', UI.crisisBanner);
   const mini = el('ul', 'mini');
   const ctrl = el('div', 'ctrl');
   const pauseBtn = el('button', 'btn');
@@ -79,7 +83,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const motionBtn = el('button', 'btn', UI.motion);
   const exitBtn = el('button', 'btn', UI.exit);
   ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, exitBtn);
-  top.append(ident, mini, ctrl);
+  top.append(ident, mini, ctrl, crisisBanner);
 
   const body = el('div', 'body');
   const story = el('main', 'story');
@@ -111,6 +115,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let done = !!s.ending;
   let lastCurrentStart = -1;
   let readUpTo = s.log.length; // 여기까지는 이미 읽었다고 본다 (대기 시간 계산용)
+  let omenFrom = s.log.length; // 이어하기 때 지난 연출을 다시 띄우지 않는다
   const prevTiers = new Map<string, number>();
 
   // ── 저장·조작 상태
@@ -301,6 +306,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   function render() {
+    app.classList.toggle('crisis', !s.ending && s.flags.includes('crisis') && !s.flags.includes('crisis_over'));
     const groups = group(s.log);
     let curIdx = -1;
     for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') { curIdx = i; break; }
@@ -334,6 +340,19 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     }, AUTO_DECIDE_DELAY / SPEEDS[speedIdx]);
   }
 
+  function endingSpectacle(): SpectacleOpts {
+    const e = ENDINGS[s.ending!];
+    const tone = s.ending === 'ruin' ? 'dread' : e.rarity === 'legendary' ? 'glory' : 'mystery';
+    return { art: e.art, tone, label: UI.endingLabel, title: e.name, sub: e.epitaph, badge: RARITY_NAMES[e.rarity] };
+  }
+
+  /** 전면 연출을 차례로 띄운다. 그동안 진행은 멈춘다. */
+  function play(queue: SpectacleOpts[], then: () => void) {
+    const next = queue.shift();
+    if (!next) return then();
+    showSpectacle(next, () => play(queue, then));
+  }
+
   function after(r: StepResult) {
     clearTimeout(autoTimer);
     if (r === 'ending') {
@@ -342,10 +361,15 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     }
     persist();
     render();
-    if (r === 'choice') {
-      readUpTo = s.log.length; // 고르는 동안 읽었다
-      scheduleAutoDecide();
-    } else if (r === 'continue') schedule();
+    const queue = s.log.slice(omenFrom).filter((e) => e.kind === 'omen').map((e) => omenToSpectacle(e.text));
+    omenFrom = s.log.length;
+    if (r === 'ending') queue.push(endingSpectacle());
+    play(queue, () => {
+      if (r === 'choice') {
+        readUpTo = s.log.length; // 고르는 동안 읽었다
+        scheduleAutoDecide();
+      } else if (r === 'continue') schedule();
+    });
   }
 
   function advance() {

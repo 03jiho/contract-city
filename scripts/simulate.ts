@@ -152,6 +152,8 @@ for (const e of EVENTS) if (!reached((s) => s.events, e.id)) errors.push(`한 �
 if (base.exhausted / (base.runs * slotsPerLife) > 0.05) warns.push(`고갈률 ${pct(base.exhausted, base.runs * slotsPerLife)} > 5%`);
 if (base.settlementOnly / base.runs > 0.6) warns.push(`엔딩 편중: 정산밖에 고를 수 없는 판 ${pct(base.settlementOnly, base.runs)} > 60%`);
 for (const e of Object.keys(ENDINGS)) {
+  const def = ENDINGS[e as EndingId];
+  if (def.rarity === 'rare' || def.rarity === 'legendary' || def.final === false) continue; // 드문 게 정상
   const n = base.available[e] ?? 0;
   if (n / base.runs < 0.05) warns.push(`희귀 엔딩: ${ENDINGS[e as EndingId].name} 선택 가능 ${pct(n, base.runs)} < 5% (무작위 정책)`);
 }

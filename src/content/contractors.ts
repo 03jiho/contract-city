@@ -21,6 +21,7 @@ export interface ContractorDef {
     disapprove: string[];
     byBond: Partial<Record<BondStage, string[]>>;
     byTitle: Partial<Record<string, string[]>>;
+    farewell: string; // 엔딩에서 마지막으로 하는 말
   };
 }
 
@@ -36,6 +37,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
     twistMod: -0.15, // 거래에 정직하다
     lines: {
+      farewell: '"계산은 끝났다. 공정한 거래였어. 너도 알 거다."',
       approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
       disapprove: ['"손해 보는 장사를 하는군."', '"동정은 값이 비싸다. 청구서는 내가 쓴다."', '"실망이다. 아주 조금."'],
       byBond: {
@@ -64,6 +66,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
     twistMod: 0,
     lines: {
+      farewell: '"이제 어디로도 가지 마. 여기, 내 곁에."',
       approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
       disapprove: ['"왜 떠나려 하지?"', '"잊으려는 거냐. 나는 잊지 않는다."', '"그 선택은 오래 남을 거다. 내가 남길 테니."'],
       byBond: {
@@ -91,6 +94,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
     twistMod: 0.05,
     lines: {
+      farewell: '"바람이 멎었다. 다음 바람을 기다린다."',
       approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
       disapprove: ['"지루하다."', '"무거운 것은 싫다."', '"……."'],
       byBond: {
@@ -117,6 +121,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
     twistMod: 0.1,
     lines: {
+      farewell: '"너의 마지막 기도는 들었다. 답은, 다음 생에 주마."',
       approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
       disapprove: ['"의심은 신성모독이다."', '"무엄하다."', '"너의 기도가 들리지 않는다."'],
       byBond: {
@@ -144,6 +149,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
     twistMod: 0.3,
     lines: {
+      farewell: '"…배불러. 처음이야, 이런 거."',
       approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],
       disapprove: ['"배고파."', '"그건 못 먹어."', '(낮게 으르렁거리는 소리)'],
       byBond: {

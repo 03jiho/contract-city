@@ -10,6 +10,8 @@ import { josa, newLife } from '../engine/life';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { District, LifeState } from '../engine/types';
 import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
+import { showSpectacle } from './spectacle';
+import { BALANCE } from '../content/balance';
 
 const ORDER: District[] = ['gilded', 'registry', 'ash', 'well'];
 const SEASONS = ['봄', '여름', '가을', '겨울'];
@@ -198,7 +200,19 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void) {
     return box;
   }
 
-  const steps = [place, naming, lineage, contract, oathLore];
+  // ── 왕가·대가문 탄생: 드물게, 금빛으로
+  function royal() {
+    busy = true;
+    showSpectacle(
+      { art: 'crown', tone: 'glory', label: UI.royalLabel, title: RANKS[s.rank].name, sub: UI.royalLine },
+      () => {
+        busy = false;
+        next();
+      },
+    );
+  }
+
+  const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, contract, oathLore];
 
   function next() {
     if (busy) return;

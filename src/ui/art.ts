@@ -231,3 +231,42 @@ export function palmSvg(remaining: number, burning = -1): string {
   }).join('');
   return svg('0 0 220 250', line(PALM, 0, 'class="palm"') + lines, 'palm-art');
 }
+
+// ── 전면 연출 그림 (왕관·규격 외·히든 이벤트·엔딩) ─────────────────
+function burst(cx: number, cy: number, r1: number, r2: number, n: number): string {
+  let d = '';
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2;
+    const r = k % 2 ? r2 * 0.7 : r2;
+    d += `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+  }
+  return d;
+}
+const figure = (x: number, y: number, s = 1) =>
+  [circ(x, y - 46 * s, 9 * s), `M${x - 12 * s} ${y}Q${x - 10 * s} ${y - 30 * s} ${x} ${y - 36 * s}Q${x + 10 * s} ${y - 30 * s} ${x + 12 * s} ${y}Z`];
+
+const ART: Record<string, string[]> = {
+  crown: [burst(100, 95, 70, 92, 24), 'M40 140L30 70L70 105L100 45L130 105L170 70L160 140Z', 'M40 152H160', 'M46 164H154', circ(100, 122, 7), circ(68, 126, 5), circ(132, 126, 5), circ(30, 64, 5), circ(100, 38, 6), circ(170, 64, 5)],
+  star: [burst(100, 100, 30, 88, 16), circ(100, 100, 22), 'M100 112Q94 124 100 132Q106 124 100 112Z'],
+  seal: [circ(100, 100, 82), circ(100, 100, 64), burst(100, 100, 66, 80, 36), 'M100 18L92 58L112 78L86 108L106 132L94 182', 'M112 78L140 70', 'M86 108L60 118', 'M106 132L132 150'],
+  ruin: ['M14 184H186', 'M30 184V96L44 86V184', 'M62 184L72 102L88 98L82 184', 'M104 184V72L112 50L120 72V118L138 128', 'M146 184V112L164 106V184', 'M128 60L136 66M150 84L156 76M60 70L66 78M92 40L96 48', 'M40 184L58 160L76 184', 'M120 184L130 168L142 184'],
+  moon: [circ(100, 78, 46), 'M24 96Q58 86 84 96', 'M116 104Q148 92 178 102', ...figure(100, 186, 0.7), ell(108, 190, 26, 4)],
+  void: [...figure(100, 160, 1.1), ell(118, 170, 40, 6)],
+  eye: ['M24 104Q100 34 176 104Q100 174 24 104Z', circ(100, 104, 26), 'M100 82V126', burst(100, 104, 84, 96, 20), ell(100, 176, 78, 14)],
+  end_book: ['M100 52V168', 'M100 52Q66 40 28 50V156Q66 146 100 168', 'M100 52Q134 40 172 50V156Q134 146 100 168', 'M42 74H86M42 92H86M42 110H80', 'M114 74H158M114 92H158M114 110H150', 'M114 132L150 128'],
+  end_heir: [...figure(78, 170, 1.15), ...figure(130, 170, 0.7), ell(140, 176, 22, 4), ell(124, 179, 22, 4)],
+  end_fusion: [...figure(100, 168, 1.1), 'M60 120Q100 60 140 120Q100 180 60 120Z', burst(100, 120, 50, 64, 18)],
+  end_thread: [ell(62, 160, 36, 7), ell(138, 160, 36, 7), 'M66 152Q82 112 96 120', 'M104 120Q118 112 134 152', burst(100, 120, 6, 18, 10)],
+  end_dominion: ['M64 150L136 150L100 96Z', 'M64 150Q50 124 70 108', 'M136 150Q150 124 130 108', ell(80, 166, 14, 8), ell(100, 166, 14, 8), ell(120, 166, 14, 8), ...figure(100, 80, 0.7), burst(100, 40, 14, 26, 12)],
+  end_throne: ['M66 176V84Q100 58 134 84V176', 'M66 132H134', 'M58 176H142', 'M80 46L74 18L90 32L100 10L110 32L126 18L120 46Z', burst(100, 32, 30, 44, 16)],
+  end_gate: ['M54 180V92Q100 44 146 92V180', 'M70 180V100Q100 66 130 100V180', 'M100 180L100 120', ...figure(100, 130, 0.45), ell(76, 186, 30, 5)],
+  end_wellcrown: [ell(100, 150, 70, 16), 'M30 150V178Q100 198 170 178V150', 'M70 92L64 64L82 78L100 54L118 78L136 64L130 92Z', 'M70 100H130', burst(100, 76, 40, 54, 16)],
+  end_seal: [circ(100, 150, 70), circ(100, 150, 54), ...figure(100, 140, 0.9), burst(100, 94, 48, 66, 20)],
+  end_ruin: ['M14 184H186', 'M30 184V96L44 86V184', 'M62 184L72 102L88 98L82 184', 'M104 184V72L112 50L120 72V118L138 128', 'M146 184V112L164 106V184', circ(100, 40, 22), 'M128 60L136 66M150 84L156 76M60 70L66 78'],
+};
+
+/** 전면 연출용 그림. key는 이벤트 spectacle.art / 엔딩 art */
+export function artSvg(key: string): string {
+  const parts = ART[key] ?? ART.star;
+  return svg('0 0 200 200', parts.map((d, i) => line(d, i, 'class="motif"')).join(''), `spectacle-art art-${key}`);
+}

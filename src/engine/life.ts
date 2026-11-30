@@ -2,7 +2,7 @@
 // 상태는 제자리에서 수정한다(mutate). UI는 매 step 뒤 state.log의 새 항목만 그리면 된다.
 import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
-import { BOND_SUMMARY, ENDINGS, FINAL_EVENT } from '../content/endings';
+import { BOND_SUMMARY, ENDINGS, FINAL_EVENT, LEGACY_LINES } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { GUARD_EVENTS } from '../content/guards';
@@ -26,7 +26,7 @@ export const eventById = (id: string) => byId.get(id);
 // ── 텍스트 치환 ───────────────────────────────────────────────
 export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
-export const ENGINE_FLAGS = ['abandoned', 'treasure_lost'];
+export const ENGINE_FLAGS = ['abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye'];
 
 const JOSA: Record<string, [string, string]> = {
   이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
@@ -83,6 +83,8 @@ export function newLife(seed: number, name?: string): LifeState {
   for (const bias of [DISTRICT_TEMPERAMENT[district], family.traits, CONTRACTORS[kind].innate]) {
     for (const [t, v] of Object.entries(bias)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
   }
+  // 히든 이벤트의 징조 (대부분의 생에는 아무것도 없다)
+  const omens = Object.entries(BALANCE.omens).filter(([, p]) => rand(r) < p).map(([f]) => f);
   const s: LifeState = {
     seed, rng: r.rng,
     name: name?.trim() || pick(r, NAMES),
@@ -91,13 +93,14 @@ export function newLife(seed: number, name?: string): LifeState {
     contractor: { kind, grade },
     district,
     rank,
+    birthRank: rank,
     family: family.id,
     treasure: null,
     titles: [], titlesEver: [],
     affinity: BALANCE.startAffinity, dominance: 0,
     lastWords: BALANCE.lastWords, twists: 0,
     toll: 0, losses: [],
-    flags: [], seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    flags: omens, seen: [], pendingNext: null, awaiting: null, exhausted: 0,
     log: [], ending: null,
   };
   log(s, 'stage', STAGES[0].name);
@@ -117,11 +120,41 @@ function pickFiller(s: LifeState) {
   return pool.length ? pick(s, pool) : null;
 }
 
+/** 엔딩 회고: 계층의 여정, 혈서, 가장 아끼던 것, 남긴 흔적 */
+export function epilogue(s: LifeState): string[] {
+  const out: string[] = [];
+  const bornRank = s.birthRank ?? s.rank;
+  const born = RANKS[bornRank].name;
+  const now = RANKS[s.rank].name;
+  if (bornRank === s.rank) {
+    out.push(s.rank <= 3 ? `${josa(born, '로')} 태어나, 끝내 그 계단을 벗어나지 못했다.` : `${josa(born, '로')} 태어나, 그 자리를 끝까지 지켰다.`);
+  } else out.push(`${josa(born, '로')} 태어나, ${josa(now, '로')} 눈을 감았다.`);
+  const used = BALANCE.lastWords - s.lastWords;
+  out.push(
+    used === 0
+      ? '세 줄의 혈서는 한 줄도 쓰이지 않은 채 함께 묻혔다.'
+      : `혈서 ${used}줄을 피로 썼다.` + (s.twists ? ` 그중 ${s.twists}번은 계약체의 방식으로 이루어졌다.` : ''),
+  );
+  if (s.treasure) {
+    const t = TREASURES[s.treasure];
+    if (s.flags.includes('treasure_guarded')) out.push(`가장 아끼던 ${t}만은 끝까지 지켰다.`);
+    else if (s.flags.includes('treasure_lost')) out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 걷혀 갔다.`);
+    else out.push(`가장 아끼던 ${josa(t, '은')} 끝내 걷히지 않았다.`);
+  }
+  for (const [, line] of LEGACY_LINES.filter(([f]) => s.flags.includes(f)).slice(0, 2)) out.push(line);
+  return out;
+}
+
 function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.ending = id;
   s.awaiting = null;
-  const text = (early ? UI.earlyDeath + '\n\n' : '') + ENDINGS[id].text + '\n\n' + BOND_SUMMARY[bondOf(s)];
+  s.guard = null;
+  const e = ENDINGS[id];
+  const text = [early ? UI.earlyDeath : '', e.text, epilogue(s).join(' '), e.aftermath, BOND_SUMMARY[bondOf(s)]]
+    .filter(Boolean)
+    .join('\n\n');
   log(s, 'ending', fill(s, text));
+  log(s, 'voice', fill(s, CONTRACTORS[s.contractor.kind].lines.farewell));
   return 'ending';
 }
 
@@ -215,6 +248,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     if (fx.rankAtLeast != null) next = Math.max(next, fx.rankAtLeast);
     next = clamp(next, 0, MAX_RANK);
     if (next !== s.rank) {
+      if (next >= BALANCE.crownRank && s.rank < BALANCE.crownRank) log(s, 'omen', `crown|${UI.crownRise}|${RANKS[next].name}|glory`);
       log(s, 'change', `${UI.rank} · ${RANKS[s.rank].name} → ${RANKS[next].name}`);
       s.rank = next;
       if (!fx.district) s.district = RANKS[next].district;
@@ -247,6 +281,8 @@ export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
 }
 
 function present(s: LifeState, ev: EventDef): StepResult {
+  // 전면 연출 표식: UI가 'omen' 항목을 보면 연출을 띄운다 (그림|제목|부제|분위기)
+  if (ev.spectacle) log(s, 'omen', [ev.spectacle.art, fill(s, ev.spectacle.title), fill(s, ev.spectacle.sub ?? ''), ev.spectacle.tone].join('|'));
   log(s, 'event', fill(s, ev.text));
   if (visibleChoices(s, ev).length) {
     s.awaiting = ev.id;

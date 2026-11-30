@@ -8,7 +8,12 @@ export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hun
 export type District = 'gilded' | 'registry' | 'ash' | 'well';
 /** 계약체 → 동반자 → 공범 → 지배자(내가 쥠) / 피지배자(그것이 쥠) */
 export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
-export type EndingId = 'settlement' | 'dominion' | 'fusion' | 'severance' | 'inheritance';
+export type EndingId =
+  | 'settlement' | 'inheritance' | 'fusion' | 'severance' | 'dominion'
+  | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
+/** 전면 연출 (ui/spectacle.ts): art = ui/art.ts의 그림 이름 */
+export interface Spectacle { art: string; tone: 'glory' | 'dread' | 'mystery'; title: string; sub?: string }
 export type TreasureId = 'family' | 'friend' | 'memory' | 'senses' | 'freedom' | 'name';
 
 /** 등장 조건. 적힌 항목을 모두 만족해야 한다. any는 그중 하나만 만족하면 된다. */
@@ -78,6 +83,7 @@ export interface EventDef {
   weight?: number; // 기본 10
   weightMods?: { when: Condition; x: number }[];
   forced?: boolean; // 조건 충족 시 추첨 없이 먼저 발생
+  spectacle?: Spectacle; // 이 이벤트가 나올 때 전면 연출을 띄운다 (히든 이벤트 등)
   /** {name} {contractor} {district} {grade} {treasure}. 조사: {name:이} → "엘린이"/"테오가" */
   text: string;
   effects?: Effects; // 선택지가 없을 때 적용
@@ -108,6 +114,11 @@ export interface TitleDef {
 
 export interface EndingDef {
   name: string;
+  epitaph: string; // 엔딩 연출의 한 줄
+  rarity: Rarity;
+  art: string; // ui/art.ts 그림 이름
+  final?: boolean; // false면 정산의 날 선택지에 나오지 않는다 (사건으로만 도달)
+  aftermath: string; // 이후 도시에 남은 것
   choiceText: string;
   hint?: string;
   when?: Condition;
@@ -120,7 +131,7 @@ export interface TierChange {
   to: Tier;
 }
 
-export type LogKind = 'stage' | 'event' | 'choice' | 'result' | 'voice' | 'change' | 'title' | 'filler' | 'ending';
+export type LogKind = 'stage' | 'event' | 'choice' | 'result' | 'voice' | 'change' | 'title' | 'filler' | 'ending' | 'omen';
 export interface LogEntry {
   age: number;
   kind: LogKind;
@@ -139,6 +150,7 @@ export interface LifeState {
   contractor: { kind: ContractorKind; grade: number };
   district: District;
   rank: number; // 계층 0~9
+  birthRank?: number; // 태어난 계층 (엔딩 회고용)
   family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];

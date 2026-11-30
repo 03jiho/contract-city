@@ -10,6 +10,7 @@ export const society: EventDef[] = [
     id: 'y_irregular',
     stage: 'youth',
     forced: true,
+    spectacle: { art: 'star', tone: 'glory', title: '규격 외', sub: '유리판 밖으로 피가 기어 나갔다' },
     when: { flags: ['appraised'], any: [{ gradeMin: 6 }, { gradeMin: 5, rankMax: 3 }] },
     text:
       '감정관의 손에서 유리판이 떨어졌다. 핏방울이 판 밖으로 기어 나가고 있었다.\n\n' +

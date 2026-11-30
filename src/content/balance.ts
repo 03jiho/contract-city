@@ -43,6 +43,16 @@ export const BALANCE = {
   gradeTollStep: 0.2, // 배율 = base + step × 등급 (3등급 = 1.2배)
   treasureTakenAt: 50, // 대가가 이만큼 쌓이면 가장 아끼는 것이 걷힌다
   abandonedTollMult: 0.5,
+
+  /** 히든 이벤트의 징조: 태어날 때 이 확률로 정해지고, 해당 생에서만 그 사건이 일어난다 */
+  omens: {
+    omen_seal: 0.03, // 첫 계약의 봉인이 갈라진다 (도시 멸망 위기)
+    omen_redmoon: 0.05, // 붉은 달의 밤
+    omen_void: 0.04, // 그림자가 하나뿐인 밤
+    omen_eye: 0.02, // 첫 계약자와 눈이 마주친다
+  } as Record<string, number>,
+  /** 이 계층 이상으로 오르면 왕관 연출 */
+  crownRank: 8,
 };
 
 export const STAGES: { id: Stage; name: string; ageMin: number; ageMax: number; slots: number }[] = [

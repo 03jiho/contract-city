@@ -9,6 +9,7 @@ import { special } from './special';
 import { more } from './more';
 import { society } from './society';
 import { kinds } from './kinds';
+import { hidden } from './hidden';
 
 export { FILLERS } from './filler';
-export const EVENTS: EventDef[] = [...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds];
+export const EVENTS: EventDef[] = [...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden];
