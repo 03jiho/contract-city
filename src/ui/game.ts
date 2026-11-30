@@ -8,7 +8,8 @@ import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { familyOf } from '../content/families';
 import { RANKS } from '../content/ranks';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
-import { ENDINGS, RARITY_NAMES } from '../content/endings';
+import { ENDINGS, FINAL_EVENT, RARITY_NAMES } from '../content/endings';
+import { matches } from '../engine/conditions';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
 import { choose, step, visibleChoices } from '../engine/life';
@@ -107,6 +108,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     b.onclick = () => {
       app.dataset.tab = t;
       syncControls();
+      // 고르는 도중 상태를 보러 가면 선택지 창을 접어 둔다 (돌아와서 펼치면 된다)
+      if (t === 'status' && s.awaiting && !folded) {
+        folded = true;
+        renderDialog(currentGroup());
+      }
     };
     tabs.append(b);
     return b;
@@ -251,6 +257,21 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     return li;
   }
 
+  /** 정산의 날: 조건을 못 채운 결말을 흐리게 보여 준다. 본 적 없는 결말은 이름도 ???. */
+  function lockedEndings() {
+    const box = el('div', 'locked-endings');
+    box.append(el('p', 'le-head', UI.lockedEndings));
+    for (const c of FINAL_EVENT.choices ?? []) {
+      const id = c.effects?.ending;
+      if (!id || matches(s, c.when)) continue;
+      const e = ENDINGS[id];
+      const row = el('div', 'le-row');
+      row.append(el('span', 'le-name', data.codex.endings.includes(id) ? e.name : '???'), el('span', 'le-hint', e.lockedHint ?? ''));
+      box.append(row);
+    }
+    return box;
+  }
+
   /** 선택지 창 (성배가 차는 밤처럼 화면 위에 뜬다). 접어 두면 아래 기록을 읽을 수 있다. */
   function renderDialog(g: Group | undefined) {
     if (!s.awaiting || done) {
@@ -264,6 +285,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     if (fresh) folded = false;
     dialogFor = key;
     dialog.hidden = false;
+    // 상단 바(와 모바일 하단 탭)는 가리지 않는다: 그 높이만큼 비워 두고, 그 위에 올라앉게 한다 (style.css)
+    dialog.style.paddingTop = `${top.offsetHeight + 12}px`;
+    dialog.style.paddingBottom = `${(tabs.offsetHeight || 0) + 12}px`;
     dialog.classList.toggle('folded', folded);
     dialog.innerHTML = '';
     const panel = el('div', 'cd-panel');
@@ -284,6 +308,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
         panel.append(text);
       }
       panel.append(choiceList());
+      if (s.awaiting === FINAL_EVENT.id) panel.append(lockedEndings());
       if (settings.autoDecide && !visibleChoices(s).some((c) => !c.lastWord && !c.final)) panel.append(el('p', 'cd-note', UI.autoHold));
     }
     dialog.append(panel);
@@ -421,6 +446,15 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     side.append(contract, rel, titles, traits, toll, el('p', 'keys', UI.hintKeys));
   }
 
+  function lastEpisode(groups: Group[]) {
+    for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') return i;
+    return -1;
+  }
+  function currentGroup() {
+    const groups = group(s.log);
+    return groups[lastEpisode(groups)];
+  }
+
   function render() {
     const seal = s.flags.includes('crisis') && !s.flags.includes('crisis_over');
     const doom = s.flags.includes('calamity_awake');
@@ -428,8 +462,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     crisisBanner.textContent = doom && !seal ? UI.calamityBanner : UI.crisisBanner;
     setMood(!s.ending && (seal || doom) ? 'crisis' : 'calm');
     const groups = group(s.log);
-    let curIdx = -1;
-    for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') { curIdx = i; break; }
+    const curIdx = lastEpisode(groups);
     renderCurrent(groups[curIdx]);
     renderLedger(groups.filter((_, i) => i !== curIdx));
     renderDialog(groups[curIdx]);

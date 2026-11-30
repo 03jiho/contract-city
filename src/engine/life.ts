@@ -29,7 +29,7 @@ export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasur
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
-  'met_friend', 'met_rival', 'met_love',
+  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed',
 ];
 
 const JOSA: Record<string, [string, string]> = {
@@ -127,6 +127,7 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
     rank,
     birthRank: rank,
     rankHistory: [[0, rank]],
+    bondHistory: [[0, BALANCE.startAffinity + (inh ? 15 : 0), 0]],
     npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
     past: inh ? { name: inh.pastName, contractor: kind, ending: 'inheritance' } : opts.past,
     parentId: inh?.parentId,
@@ -189,7 +190,7 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.guard = null;
   const e = ENDINGS[id];
   const abandoned = s.flags.includes('abandoned'); // 떠난 계약체는 작별 인사를 하러 오지 않는다
-  const text = [early ? UI.earlyDeath : '', e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : BOND_SUMMARY[bondOf(s)]]
+  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : BOND_SUMMARY[bondOf(s)]]
     .filter(Boolean)
     .join('\n\n');
   log(s, 'ending', fill(s, text));
@@ -256,7 +257,11 @@ function refresh(s: LifeState, bondBefore = bondOf(s)): string[] | undefined {
     bondLines = voice.byBond[bond];
   }
   const { gained, lost } = evaluateTitles(s);
-  for (const t of lost) log(s, 'title', `${UI.titleLost} · ${t.name}`);
+  for (const t of lost) {
+    log(s, 'title', `${UI.titleLost} · ${t.name}`);
+    // 무색에서 벗어나면 떠났던 계약체가 돌아올 기회가 생긴다 (events/talks.ts x_shadow_returns)
+    if (t.id === 'colorless' && s.flags.includes('abandoned') && !s.flags.includes('color_returned')) s.flags.push('color_returned');
+  }
   for (const t of gained) {
     log(s, 'title', `${UI.titleGained} · ${t.name}`);
     titleLines ??= voice.byTitle[t.id];
@@ -266,6 +271,17 @@ function refresh(s: LifeState, bondBefore = bondOf(s)): string[] | undefined {
     }
   }
   return titleLines ?? bondLines;
+}
+
+/** 관계 그래프용: 친밀·주도권이 바뀌었으면 (나이, 친밀, 주도권)을 남긴다. 같은 나이면 덮어쓴다. */
+function trackBond(s: LifeState) {
+  const h = (s.bondHistory ??= []);
+  const last = h[h.length - 1];
+  const a = Math.round(s.affinity);
+  const d = Math.round(s.dominance);
+  if (last && last[1] === a && last[2] === d) return;
+  if (last && last[0] === s.age) h[h.length - 1] = [s.age, a, d];
+  else h.push([s.age, a, d]);
 }
 
 function applyEffects(s: LifeState, fx?: Effects): StepResult {
@@ -289,6 +305,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   // 선택이 직접 관계를 움직였으면 기록에 남긴다 (작은 변화는 생략)
   if (fx.affinity && !frozen && Math.abs(fx.affinity) >= 5) log(s, 'change', fx.affinity > 0 ? UI.relCloser : UI.relFarther);
   if (fx.dominance && Math.abs(fx.dominance) >= 5) log(s, 'change', fx.dominance > 0 ? UI.domYou : UI.domIt);
+  trackBond(s);
   if (fx.lastWords) s.lastWords = clamp(s.lastWords + fx.lastWords, 0, BALANCE.lastWords);
   if (fx.treasure) s.treasure = fx.treasure;
   for (const f of fx.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);

@@ -1,4 +1,5 @@
 // 도감: 칭호·엔딩·계약체 수집 + 생애 기록. 숨은 칭호는 얻기 전까지 "???".
+import { ACHIEVEMENTS } from '../content/achievements';
 import { CONTRACTORS } from '../content/contractors';
 import { ENDINGS } from '../content/endings';
 import { EVENTS } from '../content/events';
@@ -100,7 +101,19 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   }
   lives.append(hList);
 
-  page.append(endings, titles, contractors, lineage(history), lives);
+  // 업적 (숨은 업적은 얻기 전까지 ???)
+  const got = codex.achievements ?? [];
+  const ach = section(UI.achievements, ACHIEVEMENTS.filter((a) => got.includes(a.id)).length, ACHIEVEMENTS.length);
+  const aList = el('ul', 'codex-list');
+  for (const a of ACHIEVEMENTS) {
+    const has = got.includes(a.id);
+    const li = item(has || !a.hidden ? a.name : '???', has || !a.hidden ? a.desc : UI.locked, has);
+    if (!has) li.append(el('span', 'codex-hint', `${UI.hintLabel} · ${a.hint}`));
+    aList.append(li);
+  }
+  ach.append(aList);
+
+  page.append(endings, titles, contractors, ach, lineage(history), lives);
   root.append(page);
   back.focus();
 }

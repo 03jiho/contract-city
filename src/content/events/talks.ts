@@ -5,6 +5,39 @@ import type { EventDef } from '../../engine/types';
 const TALK = { notFlags: ['abandoned'] };
 
 export const talks: EventDef[] = [
+  // 돌아온 그림자: 버려진 계약에서 무색을 벗어나면, 떠났던 계약체가 한 번 돌아와 묻는다
+  {
+    id: 'x_shadow_returns',
+    stage: ['youth', 'youngAdult', 'midlife', 'elder'],
+    forced: true,
+    when: { flags: ['abandoned', 'color_returned'] },
+    spectacle: { art: 'void', tone: 'mystery', title: '그림자가 돌아왔다', sub: '버려진 계약의 문을 누군가 두드렸다' },
+    text:
+      '오랫동안 하나뿐이던 그림자 곁에, 어느 저녁 두 번째 그림자가 다시 섰다. 낯설 만큼 익숙한 모양이었다.\n\n' +
+      '{contractor:이} 말했다. "네 안에 다시 색이 들었더군. 아무것도 원하지 않던 자가, 무언가를 원하게 되었어." 잠시 뒤 덧붙였다. "다시 계약할 테냐. 이번엔 값이 조금 더 비싸다."',
+    choices: [
+      {
+        text: '다시 손을 내민다',
+        hint: '대가를 치르고 계약을 되찾는다',
+        effects: { unflags: ['abandoned'], flags: ['shadow_returned'], affinity: 10, toll: 8 },
+        result: '그림자가 발밑으로 스며들었다. 손목에 오래된 계약 문양이 다시 떠올랐다. 아팠다. 그래도 발밑이 조금 덜 추웠다.',
+      },
+      {
+        text: '"돌아오지 마라. 이제 나 혼자로 충분하다."',
+        effects: { traits: { cold: 3, devotion: -2 }, flags: ['refused_return'] },
+        result: '{contractor:은} 한참 {name:을} 바라보다가 사라졌다. 이번에는 정말로. 그날 밤, 그림자 하나로도 잠이 잘 왔다.',
+      },
+      {
+        text: '"돌아와라. 대신 이번엔 내가 고삐를 쥔다."',
+        effects: { unflags: ['abandoned'], flags: ['shadow_returned'], dominance: 15 },
+        result: '혈서가 타오르자 그림자가 무릎을 꿇은 채로 돌아왔다. 버려졌던 계약이, 처음으로 {name}의 문장으로 다시 쓰였다.',
+        lastWord: {
+          twisted: { unflags: ['abandoned'], flags: ['shadow_returned'], affinity: -10, dominance: -10 },
+          twistedResult: '그것은 돌아왔다. 다만 고삐는 처음부터 그것의 손에 있었다는 듯이, 아주 느긋하게.',
+        },
+      },
+    ],
+  },
   {
     id: 't_talk_name',
     stage: 'childhood',
@@ -121,7 +154,7 @@ export const talks: EventDef[] = [
       {
         text: '"그때 물었지. 네가 원하던 건 이루었어?"',
         when: { flags: ['asked_contractor'] },
-        effects: { affinity: 12 },
+        effects: { affinity: 12, flags: ['heard_wish'] },
         result: '오래된 질문이 돌아오자 {contractor:은} 한참을 웃었다. "그래. 누군가 끝까지 내 이름을 궁금해하는 것. 그거였다." {name:은} 그 대답을 아무에게도 말하지 않았다.',
       },
       {

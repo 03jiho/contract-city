@@ -1,0 +1,52 @@
+// 업적. 생애가 끝날 때(ui/storage.ts recordLife) 판정하고 도감에 모은다.
+// hidden: 얻기 전까지 이름과 설명이 "???"로 보인다.
+import { bondOf } from '../engine/affinity';
+import type { LifeState } from '../engine/types';
+import { ENDINGS } from './endings';
+
+export interface AchievementCtx {
+  s: LifeState; // 막 끝난 생
+  endingsSeen: string[]; // 이번 생까지 본 엔딩
+  contractorsMet: string[]; // 이번 생까지 만난 계약체
+  lineageDepth: number; // 이번 생까지 이어진 계보의 대 수 (물려받지 않았으면 1)
+}
+
+export interface AchievementDef {
+  id: string;
+  name: string;
+  desc: string;
+  hint: string; // 잠겨 있을 때 도감에 보이는 길잡이
+  hidden?: boolean;
+  test: (c: AchievementCtx) => boolean;
+}
+
+const peakRank = (s: LifeState) => Math.max(s.rank, ...(s.rankHistory ?? []).map(([, r]) => r));
+const lowRank = (s: LifeState) => Math.min(s.rank, ...(s.rankHistory ?? []).map(([, r]) => r));
+const BASIC_KINDS = ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'];
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: 'first_ledger', name: '첫 장부', desc: '첫 생애를 마친다.', hint: '어떤 결말이든 좋다. 한 생을 끝까지 살아 보라.', test: () => true },
+  { id: 'no_blood', name: '피 한 방울 없이', desc: '혈서를 한 줄도 쓰지 않고 정산의 날까지 산다.', hint: '혈서 선택지(붉은 테두리)를 끝까지 고르지 말고, 대가가 100에 닿지 않게 80세까지 버텨라.', test: ({ s }) => s.lastWords === 3 && s.age >= 80 },
+  { id: 'three_lines', name: '세 줄의 피', desc: '혈서 세 줄을 모두 쓴다.', hint: '혈서 선택지를 세 번 고르라. 쓸 때마다 피의 대가가 커지니 대가가 쌓이기 전에.', test: ({ s }) => s.lastWords === 0 },
+  { id: 'fine_print', name: '문구를 읽지 않은 자', desc: '혈서가 두 번 이상 뒤틀린다.', hint: '혈서를 여러 번 쓰라. 친밀이 낮을수록, 굶주린 것·종언처럼 변덕스러운 계약체일수록 잘 뒤틀린다.', test: ({ s }) => s.twists >= 2 },
+  { id: 'well_to_crown', name: '우물에서 왕관까지', desc: '가장 낮은 두 계단에서 태어나 왕가의 계단에 오른다.', hint: '빚의 우물에서 태어나, 규격 외 재능·왕실 징병·혼란을 틈탄 출세 같은 기회를 잡아라.', test: ({ s }) => (s.birthRank ?? s.rank) <= 1 && peakRank(s) >= 8 },
+  { id: 'fall', name: '추락', desc: '왕가의 계단에서 태어나 재의 골목 아래로 떨어진다.', hint: '왕가에서 태어나 몰락·추문·후계 다툼에서 지거나, 회랑을 스스로 떠나라.', test: ({ s }) => (s.birthRank ?? s.rank) >= 8 && lowRank(s) <= 3 },
+  { id: 'reins', name: '고삐를 쥔 자', desc: '계약체를 지배한 채 생을 마친다.', hint: '친밀을 85 이상으로 올리면서, 혈서·명령조의 대답으로 주도권을 당신 쪽(+)에 두어라.', test: ({ s }) => bondOf(s) === 'master' },
+  { id: 'voice', name: '그림자의 목소리', desc: '계약체에게 지배당한 채 생을 마친다.', hint: '친밀을 85 이상으로 올리되, 계약체에게 몸을 맡기는 선택으로 주도권을 그것 쪽(−)에 넘겨라.', test: ({ s }) => bondOf(s) === 'mastered' },
+  { id: 'returned', name: '돌아온 그림자', desc: '떠났던 계약체와 다시 계약한다.', hint: '모든 성향이 옅어 계약체가 떠난 뒤(무색), 다시 한 성향을 깊게 키워 보라.', test: ({ s }) => s.flags.includes('shadow_returned') },
+  { id: 'nameless', name: '이름 없는 자', desc: '이름이 지워진 채 생을 마친다.', hint: '헌신을 깊게 키우고, 그 헌신으로 많은 대가를 치른 밤을 받아들여라.', test: ({ s }) => s.flags.includes('name_erased') },
+  { id: 'kept', name: '끝까지 지킨 것', desc: '가장 아끼는 것을 혈서로 지켜 낸다.', hint: '가장 아끼는 것이 걷혀 가려 할 때, 혈서로 지켜라.', test: ({ s }) => s.flags.includes('treasure_guarded') },
+  { id: 'irregular', name: '규격 외', desc: '감정식에서 규격 외 판정을 받는다.', hint: '재능은 태어날 때 정해진다. 규격 외가 나올 때까지 여러 번 태어나 보라.', test: ({ s }) => s.contractor.grade === 6 && s.flags.includes('appraised') },
+  { id: 'early', name: '너무 이른 장부', desc: '노년기를 보지 못하고 정산된다.', hint: '대가를 쌓아 노년기 전에 정산되어 보라. 혈서로 죽음을 막지 않으면 된다.', test: ({ s }) => s.ending === 'settlement' && s.age < 55 },
+  { id: 'legend', name: '전설', desc: '전설의 결말에 닿는다.', hint: '첫 계약자·왕좌 같은 전설의 결말은 혈서를 아끼고, 고삐나 계단의 꼭대기를 쥐어야 열린다.', test: ({ s }) => ENDINGS[s.ending!].rarity === 'legendary' },
+  { id: 'five_shadows', name: '다섯 그림자', desc: '다섯 계약체를 모두 만난다.', hint: '계약체는 무작위로 붙는다. 여러 번 태어나 다섯을 모두 만나라.', test: ({ contractorsMet }) => BASIC_KINDS.every((k) => contractorsMet.includes(k)) },
+  { id: 'collector', name: '장부 수집가', desc: '엔딩 여덟 가지를 본다.', hint: '정산의 날에 고를 수 있는 결말이 여럿이면, 매번 다른 것을 골라 보라.', test: ({ endingsSeen }) => endingsSeen.length >= 8 },
+  { id: 'three_gen', name: '삼대', desc: '한 가문이 3대째 그림자를 물려받는다.', hint: '「물려준 그림자」로 끝낸 뒤 "아이로 이어 태어나기"를 두 번 이어 가라.', test: ({ lineageDepth }) => lineageDepth >= 3 },
+  { id: 'same_fate', name: '같은 운명', desc: '운명 번호로 다시 태어나 생을 마친다.', hint: '엔딩 카드 아래의 운명 번호로 다시 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('replayed') },
+  { id: 'heard_wish', name: '천 년 만의 대답', desc: '계약체가 원하던 것을 끝내 듣는다.', hidden: true, hint: '어린 날 그것에게 원하는 것을 되물은 적이 있다면, 마지막 밤에 그 질문을 돌려주어라.', test: ({ s }) => s.flags.includes('heard_wish') },
+  { id: 'seal_night', name: '봉인이 갈라지던 밤', desc: '첫 계약의 봉인이 갈라진 도시에서 살아남는다.', hidden: true, hint: '드물게, 첫 계약의 봉인이 갈라지는 생이 있다. 그 밤을 살아 넘겨라.', test: ({ s }) => s.flags.includes('crisis_over') },
+  { id: 'the_end', name: '종언', desc: '세계를 끝낼 수 있는 것과 계약한다.', hidden: true, hint: '천 년에 한 번 붙는 규격 외의 그림자가 있다고 한다.', test: ({ s }) => s.contractor.kind === 'calamity' },
+  { id: 'tamed_end', name: '끝을 길들인 자', desc: '종언의 고삐를 쥐고 그 끝을 정한다.', hidden: true, hint: '세계를 끝낼 것이 깨어나는 날, 그때까지 쌓은 힘으로 고삐를 쥐어라.', test: ({ s }) => ['calamity_seal', 'calamity_end', 'conquest'].includes(s.ending!) },
+];
+
+export const ACHIEVEMENT_BY_ID = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));

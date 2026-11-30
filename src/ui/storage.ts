@@ -1,5 +1,6 @@
 // localStorage 저장. 키 하나에 JSON 하나.
 // 저장 형식이 바뀌면 VERSION을 올리고 migrate()에 변환을 추가한다.
+import { ACHIEVEMENTS } from '../content/achievements';
 import { bondOf } from '../engine/affinity';
 import type { BondStage, ContractorKind, EndingId, LifeState, Traits } from '../engine/types';
 
@@ -25,6 +26,8 @@ export interface LifeRecord {
   family?: string;
   rankHistory?: [number, number][]; // 생애 그래프
   parentId?: string; // 이 생을 물려준 부모 생애의 id (계보)
+  bondHistory?: [number, number, number][]; // 관계 그래프 (나이, 친밀, 주도권)
+  achievements?: string[]; // 이 생에서 처음 얻은 업적
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -33,6 +36,7 @@ export interface Codex {
   endings: string[];
   events: string[];
   contractors: string[];
+  achievements: string[];
 }
 
 export interface Settings {
@@ -67,7 +71,7 @@ const defaults = (): SaveData => ({
     sfxVolume: 0.8,
   },
   current: null,
-  codex: { titles: [], endings: [], events: [], contractors: [] },
+  codex: { titles: [], endings: [], events: [], contractors: [], achievements: [] },
   history: [],
   meta: { world: [], fragmentsSpent: 0 },
 });
@@ -108,6 +112,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     family: s.family,
     rankHistory: s.rankHistory ? [...s.rankHistory, [s.age, s.rank]] : undefined,
     parentId: s.parentId,
+    bondHistory: s.bondHistory ? [...s.bondHistory, [s.age, Math.round(s.affinity), Math.round(s.dominance)]] : undefined,
   };
   const add = (arr: string[], items: string[]) => {
     for (const i of items) if (!arr.includes(i)) arr.push(i);
@@ -116,6 +121,15 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   add(data.codex.endings, [rec.ending]);
   add(data.codex.events, s.seen);
   add(data.codex.contractors, [rec.contractor]);
+  // 업적: 이번 생으로 처음 얻은 것만 기록에 붙인다 (엔딩 카드에 "새 업적"으로 보인다)
+  let depth = 1;
+  for (let p = rec.parentId; p && depth < 99; depth++) p = data.history.find((h) => h.id === p)?.parentId;
+  const ctx = { s, endingsSeen: data.codex.endings, contractorsMet: data.codex.contractors, lineageDepth: depth };
+  const fresh = ACHIEVEMENTS.filter((a) => !data.codex.achievements.includes(a.id) && a.test(ctx)).map((a) => a.id);
+  if (fresh.length) {
+    rec.achievements = fresh;
+    add(data.codex.achievements, fresh);
+  }
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
   const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne' };

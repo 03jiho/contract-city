@@ -125,6 +125,10 @@ export interface EndingDef {
   hint?: string;
   when?: Condition;
   text: string;
+  /** 계약이 버려진 생(계약체가 떠남)에서 text 대신 쓴다 */
+  abandonedText?: string;
+  /** 정산의 날에 조건을 못 채웠을 때 흐리게 보이는 힌트 */
+  lockedHint?: string;
 }
 
 export interface TierChange {
@@ -154,6 +158,7 @@ export interface LifeState {
   rank: number; // 계층 0~9
   birthRank?: number; // 태어난 계층 (엔딩 회고용)
   rankHistory?: [age: number, rank: number][]; // 생애 그래프용
+  bondHistory?: [age: number, affinity: number, dominance: number][]; // 관계 그래프용
   npcs?: { friend: string; rival: string; love: string }; // 생애 내내 다시 등장하는 사람들
   past?: { name: string; contractor: ContractorKind; ending: EndingId }; // 지난 생 (다회차)
   usedFillers?: number[]; // 이번 생에 이미 쓴 분위기 문장

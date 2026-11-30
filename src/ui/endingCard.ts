@@ -1,5 +1,6 @@
 // 엔딩 카드: "정산 기록" 한 장. canvas 1080×1350에 그린 뒤 PNG로 저장하거나 공유한다.
 // 화면과 같은 장부 콘셉트: 괘선, 붉은 여백선, 엔딩 인장, 계약체 서명란.
+import { BALANCE } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS } from '../content/endings';
 import { RANKS } from '../content/ranks';
@@ -7,6 +8,7 @@ import { BOND_NAMES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
+import { ACHIEVEMENT_BY_ID } from '../content/achievements';
 import type { LifeRecord } from './storage';
 
 const W = 1080;
@@ -232,7 +234,27 @@ export async function shareCard(canvas: HTMLCanvasElement, r: LifeRecord) {
 export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void, primary?: boolean][]): HTMLElement {
   const wrapEl = document.createElement('div');
   wrapEl.className = 'card-panel';
+  if (r.achievements?.length) {
+    const got = document.createElement('div');
+    got.className = 'new-achievements';
+    const head = document.createElement('p');
+    head.className = 'na-head';
+    head.textContent = UI.newAchievements;
+    got.append(head);
+    for (const id of r.achievements) {
+      const a = ACHIEVEMENT_BY_ID.get(id);
+      if (!a) continue;
+      const item = document.createElement('p');
+      item.className = 'na-item';
+      const name = document.createElement('strong');
+      name.textContent = a.name;
+      item.append(name, document.createTextNode(` · ${a.desc}`));
+      got.append(item);
+    }
+    wrapEl.append(got);
+  }
   if (r.rankHistory?.length) wrapEl.append(lifeGraph(r));
+  if (r.bondHistory?.length) wrapEl.append(bondGraph(r));
   const canvas = drawCard(r);
   const img = document.createElement('img');
   img.className = 'card-img';
@@ -280,6 +302,32 @@ function lifeGraph(r: LifeRecord): HTMLElement {
     `<line class="axis" x1="${pad}" y1="${y(5.5)}" x2="${W2 - pad}" y2="${y(5.5)}"/>` +
     `<path class="line" d="${d}"/>${dots}` +
     `<text x="${pad}" y="12">${startName}</text><text x="${W2 - pad}" y="12" text-anchor="end">${endName}</text>` +
+    `<text x="${pad}" y="${H2 - 4}">0</text><text x="${W2 - pad}" y="${H2 - 4}" text-anchor="end">${r.deathAge}세</text></svg>`;
+  return box;
+}
+
+/** 관계 그래프: 나이(가로) × 친밀(금색 실선)·주도권(붉은 점선). 점선 눈금은 관계 단계가 바뀌는 친밀 값 */
+function bondGraph(r: LifeRecord): HTMLElement {
+  const box = document.createElement('figure');
+  box.className = 'life-graph bond-graph';
+  const W2 = 320, H2 = 120, pad = 18;
+  const pts = r.bondHistory!.slice().sort((a, b) => a[0] - b[0]);
+  const maxAge = Math.max(r.deathAge, 1);
+  const x = (age: number) => pad + ((W2 - pad * 2) * age) / maxAge;
+  const y = (v: number) => H2 - pad - ((H2 - pad * 2) * v) / 100; // 0~100
+  const step = (val: (p: (typeof pts)[number]) => number) => {
+    let d = `M${x(0)} ${y(val(pts[0])).toFixed(1)}`;
+    for (const p of pts.slice(1)) d += `H${x(p[0]).toFixed(1)}V${y(val(p)).toFixed(1)}`;
+    return d + `H${x(maxAge)}`;
+  };
+  const ticks = BALANCE.bondThresholds.map((t) => `<line class="tick" x1="${pad}" y1="${y(t)}" x2="${W2 - pad}" y2="${y(t)}"/>`).join('');
+  box.innerHTML =
+    `<figcaption>${UI.bondGraph} <span class="lg aff">— ${UI.affinity}</span> <span class="lg dom">··· ${UI.dominance}</span></figcaption>` +
+    `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="${UI.bondGraph}">` +
+    `<line class="axis" x1="${pad}" y1="${H2 - pad}" x2="${W2 - pad}" y2="${H2 - pad}"/>` +
+    `<line class="axis" x1="${pad}" y1="${y(50)}" x2="${W2 - pad}" y2="${y(50)}"/>${ticks}` +
+    `<path class="dom" d="${step((p) => (p[2] + 100) / 2)}"/>` + // 주도권 -100~100 → 0~100 (가운데 줄 = 0)
+    `<path class="aff" d="${step((p) => p[1])}"/>` +
     `<text x="${pad}" y="${H2 - 4}">0</text><text x="${W2 - pad}" y="${H2 - 4}" text-anchor="end">${r.deathAge}세</text></svg>`;
   return box;
 }

@@ -14,6 +14,9 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     text:
       '{contractor:은} 마지막 장부를 펼쳤다. 걷어 갈 것은 거의 남아 있지 않았다. 남은 몇 줄을 마저 받아 적는 손이, 이상하게 조심스러웠다.\n\n' +
       '{name:은} 조용히 눈을 감았다. 같은 시각, 하이델 어딘가에서 아이 하나가 첫 울음을 터뜨렸고, 그 숨에 무언가가 들러붙었다.',
+    abandonedText:
+      '정산의 날, 장부를 펼치러 온 것은 계약소의 늙은 서기였다. 그림자는 오래전에 떠나 있었다. 서기는 빈칸이 대부분인 장부를 한참 넘기다, 마지막 줄에 날짜만 적었다.\n\n' +
+      '{name:은} 조용히 눈을 감았다. 발밑에는 그림자가 하나뿐이었다. 같은 시각, 하이델 어딘가에서 아이 하나가 첫 울음을 터뜨렸고, 그 숨에 무언가가 들러붙었다. 어쩌면, 오래전 {name:을} 떠난 그것이었다.',
     aftermath: '장부는 계약소 지하 서고로 옮겨졌다. 같은 선반에 꽂힌 수만 권과 구별되지 않았다.',
   },
   quiet: {
@@ -21,12 +24,16 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '장부 밖에도 삶은 있었다',
     rarity: 'uncommon',
     art: 'end_lamp',
+    lockedHint: '곁에 남은 사람이 있다면… 그리고 대가를 너무 많이 치르지 않았다면.',
     choiceText: '곁의 사람들 사이에서 조용히 눈을 감는다',
-    // 대가를 크게 치르지 않았고, 곁에 남은 사람이 있을 때
-    when: { tollMax: 60, any: [{ flags: ['partner'] }, { flags: ['lover'] }, { flags: ['has_heir'] }] },
+    // 대가를 크게 치르지 않았고, 곁에 남은 사람(반려·연인·아이, 혹은 오래된 친구)이 있을 때
+    when: { tollMax: 70, any: [{ flags: ['partner'] }, { flags: ['lover'] }, { flags: ['has_heir'] }, { flags: ['met_friend'] }] },
     text:
       '정산의 날, {contractor:이} 장부를 펼쳤지만 {name:은} 그쪽을 보지 않았다. 곁에 앉은 사람들의 얼굴을 하나씩 보는 것으로 충분했다.\n\n' +
       '등불 하나가 켜져 있었다. 누군가 손을 잡았다. 계약은 끝까지 계약이었지만, 그 손만은 계약이 아니었다.',
+    abandonedText:
+      '정산의 날, 장부를 펼칠 그림자는 오지 않았다. {name:은} 그것을 기다리지도 않았다. 곁에 앉은 사람들의 얼굴을 하나씩 보는 것으로 충분했다.\n\n' +
+      '등불 하나가 켜져 있었다. 누군가 손을 잡았다. 계약이 떠난 자리에, 사람의 손이 남아 있었다.',
     aftermath: '하이델의 장부에는 짧은 한 줄로 남았다. 그 집 창가에는 지금도 밤마다 작은 등불이 켜진다.',
   },
   inheritance: {
@@ -34,6 +41,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '이야기는 끝나지 않는다',
     rarity: 'uncommon',
     art: 'end_heir',
+    lockedHint: '아이가 있고, 헌신이나 연민이 깊었다면.',
     choiceText: '아이에게 물려준다',
     when: { flags: ['has_heir'], any: [{ tierMin: { devotion: 2 } }, { tierMin: { compassion: 2 } }] },
     text:
@@ -46,6 +54,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '사람도 존재도 아닌 무엇이 되었다',
     rarity: 'uncommon',
     art: 'end_fusion',
+    lockedHint: '그것과 하나가 될 만큼 가까웠다면. 혹은 이미 그것에게 지배당했다면.',
     choiceText: '{contractor}의 안으로 걸어 들어간다',
     when: { any: [{ bond: ['mastered'] }, { affinityMin: 80, tollMin: 60 }] },
     text:
@@ -58,6 +67,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '천 년 만에 계약 하나가 끊어졌다',
     rarity: 'rare',
     art: 'end_thread',
+    lockedHint: '해약파의 실을 쥐고, 끝까지 의심했으며, 혈서 한 줄이 남아 있다면.',
     choiceText: '계약을 끊는다',
     hint: '남은 혈서 한 줄로 끊는다',
     when: { flags: ['faction_severance'], tierMin: { suspicion: 2 }, lastWordsMin: 1 },
@@ -71,6 +81,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '천 년 만에, 계약체가 무릎을 꿇었다',
     rarity: 'legendary',
     art: 'end_dominion',
+    lockedHint: '고삐를 쥐고 혈서를 아꼈다면. 혹은 우물 바닥의 눈과 마주친 적이 있다면.',
     choiceText: '{contractor:을} 무릎 꿇린다',
     hint: '남은 혈서로 묶는다',
     // 전설: 계약체를 쥐고 혈서도 남겼거나, 혈서 둘을 아끼며 주도권을 크게 쥐었거나, 첫 계약자와 눈을 마주쳤을 때
@@ -85,6 +96,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '계단의 꼭대기에는 의자가 하나 있었다',
     rarity: 'legendary',
     art: 'end_throne',
+    lockedHint: '계단의 꼭대기 가까이에서, 왕좌를 노렸다면.',
     choiceText: '왕좌에 앉는다',
     when: { any: [{ rankMin: 8, flags: ['throne_claim'] }, { rankMin: 9, tierMin: { ambition: 3 } }] },
     text:
@@ -97,6 +109,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '그림자가 하나뿐인 도시에서',
     rarity: 'rare',
     art: 'end_gate',
+    lockedHint: '국경 너머 아르벤과 닿은 적이 있다면.',
     choiceText: '북쪽 국경을 넘는다',
     when: { any: [{ flags: ['arven_contact'] }, { flags: ['arven_peace'], tierMin: { compassion: 2 } }, { flags: ['crisis_fled'] }] },
     text:
@@ -109,11 +122,15 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '가장 아래에서, 가장 많은 이가 그 이름을 불렀다',
     rarity: 'rare',
     art: 'end_wellcrown',
+    lockedHint: '가장 낮은 곳에서, 골목의 사람들이 그 이름을 불렀다면.',
     choiceText: '골목과 우물의 사람들 곁에 남는다',
     when: { rankMax: 3, any: [{ flags: ['crime_lord'] }, { flags: ['hometown_hero'] }, { flags: ['marked_by_inspectors'], tierMin: { impulse: 2 } }] },
     text:
       '정산의 날, {name}의 집 앞에는 줄이 늘어섰다. 굴뚝 아이들, 사다리꾼들, 계약을 잃은 자들. 아무도 부르지 않았는데 모두 왔다.\n\n' +
       '{contractor:이} 장부를 펼치자, 그들이 한 사람씩 앞으로 나와 {name}의 남은 대가를 나누어 짊어졌다. 회랑의 누구도 그런 정산을 본 적이 없었다.',
+    abandonedText:
+      '정산의 날, {name}의 집 앞에는 줄이 늘어섰다. 굴뚝 아이들, 사다리꾼들, 계약을 잃은 자들. 아무도 부르지 않았는데 모두 왔다.\n\n' +
+      '장부를 들고 온 계약소 서기 앞으로 그들이 한 사람씩 나와, {name}의 남은 대가를 나누어 짊어졌다. 그림자를 잃은 사람을, 그림자를 가진 사람들이 끝까지 지켰다.',
     aftermath: '재의 골목 가장 깊은 곳에 의자 하나가 놓였다. 아무도 앉지 않는다. 그것이 우물의 왕좌다.',
   },
   savior: {

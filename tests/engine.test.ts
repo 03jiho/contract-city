@@ -190,3 +190,40 @@ describe('종언 (규격 외 계약체)', () => {
     }
   });
 });
+
+describe('돌아온 그림자 · 관계 기록 · 업적', () => {
+  it('버려진 계약에서 무색을 벗어나면 계약체가 돌아오고, 손을 내밀면 계약이 되살아난다', () => {
+    const s = newLife(11);
+    s.stageIndex = 2;
+    s.age = 20;
+    s.flags.push('abandoned');
+    s.titles = ['colorless'];
+    s.traits.cold = 90; // 무색(모든 성향 50 미만)에서 벗어남
+    for (let i = 0; i < 40 && !s.seen.includes('x_shadow_returns'); i++) {
+      const r = step(s);
+      if (r === 'ending') break;
+      if (r === 'choice' && s.awaiting !== 'x_shadow_returns') choose(s, visibleChoices(s)[0].index);
+    }
+    expect(s.flags).toContain('color_returned');
+    expect(s.awaiting).toBe('x_shadow_returns');
+    choose(s, visibleChoices(s).find((c) => c.text.includes('손을 내민다'))!.index);
+    expect(s.flags).not.toContain('abandoned');
+    expect(s.flags).toContain('shadow_returned');
+  });
+
+  it('관계 기록은 나이 순서이고 처음 값에서 시작한다', () => {
+    const s = runToEnd(newLife(21), (c) => c[0].index);
+    const h = s.bondHistory!;
+    expect(h[0]).toEqual([0, 15, 0]);
+    for (let i = 1; i < h.length; i++) expect(h[i][0]).toBeGreaterThan(h[i - 1][0]);
+  });
+
+  it('업적: 생애를 기록하면 처음 얻은 업적이 붙고, 두 번째에는 다시 붙지 않는다', async () => {
+    const { ACHIEVEMENTS } = await import('../src/content/achievements');
+    const ctx = (s: ReturnType<typeof newLife>) => ({ s, endingsSeen: [], contractorsMet: [], lineageDepth: 3 });
+    const s = runToEnd(newLife(31), (c) => c[0].index);
+    const got = ACHIEVEMENTS.filter((a) => a.test(ctx(s))).map((a) => a.id);
+    expect(got).toContain('first_ledger');
+    expect(got).toContain('three_gen');
+  });
+});

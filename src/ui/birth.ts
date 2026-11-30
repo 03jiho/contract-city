@@ -33,6 +33,7 @@ export interface BirthOpts {
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
   const seed = bo.seed ?? (Math.random() * 2 ** 32) >>> 0;
   const s = newLife(seed, undefined, bo.life);
+  if (bo.seed != null) s.flags.push('replayed'); // 운명 번호로 다시 태어난 생 (업적 '같은 운명')
   const family = familyOf(s.family) ?? FAMILIES[s.district][0];
   const address = `${STREETS[s.district][seed % 3]} ${(seed % 47) + 3}번지`;
   const dateLine = `하이델력 ${1000 + (seed % 300)}년 · ${SEASONS[(seed >>> 3) % 4]}`;

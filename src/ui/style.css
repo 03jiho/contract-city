@@ -90,6 +90,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ── 게임 화면 */
 .game { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
 .topbar { display: grid; gap: 0.6rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--rule); }
+/* 선택지 창(z 40)이 떠 있어도 조작 막대와 하단 탭은 누를 수 있게 그 위에 둔다 */
+.topbar, .tabs { position: relative; z-index: 45; background: inherit; }
 @media (min-width: 900px) { .topbar { grid-template-columns: auto minmax(12rem, 1fr) auto; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; } }
 .ident { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
 .ident .reg { font-size: 0.7rem; color: var(--faint); }
@@ -200,7 +202,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .choice-dialog[hidden] { display: none; }
 .cd-panel {
-  width: min(38rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.2rem 1.3rem 1.3rem;
+  width: min(38rem, 100%); max-height: 100%; overflow-y: auto; padding: 1.2rem 1.3rem 1.3rem;
   background: var(--bg); border: 1px solid var(--rule-2); border-top: 2px solid var(--seal); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
   animation: ink 0.3s ease both;
 }
@@ -212,10 +214,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cd-panel .opts { margin-top: 1rem; }
 .cd-note { margin: 0.8rem 0 0; font-size: 0.76rem; color: var(--seal-ink); }
 /* 접었을 때: 화면 아래쪽 막대 하나만 남고 뒤의 기록을 볼 수 있다 */
-.choice-dialog.folded { inset: auto 0 0 0; place-items: end center; background: none; backdrop-filter: none; pointer-events: none; }
+.choice-dialog.folded { place-items: end center; background: none; backdrop-filter: none; pointer-events: none; }
 .choice-dialog.folded .cd-panel { pointer-events: auto; padding: 0.6rem 1rem; }
 .choice-dialog.folded .cd-head { padding: 0; border: 0; }
-@media (max-width: 899px) { .choice-dialog.folded { bottom: 3rem; } }
 .opt .fx.rel { color: #d7b06a; }
 
 /* 옆 패널 카드 */
@@ -491,6 +492,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .life-graph .line { fill: none; stroke: var(--seal-ink); stroke-width: 2.2; }
 .life-graph circle { fill: var(--seal-ink); }
 .life-graph text { fill: var(--dim); font-size: 10px; font-family: var(--sans); }
+.bond-graph { margin-top: 0.5rem; }
+.bond-graph .aff { fill: none; stroke: #d7b06a; stroke-width: 2.2; }
+.bond-graph .dom { fill: none; stroke: var(--seal-ink); stroke-width: 1.6; stroke-dasharray: 2 3; }
+.bond-graph .tick { stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.bond-graph .lg { margin-left: 0.4rem; }
+.bond-graph .lg.aff { color: #d7b06a; }
+.bond-graph .lg.dom { color: var(--seal-ink); }
 .btn.reroll-birth { margin-top: 1rem; border-color: var(--seal-dim); color: var(--seal-ink); }
 
 /* ── 도시 위기: 인터페이스가 붉게 물든다 */
@@ -572,3 +580,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lineage-list li { position: relative; display: grid; grid-template-columns: 1.8rem 1fr; gap: 0 0.4rem; padding: 0.35rem 0; }
 .lineage-list li::before { content: ''; position: absolute; left: -0.95rem; top: 0.9rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--seal); }
 .lineage-list .gen { grid-row: span 2; color: var(--faint); font-size: 0.75rem; padding-top: 0.15rem; }
+
+/* 새 업적 (엔딩 카드 위) */
+.new-achievements { margin: 0 0 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid #6b5630; background: linear-gradient(90deg, rgba(215, 176, 106, 0.12), transparent 70%); }
+.na-head { margin: 0 0 0.3rem; font-family: var(--mono); font-size: 0.7rem; color: #d7b06a; letter-spacing: 0.08em; }
+.na-item { margin: 0.15rem 0; font-size: 0.85rem; color: var(--dim); }
+.na-item strong { color: #f0d9a8; font-family: var(--serif); }
+
+/* 도감 업적 힌트 · 정산의 날 닿지 못한 결말 */
+.codex-hint { display: block; grid-column: 1 / -1; margin-top: 0.2rem; font-size: 0.76rem; color: #a38f6a; }
+.locked-endings { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed var(--rule-2); }
+.le-head { margin: 0 0 0.4rem; font-family: var(--mono); font-size: 0.7rem; color: var(--faint); letter-spacing: 0.06em; }
+.le-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.6rem; padding: 0.35rem 0; opacity: 0.6; }
+.le-name { font-family: var(--serif); font-size: 0.9rem; color: var(--dim); }
+.le-hint { font-family: var(--serif); font-style: italic; font-size: 0.85rem; color: var(--faint); }
