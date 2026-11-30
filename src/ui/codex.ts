@@ -33,7 +33,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void)
   root.innerHTML = '';
   const page = el('div', 'codex');
   const header = el('header', 'codex-header');
-  const back = el('button', '', UI.back);
+  const back = el('button', 'btn', UI.back);
   back.onclick = onBack;
   header.append(el('h1', '', UI.codex), back);
   page.append(header);

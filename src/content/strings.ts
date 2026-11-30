@@ -36,8 +36,29 @@ export const UI = {
   speed: '배속',
   numbers: '수치',
   motion: '연출',
+  autoDecide: '자동 결정',
+  exit: '나가기',
+  ledger: '지난 기록',
+  tabLog: '기록',
+  tabStatus: '상태',
+  cardContract: '계약',
+  cardTraits: '성향',
+  paid: '누적',
+  taken: '걷힘',
+  // 표지
+  coverLabel: '하이델 계약소 · 출생 등록부',
+  coverLede:
+    '천 년 전, 멸망을 피하려던 이들이 거래를 했다. 이 땅에서 태어나는 모든 자는 존재 하나와 계약한다. 계약체는 평생 힘을 빌려주고, 가장 아끼는 것부터 대가를 걷어간다.',
+  facts: [
+    ['1,000', '년 전 맺어진 첫 계약'],
+    ['5', '종의 계약체'],
+    ['3', '번뿐인 마지막 한마디'],
+  ] as [string, string][],
+  recentLives: '최근 생애',
+  registerHint: '이름은 바꿀 수 있다. 태어날 곳과 계약체는 고를 수 없다.',
   // M5: 엔딩 카드 · 도감
   lifeRecord: '생애 기록',
+  settlementRecord: '정산 기록',
   lifespan: (age: number) => `0 – ${age}세`,
   saveImage: '이미지 저장',
   share: '공유',
@@ -73,5 +94,5 @@ export const UI = {
   treasureTaken: '{contractor:이} 마침내 손을 뻗었다. 가장 아끼던 것부터 걷힌다는 말은 거짓이 아니었다.',
   abandoned: '{contractor:이} 하품을 했다. 아무 색도 없는 영혼에는 더 걷어갈 것이 없다는 듯이. 그날부터 계약은 버려진 것이 되었다.',
   earlyDeath: '대가가 수명을 앞질렀다. 정산의 날은 생각보다 일찍 왔다.',
-  hintKeys: '1~6 선택 · Space 일시정지 · +/- 배속',
+  hintKeys: '1–6 선택 · Space 일시정지 · + / − 배속',
 };

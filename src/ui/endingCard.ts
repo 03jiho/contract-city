@@ -1,7 +1,8 @@
-// 엔딩 카드: canvas 1080×1350에 그린 뒤 PNG로 저장하거나 공유한다.
+// 엔딩 카드: "정산 기록" 한 장. canvas 1080×1350에 그린 뒤 PNG로 저장하거나 공유한다.
+// 화면과 같은 장부 콘셉트: 괘선, 붉은 여백선, 엔딩 인장, 계약체 서명란.
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS } from '../content/endings';
-import { UI } from '../content/strings';
+import { BOND_NAMES, UI } from '../content/strings';
 import { TRAIT_DEFS } from '../content/traits';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
@@ -9,9 +10,16 @@ import type { LifeRecord } from './storage';
 
 const W = 1080;
 const H = 1350;
-const SERIF = '"Noto Serif KR", "Nanum Myeongjo", "Batang", Georgia, serif';
-const C = { bg: '#0d0b0a', panel: '#161311', ink: '#d9d1c7', dim: '#8a8078', faint: '#4a433e', accent: '#b08a5a', gold: '#d4a373', blood: '#8c3b32' };
+const MARGIN_X = 150; // 붉은 여백선 위치
+const SERIF = '"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif';
+const SANS = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+const MONO = '"D2Coding", "JetBrains Mono", ui-monospace, Consolas, monospace';
+const C = {
+  bg: '#141210', rule: '#26231f', rule2: '#3a3631', ink: '#e9e2d6', dim: '#9b9287', faint: '#645d55',
+  seal: '#c4432f', sealInk: '#e0644f', sealDim: '#6e2a20',
+};
 
+export const registryNo = (seed: number) => `No.${String(seed % 100000).padStart(5, '0')}`;
 const displayName = (r: LifeRecord) => (r.erased ? UI.erasedName : r.name);
 
 /** 공백 기준으로 줄바꿈하고, 한 단어가 너무 길면 글자 단위로 자른다. */
@@ -38,13 +46,34 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
   return lines;
 }
 
-function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, color: string, opts: { weight?: number; align?: CanvasTextAlign; spacing?: number } = {}) {
-  ctx.font = `${opts.weight ?? 400} ${size}px ${SERIF}`;
+type TextOpts = { font?: string; weight?: number; align?: CanvasTextAlign; italic?: boolean };
+function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, color: string, o: TextOpts = {}) {
+  ctx.font = `${o.italic ? 'italic ' : ''}${o.weight ?? 400} ${size}px ${o.font ?? SERIF}`;
   ctx.fillStyle = color;
-  ctx.textAlign = opts.align ?? 'center';
-  ctx.letterSpacing = `${opts.spacing ?? 0}px`;
+  ctx.textAlign = o.align ?? 'left';
   ctx.fillText(s, x, y);
-  ctx.letterSpacing = '0px';
+}
+
+/** 기울어진 이중 테두리 인장 */
+function stamp(ctx: CanvasRenderingContext2D, label: string, cx: number, cy: number, size: number, angle: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.font = `700 ${size}px ${SERIF}`;
+  const w = ctx.measureText(label).width + size * 1.1;
+  const h = size * 1.75;
+  ctx.strokeStyle = C.seal;
+  ctx.lineWidth = size * 0.09;
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.lineWidth = size * 0.035;
+  const inset = size * 0.16;
+  ctx.strokeRect(-w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2);
+  ctx.fillStyle = C.sealInk;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 0, size * 0.04);
+  ctx.restore();
+  ctx.textBaseline = 'alphabetic';
 }
 
 function radar(ctx: CanvasRenderingContext2D, r: LifeRecord, cx: number, cy: number, radius: number) {
@@ -57,34 +86,31 @@ function radar(ctx: CanvasRenderingContext2D, r: LifeRecord, cx: number, cy: num
     vals.forEach((v, i) => (i ? ctx.lineTo(...point(i, v)) : ctx.moveTo(...point(i, v))));
     ctx.closePath();
   };
-  // 단계 경계 25/50/75/100
   ctx.lineWidth = 1.5;
   for (const lvl of [0.25, 0.5, 0.75, 1]) {
     poly(TRAITS.map(() => lvl));
-    ctx.strokeStyle = lvl === 1 ? C.faint : 'rgba(74,67,62,0.55)';
+    ctx.strokeStyle = lvl === 1 ? C.rule2 : C.rule;
     ctx.stroke();
   }
   TRAITS.forEach((_, i) => {
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(...point(i, 1));
-    ctx.strokeStyle = 'rgba(74,67,62,0.55)';
+    ctx.strokeStyle = C.rule;
     ctx.stroke();
   });
-  // 성향
   poly(TRAITS.map((t) => r.traits[t] / 100));
-  ctx.fillStyle = 'rgba(176,138,90,0.28)';
+  ctx.fillStyle = 'rgba(196, 67, 47, 0.22)';
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = C.accent;
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = C.ink;
   ctx.stroke();
-  // 라벨: 성향 이름 + 단계 이름
   TRAITS.forEach((t, i) => {
-    const [x, y] = point(i, 1.22);
+    const [x, y] = point(i, 1.27);
     const d = TRAIT_DEFS[t];
     const tier = tierOf(r.traits[t]);
-    text(ctx, d.name, x, y - 6, 28, C.dim);
-    text(ctx, d.tierNames[tier], x, y + 30, 26, tier >= 2 ? C.gold : C.ink, { weight: tier === 3 ? 700 : 400 });
+    text(ctx, d.name, x, y - 8, 24, C.faint, { font: SANS, align: 'center' });
+    text(ctx, d.tierNames[tier], x, y + 24, 26, tier === 3 ? C.sealInk : C.ink, { align: 'center', weight: tier === 3 ? 700 : 400 });
   });
 }
 
@@ -93,56 +119,63 @@ export function drawCard(r: LifeRecord): HTMLCanvasElement {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  ctx.textBaseline = 'alphabetic';
 
+  // 장부 종이: 바탕, 괘선, 붉은 여백선
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = C.faint;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.fillStyle = C.rule;
+  for (let y = 120; y < H - 60; y += 54) ctx.fillRect(0, y, W, 1);
+  ctx.fillStyle = C.sealDim;
+  ctx.fillRect(MARGIN_X, 0, 2, H);
 
-  text(ctx, `${UI.title} · ${UI.lifeRecord}`, W / 2, 112, 26, C.dim, { spacing: 8 });
+  // 머리: 등록번호 · 기록 종류
+  text(ctx, registryNo(Number(r.id)), MARGIN_X - 24, 92, 22, C.faint, { font: MONO, align: 'right' });
+  text(ctx, `${UI.coverLabel.split(' · ')[0]} · ${UI.settlementRecord}`, MARGIN_X + 36, 92, 22, C.dim, { font: MONO });
 
+  // 이름과 생애
   const name = displayName(r);
-  text(ctx, name, W / 2, 210, 72, r.erased ? C.dim : C.ink);
+  text(ctx, name, MARGIN_X + 36, 238, 96, r.erased ? C.dim : C.ink, { weight: 700 });
   if (r.erased) {
-    ctx.font = `400 72px ${SERIF}`;
-    const w = ctx.measureText(name).width;
-    ctx.fillStyle = C.blood;
-    ctx.fillRect(W / 2 - w / 2, 186, w, 4);
+    ctx.font = `700 96px ${SERIF}`;
+    ctx.fillStyle = C.seal;
+    ctx.fillRect(MARGIN_X + 36, 205, ctx.measureText(name).width, 5);
   }
   const c = CONTRACTORS[r.contractor];
-  text(ctx, `${UI.lifespan(r.deathAge)} · ${c.name} · ${GRADE_NAMES[r.grade - 1]}`, W / 2, 268, 30, C.dim);
-  text(ctx, `— ${ENDINGS[r.ending].name} —`, W / 2, 360, 54, C.accent, { spacing: 12 });
+  text(ctx, `${UI.lifespan(r.deathAge)}  ·  ${c.name} ${GRADE_NAMES[r.grade - 1]}  ·  ${BOND_NAMES[r.bond]}`, MARGIN_X + 36, 300, 30, C.dim, { font: SANS });
 
-  radar(ctx, r, W / 2, 680, 190);
+  // 엔딩 인장 (오른쪽 위, 비스듬히)
+  stamp(ctx, ENDINGS[r.ending].name, W - 190, 205, 64, -0.13);
 
-  // 칭호
+  // 성향
+  radar(ctx, r, MARGIN_X + (W - MARGIN_X) / 2, 690, 205);
+
+  // 칭호: 작은 인장들
   const titles = r.titles.map((id) => TITLE_BY_ID.get(id)?.name ?? id);
-  ctx.font = `400 30px ${SERIF}`;
-  const chips = titles.length ? titles : [UI.noTitle];
-  const widths = chips.map((t) => ctx.measureText(t).width + 48);
-  let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + (chips.length - 1) * 20) / 2;
-  chips.forEach((t, i) => {
-    ctx.strokeStyle = titles.length ? C.accent : C.faint;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x, 966, widths[i], 54, 27);
-    ctx.stroke();
-    text(ctx, t, x + widths[i] / 2, 1003, 30, titles.length ? C.accent : C.dim);
-    x += widths[i] + 20;
-  });
+  text(ctx, UI.titles, MARGIN_X - 24, 1030, 22, C.faint, { font: MONO, align: 'right' });
+  if (titles.length) {
+    let x = MARGIN_X + 36;
+    titles.forEach((t, i) => {
+      ctx.font = `700 34px ${SERIF}`;
+      const w = ctx.measureText(t).width + 40;
+      stamp(ctx, t, x + w / 2, 1022, 34, i % 2 ? 0.03 : -0.04);
+      x += w + 36;
+    });
+  } else {
+    text(ctx, UI.noTitle, MARGIN_X + 36, 1032, 30, C.faint);
+  }
 
   // 관계 한 문장
   ctx.font = `italic 400 34px ${SERIF}`;
-  wrap(ctx, BOND_SUMMARY[r.bond], 860).forEach((line, i) => {
-    ctx.font = `italic 400 34px ${SERIF}`;
-    ctx.fillStyle = C.ink;
-    ctx.textAlign = 'center';
-    ctx.fillText(line, W / 2, 1110 + i * 52);
+  wrap(ctx, BOND_SUMMARY[r.bond], W - MARGIN_X - 110).forEach((line, i) => {
+    text(ctx, line, MARGIN_X + 36, 1140 + i * 54, 34, C.ink, { italic: true });
   });
 
-  text(ctx, r.date.slice(0, 10).replaceAll('-', '.'), W / 2, 1282, 24, C.faint, { spacing: 4 });
+  // 서명란: 계약체의 서명
+  const sy = H - 80;
+  ctx.fillStyle = C.rule2;
+  ctx.fillRect(MARGIN_X + 36, sy, 360, 1);
+  text(ctx, `${UI.contractor} · ${c.name}`, MARGIN_X + 36, sy + 34, 22, C.faint, { font: SANS });
+  text(ctx, r.date.slice(0, 10).replaceAll('-', '.'), W - 70, sy + 34, 22, C.faint, { font: MONO, align: 'right' });
   return canvas;
 }
 
@@ -191,7 +224,7 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   const btn = (label: string, fn: () => void, primary = false) => {
     const b = document.createElement('button');
     b.textContent = label;
-    if (primary) b.className = 'primary';
+    b.className = primary ? 'btn primary' : 'btn';
     b.onclick = fn;
     row.append(b);
   };

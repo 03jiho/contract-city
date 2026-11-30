@@ -35,6 +35,7 @@ export interface Settings {
   speed: number; // 1 | 2 | 4 | 8
   showNumbers: boolean;
   motion: boolean;
+  autoDecide: boolean; // 선택지에서 잠시 뒤 무작위로 고름 (마지막 한마디 제외)
 }
 
 export interface SaveData {
@@ -51,6 +52,7 @@ const defaults = (): SaveData => ({
     speed: 1,
     showNumbers: false,
     motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    autoDecide: false,
   },
   current: null,
   codex: { titles: [], endings: [], events: [], contractors: [] },

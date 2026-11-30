@@ -1,5 +1,8 @@
-// 게임 화면: 자동 진행 타이머 + 로그 + 선택지 + 상태 패널.
-// 엔진이 state.log에 쌓은 항목 중 아직 안 그린 것만 그린다. 매 걸음 뒤 자동 저장.
+// 게임 화면.
+//   상단 바: 등록번호·이름 / 성향 미니 막대 / 조작(일시정지, 배속, 자동 결정, 수치, 연출, 나가기)
+//   본문: 지금 일어난 일(현재 카드, 선택지 포함) + 지난 기록(최신순 장부)
+//   옆: 계약·칭호·성향·대가 카드. 모바일에서는 하단 탭으로 기록/상태를 오간다.
+// 매 걸음 뒤 자동 저장. 렌더는 state.log에서 매번 다시 그린다(항목 100여 개라 충분히 가볍다).
 import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
@@ -9,13 +12,14 @@ import { choose, step, visibleChoices } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeState, LogEntry, StepResult } from '../engine/types';
-import { cardPanel } from './endingCard';
+import { cardPanel, registryNo } from './endingCard';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
 // 1배속 ≈ 한 판 10분 (글자당 90ms ≈ 초당 11자, 한국어 묵독 속도)
 const BASE_DELAY = 1500; // ms, 한 줄 최소 대기
 const PER_CHAR = 90; // ms, 글자당 읽기 시간
+const AUTO_DECIDE_DELAY = 6000; // ms, 자동 결정까지 기다리는 시간 (배속으로 나눔)
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -28,32 +32,84 @@ export function applyMotion(on: boolean) {
   document.documentElement.classList.toggle('no-motion', !on);
 }
 
+/** 로그를 장부 단위로 묶는다: 단계 머리글 / 사건(이벤트 + 뒤따른 선택·결과·대사·변화) / 한 줄 */
+type Group = { kind: 'stage' | 'episode' | 'filler'; start: number; items: LogEntry[] };
+function group(log: LogEntry[]): Group[] {
+  const out: Group[] = [];
+  log.forEach((e, i) => {
+    if (e.kind === 'stage') out.push({ kind: 'stage', start: i, items: [e] });
+    else if (e.kind === 'event' || e.kind === 'ending') out.push({ kind: 'episode', start: i, items: [e] });
+    else if (e.kind === 'filler') out.push({ kind: 'filler', start: i, items: [e] });
+    else {
+      const last = out[out.length - 1];
+      if (last?.kind === 'episode') last.items.push(e);
+      else out.push({ kind: 'episode', start: i, items: [e] });
+    }
+  });
+  return out;
+}
+
 export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExit: (to?: 'codex') => void) {
   const settings = data.settings;
+  const voiceName = CONTRACTORS[s.contractor.kind].name;
   root.innerHTML = '';
-  const wrap = el('div', 'game');
-  const status = el('aside', 'status');
-  const main = el('main', 'story');
-  const logBox = el('div', 'log');
-  logBox.setAttribute('aria-live', 'polite');
-  const choiceBox = el('div', 'choices');
-  const controls = el('footer', 'controls');
-  const pauseBtn = el('button', '', UI.pause);
-  const speedBtn = el('button');
-  const numBtn = el('button', '', UI.numbers);
-  const motionBtn = el('button', '', UI.motion);
-  controls.append(pauseBtn, speedBtn, numBtn, motionBtn, el('span', 'keys', UI.hintKeys));
-  main.append(logBox, choiceBox);
-  wrap.append(status, main, controls);
-  root.append(wrap);
+
+  // ── 뼈대
+  const app = el('div', 'game');
+  app.dataset.tab = 'log';
+  const top = el('header', 'topbar');
+  const ident = el('div', 'ident');
+  const mini = el('ul', 'mini');
+  const ctrl = el('div', 'ctrl');
+  const pauseBtn = el('button', 'btn');
+  const seg = el('div', 'seg');
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-label', UI.speed);
+  const speedBtns = SPEEDS.map((v, i) => {
+    const b = el('button', 'btn', `${v}×`);
+    b.onclick = () => setSpeed(i);
+    seg.append(b);
+    return b;
+  });
+  const autoBtn = el('button', 'btn', UI.autoDecide);
+  const numBtn = el('button', 'btn', UI.numbers);
+  const motionBtn = el('button', 'btn', UI.motion);
+  const exitBtn = el('button', 'btn', UI.exit);
+  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, exitBtn);
+  top.append(ident, mini, ctrl);
+
+  const body = el('div', 'body');
+  const story = el('main', 'story');
+  const current = el('section', 'current');
+  current.setAttribute('aria-live', 'polite');
+  const ledgerHead = el('h2', 'ledger-head', UI.ledger);
+  const ledger = el('ol', 'ledger');
+  story.append(current, ledgerHead, ledger);
+  const side = el('aside', 'side');
+  body.append(story, side);
+
+  const tabs = el('nav', 'tabs');
+  const tabBtns = (['log', 'status'] as const).map((t) => {
+    const b = el('button', 'tab', t === 'log' ? UI.tabLog : UI.tabStatus);
+    b.onclick = () => {
+      app.dataset.tab = t;
+      syncControls();
+    };
+    tabs.append(b);
+    return b;
+  });
+  app.append(top, body, tabs);
+  root.append(app);
 
   let speedIdx = Math.max(0, SPEEDS.indexOf(settings.speed));
   let paused = false;
   let timer = 0;
-  let rendered = 0;
-  let done = false;
-  let statusOpen = false; // 모바일에서 상태 패널 펼침 여부
+  let autoTimer = 0;
+  let done = !!s.ending;
+  let lastCurrentStart = -1;
+  const prevTiers = new Map<string, number>();
 
+  // ── 저장·조작 상태
   function persist() {
     data.current = s.ending ? null : s;
     save(data);
@@ -61,90 +117,179 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
   function syncControls() {
     pauseBtn.textContent = paused ? UI.resume : UI.pause;
-    speedBtn.textContent = `${UI.speed} ×${SPEEDS[speedIdx]}`;
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    speedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === speedIdx)));
+    autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
     numBtn.setAttribute('aria-pressed', String(settings.showNumbers));
     motionBtn.setAttribute('aria-pressed', String(settings.motion));
+    tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
     applyMotion(settings.motion);
   }
 
-  function renderEntry(e: LogEntry) {
-    if (e.kind === 'stage') {
-      logBox.append(el('h2', 'stage', e.text));
-      return;
+  // ── 그리기
+  function followLine(e: LogEntry, into: HTMLElement) {
+    if (e.kind === 'choice') into.append(el('p', 'f-choice', e.text));
+    else if (e.kind === 'voice') {
+      const v = el('p', 'f-voice');
+      v.append(el('span', 'who', voiceName), document.createTextNode(e.text));
+      into.append(v);
+    } else if (e.kind === 'change') into.append(el('p', 'f-change', e.text));
+    else if (e.kind === 'title') into.append(el('p', 'f-title', e.text));
+    else for (const para of e.text.split('\n\n')) into.append(el('p', 'f-text', para));
+  }
+
+  function renderCurrent(g: Group | undefined) {
+    current.innerHTML = '';
+    if (!g) return;
+    const [head, ...rest] = g.items;
+    const fresh = g.start !== lastCurrentStart;
+    lastCurrentStart = g.start;
+    current.classList.toggle('enter', fresh);
+    current.classList.toggle('is-ending', head.kind === 'ending');
+
+    const meta = el('div', 'cur-meta');
+    meta.append(el('span', 'num', UI.age(head.age)), el('span', '', head.kind === 'ending' ? UI.finalStage : STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
+    current.append(meta);
+    const text = el('div', 'cur-text');
+    for (const para of head.text.split('\n\n')) text.append(el('p', '', para));
+    current.append(text);
+    if (rest.length) {
+      const follow = el('div', 'cur-follow');
+      rest.forEach((e) => followLine(e, follow));
+      current.append(follow);
     }
-    const block = el('div', `entry ${e.kind}`);
-    if (e.kind === 'event') block.append(el('span', 'age', UI.age(e.age)));
-    if (e.kind === 'voice') block.append(el('span', 'speaker', CONTRACTORS[s.contractor.kind].name));
-    for (const para of e.text.split('\n\n')) block.append(el('p', '', para));
-    logBox.append(block);
+    if (s.awaiting) current.append(choiceList());
+    if (done) {
+      const rec = recordLife(data, s);
+      save(data);
+      current.append(cardPanel(rec, [[UI.codex, () => exit('codex')], [UI.again, () => exit(), true]]));
+    }
   }
 
-  function renderLog() {
-    for (; rendered < s.log.length; rendered++) renderEntry(s.log[rendered]);
-    main.scrollTop = main.scrollHeight;
+  function renderLedger(groups: Group[]) {
+    ledger.innerHTML = '';
+    for (const g of groups.slice().reverse()) {
+      const [head, ...rest] = g.items;
+      if (g.kind === 'stage') {
+        const st = STAGES.find((x) => x.name === head.text);
+        const li = el('li', 'l-stage');
+        li.append(el('span', '', head.text), el('span', 'num', st ? `${st.ageMin}–${st.ageMax}` : ''));
+        ledger.append(li);
+        continue;
+      }
+      const li = el('li', g.kind === 'filler' ? 'l-row l-filler' : 'l-row');
+      li.append(el('span', 'l-age num', g.kind === 'filler' ? '' : String(head.age)));
+      const content = el('div', 'l-body');
+      followLine(head, content);
+      rest.forEach((e) => followLine(e, content));
+      li.append(content);
+      ledger.append(li);
+    }
+    ledgerHead.hidden = !ledger.children.length;
   }
 
-  const prevTiers = new Map<string, number>();
-
-  function barRow(name: string, value: number, valueText: string, cls = '') {
-    const li = el('li', cls);
-    const label = el('div', 'trait-label');
-    const shown = settings.showNumbers ? `${valueText} ${Math.round(value)}`.trim() : valueText;
-    label.append(el('span', 'trait-name', name), el('span', 'tier', shown));
-    const bar = el('div', 'bar');
-    const fillEl = el('div', 'fill');
-    fillEl.style.width = `${value}%`;
-    bar.append(fillEl);
-    li.append(label, bar);
-    return li;
+  function renderIdent() {
+    ident.innerHTML = '';
+    ident.append(
+      el('span', 'reg num', registryNo(s.seed)),
+      el('span', s.flags.includes('name_erased') ? 'name erased' : 'name', s.name),
+      el('span', 'sub', `${UI.age(s.age)} · ${STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name}`),
+    );
   }
 
-  function renderStatus() {
+  function bar(value: number, cls = 'bar') {
+    const b = el('span', cls);
+    const f = el('span', 'fill');
+    f.style.width = `${value}%`;
+    b.append(f);
+    return b;
+  }
+
+  function renderMini() {
+    mini.innerHTML = '';
+    for (const t of TRAITS) {
+      const d = TRAIT_DEFS[t];
+      const tier = tierOf(s.traits[t]);
+      const li = el('li', `t${tier}`);
+      li.title = `${d.name} · ${d.tierNames[tier]}`;
+      li.append(el('span', 'k', d.name), bar(s.traits[t], 'bar mini-bar'));
+      mini.append(li);
+    }
+  }
+
+  function card(title: string) {
+    const c = el('section', 'card');
+    c.append(el('h3', '', title));
+    return c;
+  }
+
+  function kv(k: string, v: string) {
+    const row = el('div', 'kv');
+    row.append(el('span', 'k', k), el('span', 'v', v));
+    return row;
+  }
+
+  function renderSide() {
+    side.innerHTML = '';
     const c = CONTRACTORS[s.contractor.kind];
-    status.innerHTML = '';
-    status.classList.toggle('open', statusOpen);
 
-    // 요약: 모바일에서 항상 보이는 한 줄. 누르면 펼친다.
-    const summary = el('button', 'summary');
-    summary.setAttribute('aria-expanded', String(statusOpen));
-    const titles = el('span', 'titles');
-    if (s.titles.length) for (const id of s.titles) titles.append(el('span', 'title-chip', TITLE_BY_ID.get(id)!.name));
-    else titles.append(el('span', 'title-none', UI.noTitle));
-    summary.append(
-      el('span', s.flags.includes('name_erased') ? 'who erased' : 'who', s.name),
-      el('span', 'meta age-line', `${UI.age(s.age)} · ${STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name}`),
-      titles,
-      el('span', 'toggle', statusOpen ? '▴' : '▾'),
+    const contract = card(UI.cardContract);
+    contract.append(
+      kv(UI.contractor, `${c.name} · ${GRADE_NAMES[s.contractor.grade - 1]}`),
+      kv(UI.bond, BOND_NAMES[bondOf(s)]),
+      kv(UI.lastWord, '●'.repeat(s.lastWords) + '○'.repeat(BALANCE.lastWords - s.lastWords)),
+      kv(UI.district, DISTRICTS[s.district]),
     );
-    summary.onclick = () => {
-      statusOpen = !statusOpen;
-      renderStatus();
-    };
+    if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
+    contract.append(el('p', 'note', c.nature + '.'));
 
-    const details = el('div', 'details');
-    details.append(
-      el('div', 'meta', `${UI.district} · ${DISTRICTS[s.district]}`),
-      el('div', 'meta', `${UI.contractor} · ${c.name} (${GRADE_NAMES[s.contractor.grade - 1]})`),
-      el('div', 'meta', `${UI.bond} · ${BOND_NAMES[bondOf(s)]}`),
-      el('div', 'meta', `${UI.lastWord} · ${'●'.repeat(s.lastWords)}${'○'.repeat(BALANCE.lastWords - s.lastWords)}`),
-    );
-    if (s.treasure) details.append(el('div', 'meta', `${UI.treasureLabel} · ${TREASURES[s.treasure]}${s.flags.includes('treasure_lost') ? ' (×)' : ''}`));
+    const titles = card(UI.titles);
+    const stamps = el('div', 'stamps');
+    if (s.titles.length) for (const id of s.titles) stamps.append(el('span', 'stamp', TITLE_BY_ID.get(id)!.name));
+    else stamps.append(el('span', 'none', UI.noTitle));
+    titles.append(stamps);
 
+    const traits = card(UI.cardTraits);
     const list = el('ul', 'traits');
     for (const t of TRAITS) {
       const d = TRAIT_DEFS[t];
       const tier = tierOf(s.traits[t]);
       const changed = prevTiers.has(t) && prevTiers.get(t) !== tier;
       prevTiers.set(t, tier);
-      list.append(barRow(d.name, s.traits[t], d.tierNames[tier], `tier-${tier}${changed ? ' pulse' : ''}`));
+      const li = el('li', `t${tier}${changed ? ' pulse' : ''}`);
+      const head = el('div', 'row');
+      head.append(el('span', 'k', d.name), el('span', 'v', d.tierNames[tier]));
+      if (settings.showNumbers) head.append(el('span', 'n num', String(Math.round(s.traits[t]))));
+      li.append(head, bar(s.traits[t]));
+      list.append(li);
     }
-    list.append(barRow(UI.toll, s.toll, '', 'toll'));
-    details.append(list);
-    if (s.losses.length) details.append(el('div', 'losses', `${UI.lost} · ${s.losses.slice(-4).join(', ')}`));
+    traits.append(list);
 
-    status.append(summary, details);
+    const toll = card(UI.toll);
+    const tollHead = el('div', 'row');
+    tollHead.append(el('span', 'k', UI.paid), el('span', 'n num', `${Math.round(s.toll)} / 100`));
+    toll.append(tollHead, bar(s.toll, 'bar toll'));
+    if (s.losses.length) {
+      const ul = el('ul', 'losses');
+      for (const l of s.losses) ul.append(el('li', '', l));
+      toll.append(ul);
+    }
+
+    side.append(contract, titles, traits, toll, el('p', 'keys', UI.hintKeys));
   }
 
+  function render() {
+    const groups = group(s.log);
+    let curIdx = -1;
+    for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') { curIdx = i; break; }
+    renderCurrent(groups[curIdx]);
+    renderLedger(groups.filter((_, i) => i !== curIdx));
+    renderIdent();
+    renderMini();
+    renderSide();
+  }
+
+  // ── 진행
   function schedule() {
     clearTimeout(timer);
     if (paused || done) return;
@@ -153,52 +298,54 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     timer = window.setTimeout(advance, delay);
   }
 
+  function scheduleAutoDecide() {
+    clearTimeout(autoTimer);
+    if (!settings.autoDecide || paused || !s.awaiting) return;
+    autoTimer = window.setTimeout(() => {
+      const opts = visibleChoices(s);
+      const plain = opts.filter((c) => !c.lastWord); // 마지막 한마디는 자동으로 쓰지 않는다
+      const pool = plain.length ? plain : opts;
+      after(choose(s, pool[Math.floor(Math.random() * pool.length)].index));
+    }, AUTO_DECIDE_DELAY / SPEEDS[speedIdx]);
+  }
+
   function after(r: StepResult) {
+    clearTimeout(autoTimer);
+    if (r === 'ending') {
+      done = true;
+      clearTimeout(timer);
+    }
     persist();
-    renderLog();
-    renderStatus();
-    if (r === 'choice') showChoices();
-    else if (r === 'ending') showEnding();
-    else schedule();
+    render();
+    if (r === 'choice') scheduleAutoDecide();
+    else if (r === 'continue') schedule();
   }
 
   function advance() {
     after(step(s));
   }
 
-  function showChoices() {
-    choiceBox.innerHTML = '';
+  function choiceList() {
+    const box = el('div', 'opts');
     visibleChoices(s).forEach((c, i) => {
-      const b = el('button', c.lastWord ? 'choice last-word' : 'choice');
-      b.append(el('span', 'num', `${i + 1}`), el('span', 'text', c.text));
+      const b = el('button', c.lastWord ? 'opt last-word' : 'opt');
+      b.append(el('span', 'key num', String(i + 1)), el('span', 'txt', c.text));
       if (c.lastWord) b.append(el('span', 'hint', UI.lastWord));
       else if (c.hint) b.append(el('span', 'hint', c.hint));
-      b.onclick = () => {
-        choiceBox.innerHTML = '';
-        after(choose(s, c.index));
-      };
-      choiceBox.append(b);
+      b.onclick = () => after(choose(s, c.index));
+      box.append(b);
     });
-    (choiceBox.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
-    main.scrollTop = main.scrollHeight;
-  }
-
-  function showEnding() {
-    done = true;
-    clearTimeout(timer);
-    choiceBox.innerHTML = '';
-    const rec = recordLife(data, s);
-    save(data);
-    choiceBox.append(cardPanel(rec, [[UI.codex, () => exit('codex')], [UI.again, () => exit(), true]]));
-    (choiceBox.querySelector('button.primary') as HTMLElement | null)?.focus({ preventScroll: true });
-    main.scrollTop = main.scrollHeight;
+    return box;
   }
 
   function togglePause() {
     paused = !paused;
     syncControls();
-    if (!paused && !s.awaiting) schedule();
-    else clearTimeout(timer);
+    if (paused) {
+      clearTimeout(timer);
+      clearTimeout(autoTimer);
+    } else if (s.awaiting) scheduleAutoDecide();
+    else schedule();
   }
 
   function setSpeed(idx: number) {
@@ -206,14 +353,16 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     settings.speed = SPEEDS[speedIdx];
     persist();
     syncControls();
-    if (!paused && !s.awaiting) schedule();
+    if (paused) return;
+    if (s.awaiting) scheduleAutoDecide();
+    else schedule();
   }
 
   function onKey(e: KeyboardEvent) {
     if (e.target instanceof HTMLInputElement) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 9 && !done) {
-      (choiceBox.children[n - 1] as HTMLButtonElement | undefined)?.click();
+    if (n >= 1 && n <= 9 && s.awaiting) {
+      (current.querySelectorAll<HTMLButtonElement>('.opt')[n - 1])?.click();
     } else if (e.key === ' ') {
       e.preventDefault();
       if (!done) togglePause();
@@ -223,30 +372,35 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
   function exit(to?: 'codex') {
     clearTimeout(timer);
+    clearTimeout(autoTimer);
     document.removeEventListener('keydown', onKey);
     onExit(to);
   }
 
   pauseBtn.onclick = togglePause;
-  speedBtn.onclick = () => setSpeed((speedIdx + 1) % SPEEDS.length);
+  autoBtn.onclick = () => {
+    settings.autoDecide = !settings.autoDecide;
+    persist();
+    syncControls();
+    scheduleAutoDecide();
+  };
   numBtn.onclick = () => {
     settings.showNumbers = !settings.showNumbers;
     persist();
     syncControls();
-    renderStatus();
+    renderSide();
   };
   motionBtn.onclick = () => {
     settings.motion = !settings.motion;
     persist();
     syncControls();
   };
+  exitBtn.onclick = () => exit(); // 진행 상황은 이미 저장돼 있다
   document.addEventListener('keydown', onKey);
 
   syncControls();
   persist();
-  renderLog();
-  renderStatus();
-  if (s.ending) showEnding();
-  else if (s.awaiting) showChoices();
-  else schedule();
+  render();
+  if (s.awaiting) scheduleAutoDecide();
+  else if (!done) schedule();
 }
