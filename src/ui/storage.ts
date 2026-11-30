@@ -39,7 +39,9 @@ export interface Settings {
   showNumbers: boolean;
   motion: boolean;
   autoDecide: boolean; // 선택지에서 잠시 뒤 무작위로 고름 (마지막 한마디 제외)
-  sound: boolean;
+  sound: boolean; // false = 음소거
+  musicVolume: number; // 배경음 0~1
+  sfxVolume: number; // 효과음 0~1
 }
 
 export interface SaveData {
@@ -60,6 +62,8 @@ const defaults = (): SaveData => ({
     motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     autoDecide: false,
     sound: true,
+    musicVolume: 0.5,
+    sfxVolume: 0.8,
   },
   current: null,
   codex: { titles: [], endings: [], events: [], contractors: [] },
@@ -112,7 +116,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   add(data.codex.contractors, [rec.contractor]);
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
-  const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', dominion: 'world_throne' };
+  const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne' };
   const w = leaves[rec.ending];
   if (w && !data.meta.world.includes(w)) data.meta.world.push(w);
   data.meta.lastLife = { name: rec.erased ? '이름 없는 자' : rec.name, contractor: rec.contractor, ending: rec.ending };

@@ -2,6 +2,7 @@
 //   glory   : 금빛 · 반짝이는 입자 · 빛줄기 (드물고 좋은 일)
 //   dread   : 붉은 섬광 · 화면 흔들림 · 노이즈 (재앙)
 //   mystery : 보랏빛 안개 (설명할 수 없는 일)
+//   doom    : 검붉은 암전 · 긴 진동 · 하늘의 균열 (종언)
 // 클릭/Space/Enter로 닫는다 (처음 0.8초는 실수로 넘기지 않게 막는다).
 import { UI } from '../content/strings';
 import { artSvg } from './art';
@@ -9,7 +10,7 @@ import { play } from './sound';
 
 export interface SpectacleOpts {
   art: string;
-  tone: 'glory' | 'dread' | 'mystery';
+  tone: 'glory' | 'dread' | 'mystery' | 'doom';
   label?: string;
   title: string;
   sub?: string;
@@ -30,7 +31,7 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
 
   // 분위기 입자: 금빛 반짝임 / 붉은 재 / 보랏빛 안개 조각
   const particles = el('div', 'sp-particles');
-  const count = o.tone === 'glory' ? 46 : o.tone === 'dread' ? 30 : 18;
+  const count = o.tone === 'glory' ? 46 : o.tone === 'doom' ? 70 : o.tone === 'dread' ? 30 : 18;
   for (let i = 0; i < count; i++) {
     const p = el('span');
     p.style.left = `${Math.random() * 100}%`;
@@ -48,13 +49,14 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
   if (o.sub) text.append(el('p', 'sp-sub', o.sub));
   if (o.badge) text.append(el('p', 'sp-badge', o.badge));
   const hint = el('p', 'birth-hint', UI.birthHint);
-  overlay.append(particles, el('div', 'sp-flash'), art, text, hint);
+  overlay.append(particles, el('div', 'sp-flash'), ...(o.tone === 'doom' ? [el('div', 'sp-crack')] : []), art, text, hint);
   document.body.append(overlay);
   play(o.tone);
 
   const openedAt = Date.now();
+  const guardMs = o.tone === 'doom' ? 2200 : 800; // 종언은 끝까지 보게 한다
   const close = () => {
-    if (Date.now() - openedAt < 800) return;
+    if (Date.now() - openedAt < guardMs) return;
     document.removeEventListener('keydown', onKey, true);
     overlay.classList.add('leaving');
     window.setTimeout(() => {

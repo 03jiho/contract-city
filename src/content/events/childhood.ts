@@ -46,17 +46,17 @@ export const childhood: EventDef[] = [
       {
         text: '남은 빵을 나눠준다',
         hint: HINT,
-        effects: { traits: { compassion: 8, devotion: 4 } },
+        effects: { traits: { compassion: 7, cold: -4 } },
         result: '개는 그날부터 매일 문 앞에 와 있었다. {contractor:은} 아무 말도 하지 않았다.',
       },
       {
         text: '돌을 던져 쫓아낸다',
-        effects: { traits: { cold: 6, impulse: 4 }, affinity: 4 },
+        effects: { traits: { cold: 5, compassion: -4 }, affinity: 4 },
         result: '개는 다시 오지 않았다. 이상하게도 속이 시원했다.',
       },
       {
         text: '못 본 척 지나친다',
-        effects: { traits: { suspicion: 3, cold: 3 } },
+        effects: { traits: { compassion: -4 } },
         result: '개가 언제 사라졌는지는 기억나지 않는다.',
       },
     ],
@@ -75,7 +75,7 @@ export const childhood: EventDef[] = [
       },
       {
         text: '주지 않는다',
-        effects: { traits: { ambition: 6, suspicion: 3 } },
+        effects: { traits: { ambition: 5, devotion: -3 } },
         result: '그 아이의 계약체가 고개를 기울였다. 기억해두겠다는 듯이.',
       },
       {

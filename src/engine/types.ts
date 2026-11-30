@@ -4,16 +4,17 @@ export type TraitId = 'cold' | 'compassion' | 'ambition' | 'suspicion' | 'impuls
 export type Traits = Record<TraitId, number>; // 0~100
 export type Tier = 0 | 1 | 2 | 3; // <25 / <50 / <75 / ≥75
 export type Stage = 'childhood' | 'youth' | 'youngAdult' | 'midlife' | 'elder';
-export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hungry';
+export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hungry' | 'calamity';
 export type District = 'gilded' | 'registry' | 'ash' | 'well';
 /** 계약체 → 동반자 → 공범 → 지배자(내가 쥠) / 피지배자(그것이 쥠) */
 export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
 export type EndingId =
   | 'settlement' | 'inheritance' | 'fusion' | 'severance' | 'dominion'
-  | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin' | 'quiet';
+  | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin' | 'quiet'
+  | 'devoured' | 'rampage' | 'calamity_seal' | 'calamity_end' | 'conquest';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
 /** 전면 연출 (ui/spectacle.ts): art = ui/art.ts의 그림 이름 */
-export interface Spectacle { art: string; tone: 'glory' | 'dread' | 'mystery'; title: string; sub?: string }
+export interface Spectacle { art: string; tone: 'glory' | 'dread' | 'mystery' | 'doom'; title: string; sub?: string }
 export type TreasureId = 'family' | 'friend' | 'memory' | 'senses' | 'freedom' | 'name';
 
 /** 등장 조건. 적힌 항목을 모두 만족해야 한다. any는 그중 하나만 만족하면 된다. */

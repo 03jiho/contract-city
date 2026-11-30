@@ -31,7 +31,7 @@ export const youngAdult: EventDef[] = [
     choices: [
       {
         text: '감찰관의 손을 잡는다',
-        effects: { traits: { cold: 4, ambition: 4 }, flags: ['faction_inspectors'] },
+        effects: { traits: { cold: 4, ambition: 4, compassion: -3 }, flags: ['faction_inspectors'] },
         result: '은빛 휘장을 받던 날, {contractor:은} 처음으로 고개를 숙이는 시늉을 했다.',
       },
       {
@@ -42,12 +42,12 @@ export const youngAdult: EventDef[] = [
       },
       {
         text: '포식자 길드와 거래한다',
-        effects: { traits: { ambition: 7, cold: 3 }, flags: ['faction_predators'] },
+        effects: { traits: { ambition: 7, compassion: -3 }, flags: ['faction_predators'] },
         result: '중개인은 {contractor}의 크기를 손뼘으로 재더니, 만족스럽게 웃었다.',
       },
       {
         text: '누구의 편에도 서지 않는다',
-        effects: { traits: { suspicion: 3, cold: 3 } },
+        effects: { traits: { devotion: -4, ambition: -3 } },
         result: '혼자 걷는 길은 조용했다. 조용해서, {contractor}의 숨소리가 더 잘 들렸다.',
       },
     ],
@@ -69,7 +69,7 @@ export const youngAdult: EventDef[] = [
       {
         text: '서신을 불태운다',
         hint: HINT,
-        effects: { traits: { devotion: 6, compassion: 3 } },
+        effects: { traits: { devotion: 6, ambition: -5 } },
         result: '재가 된 서신은 가벼웠다. 거절한 것들이 언제나 그렇듯이.',
       },
     ],
@@ -84,12 +84,12 @@ export const youngAdult: EventDef[] = [
       {
         text: '손을 잡는다',
         hint: HINT,
-        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['partner'] },
+        effects: { traits: { devotion: 6, suspicion: -4 }, flags: ['partner'] },
         result: '그 사람의 손은 따뜻했다. {contractor:은} 그 온기를 오래 재어보았다.',
       },
       {
         text: '"내 대가는 내가 치른다."',
-        effects: { traits: { ambition: 4, suspicion: 3 } },
+        effects: { traits: { suspicion: 4, devotion: -3 } },
         result: '그 사람은 고개를 끄덕이고 떠났다. 문이 닫히는 소리가 생각보다 오래 울렸다.',
       },
       {
@@ -109,12 +109,12 @@ export const youngAdult: EventDef[] = [
       {
         text: '아이를 곁에 둔다',
         hint: HINT,
-        effects: { traits: { devotion: 6, compassion: 4 }, flags: ['has_heir'] },
+        effects: { traits: { devotion: 6, ambition: -3 }, flags: ['has_heir'] },
         result: '아이는 {name}의 그림자를 밟으며 걸음마를 배웠다.',
       },
       {
         text: '아이를 멀리 보낸다',
-        effects: { traits: { cold: 5, suspicion: 4 } },
+        effects: { traits: { cold: 5, devotion: -4 } },
         result: '{contractor:은} 아이가 떠난 길을 오래 바라보았다. 아쉬워하는 것처럼.',
       },
     ],

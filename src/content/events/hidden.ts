@@ -76,7 +76,7 @@ export const hidden: EventDef[] = [
       { text: '끝까지 남아 사람들을 끌어올린다', hint: '돌아올 수 없다', effects: { ending: 'ruin' } },
       {
         text: '무너지는 도시를 등진다',
-        effects: { flags: ['crisis_over', 'city_scarred'], rank: -2, toll: 12, traits: { cold: 5 } },
+        effects: { flags: ['crisis_over', 'city_scarred'], rank: -2, toll: 12, traits: { cold: 5, compassion: -4 } },
         result: '살아남았다. 하이델의 절반이 우물 속으로 가라앉았다. 남은 사람들은 서로의 그림자를 세며 살아가게 되었다.',
       },
     ],
@@ -94,7 +94,7 @@ export const hidden: EventDef[] = [
       '"오늘 밤만은 나도 묶여 있지 않다." 그것이 말했다. "물어볼 것이 있다면 지금 물어라."',
     choices: [
       { text: '진짜 이름을 묻는다', effects: { flags: ['true_name'], dominance: 25, toll: 6 }, result: '그것은 오래 망설이다가 이름을 말했다. 사람의 혀로는 반쯤밖에 발음할 수 없는 이름이었다. 그 반쪽만으로도, 아침이 되자 그것은 {name}의 눈치를 보기 시작했다.' },
-      { text: '문을 걸어 잠그고 아침을 기다린다', effects: { traits: { suspicion: 6 } }, result: '밤새 문 너머에서 무언가가 기다렸다. 아침이 오자 그것은 다시 그림자 속에 있었다. 묻지 않은 질문은 평생 따라다녔다.' },
+      { text: '문을 걸어 잠그고 아침을 기다린다', effects: { traits: { suspicion: 5, impulse: -4 } }, result: '밤새 문 너머에서 무언가가 기다렸다. 아침이 오자 그것은 다시 그림자 속에 있었다. 묻지 않은 질문은 평생 따라다녔다.' },
       { text: '달 아래를 함께 걷는다', effects: { affinity: 20, traits: { devotion: 4 } }, result: '둘은 말없이 도시를 한 바퀴 돌았다. 계약자와 계약체가 아니라, 그냥 둘이서. 그런 밤은 다시 오지 않았다.' },
     ],
   },
@@ -110,7 +110,7 @@ export const hidden: EventDef[] = [
       '잠에서 깼을 때 무언가가 이상했다. 너무 조용했다. 등불 아래 발밑을 보니, 그림자가 하나뿐이었다.\n\n' +
       '{contractor:이} 없었다. 대가도, 속삭임도, 걷어 갈 손도. 태어나서 처음 맛보는 가벼움이었다.',
     choices: [
-      { text: '아침까지 그대로 둔다', effects: { flags: ['tasted_freedom', 'faction_severance'], traits: { impulse: 4, suspicion: 3 } }, result: '아침이 오자 그림자는 다시 둘이었다. 하지만 {name:은} 이제 알았다. 계약이 없는 삶이 어떤 무게인지. 그리고 그것을 끊는 방법을 찾기 시작했다.' },
+      { text: '아침까지 그대로 둔다', effects: { flags: ['tasted_freedom', 'faction_severance'], traits: { devotion: -4 } }, result: '아침이 오자 그림자는 다시 둘이었다. 하지만 {name:은} 이제 알았다. 계약이 없는 삶이 어떤 무게인지. 그리고 그것을 끊는 방법을 찾기 시작했다.' },
       { text: '이름을 불러 돌아오게 한다', effects: { affinity: 15, traits: { devotion: 5 } }, result: '부르자마자 그림자가 다시 갈라졌다. {contractor:은} 아무 말도 하지 않았다. 다만 그날 이후, 대가를 걷어 가는 손이 조금 느려졌다.' },
       { text: '그 틈에 계약소 장부를 고쳐 쓴다', effects: { rank: 1, flags: ['tasted_freedom'], traits: { ambition: 5 } }, result: '계약체가 없는 밤에는 감시하는 눈도 없었다. 장부의 한 줄이 바뀌었고, 아침이 되자 {name}의 자리가 한 계단 올라가 있었다.' },
     ],
@@ -129,7 +129,7 @@ export const hidden: EventDef[] = [
     choices: [
       { text: '눈을 마주한다', effects: { flags: ['first_gaze'], dominance: 20, toll: 10 }, result: '얼마나 서 있었는지 모른다. 눈이 먼저 감겼다. 그날부터 모든 계약체가 {name:을} 피해 다녔다. 마치 무언가의 표식이 찍힌 것처럼.' },
       { text: '말을 건넨다', effects: { flags: ['first_gaze'], affinity: -10, traits: { suspicion: 5 }, lose: '꿈' }, result: '눈은 대답하지 않았다. 대신 그날 이후 {name:은} 꿈을 꾸지 않게 되었다. 대답은 거기 있었을지도 모른다.' },
-      { text: '눈을 감고 지나간다', effects: { traits: { devotion: 3, cold: 2 } }, result: '등 뒤로 시선이 따라왔다. 우물을 벗어날 때까지. 아니, 그 뒤로도 오래.' },
+      { text: '눈을 감고 지나간다', effects: { traits: { ambition: -4, impulse: -3 } }, result: '등 뒤로 시선이 따라왔다. 우물을 벗어날 때까지. 아니, 그 뒤로도 오래.' },
     ],
   },
 ];

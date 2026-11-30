@@ -2,15 +2,18 @@
 import type { Stage, TraitId } from '../engine/types';
 
 export const BALANCE = {
-  /** [a, b, k]: a가 오르면 b가 (상승량 × k)만큼, b가 오르면 a가 깎인다 */
+  /** [a, b, k]: a가 오르면 b가 (상승량 × k)만큼, b가 오르면 a가 깎인다.
+   *  선택지가 직접 깎는 성향(트레이드오프)이 생겨서 예전(0.3)의 절반으로 줄였다 */
   opposites: [
-    ['cold', 'compassion', 0.3],
-    ['suspicion', 'devotion', 0.3],
-    ['impulse', 'cold', 0.2],
+    ['cold', 'compassion', 0.15],
+    ['suspicion', 'devotion', 0.15],
+    ['impulse', 'cold', 0.1],
   ] as [TraitId, TraitId, number][],
   startTrait: [4, 20] as [number, number], // 무작위 바탕. 여기에 구역·가문·계약체 기질이 더해진다
   /** 모든 성향 변화량에 곱하는 배율. 이벤트 수가 늘면 낮출 것 */
-  traitGain: 2,
+  traitGain: 2.4,
+  /** 선택지가 직접 깎는 성향의 배율. 오르는 쪽보다 약하게 (마음은 쉽게 식지 않는다) */
+  traitLossGain: 1.2,
   /** 재능(계약 등급) 1~6 출현 가중치. 6 = 규격 외(이레귤러). 계층과 무관하게 정해진다 */
   gradeWeights: [28, 28, 22, 13, 7, 2],
   /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
@@ -51,6 +54,8 @@ export const BALANCE = {
     omen_void: 0.04, // 그림자가 하나뿐인 밤
     omen_eye: 0.02, // 첫 계약자와 눈이 마주친다
   } as Record<string, number>,
+  /** 규격 외 계약체 '종언'이 붙을 확률 (물려받은 생 제외). 붙으면 재능도 규격 외 */
+  calamityChance: 0.004,
   /** 이 계층 이상으로 오르면 왕관 연출 */
   crownRank: 8,
 };

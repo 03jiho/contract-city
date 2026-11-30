@@ -11,6 +11,8 @@ import { society } from './society';
 import { kinds } from './kinds';
 import { hidden } from './hidden';
 import { bonds } from './bonds';
+import { calamity } from './calamity';
 
 export { FILLERS } from './filler';
-export const EVENTS: EventDef[] = [...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds];
+// calamity가 맨 앞: 같은 단계의 다른 forced 이벤트보다 먼저 일어난다
+export const EVENTS: EventDef[] = [...calamity, ...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds];

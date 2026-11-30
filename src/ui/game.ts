@@ -17,7 +17,7 @@ import { TRAITS, tierOf } from '../engine/traits';
 import type { LifeState, LogEntry, StepResult } from '../engine/types';
 import { cardPanel, registryNo } from './endingCard';
 import { showOath } from './oath';
-import { play as sfx, setSoundEnabled } from './sound';
+import { setMood, play as sfx, soundControl } from './sound';
 import { omenToSpectacle, showSpectacle, type SpectacleOpts } from './spectacle';
 import { recordLife, save, type SaveData } from './storage';
 
@@ -82,7 +82,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const autoBtn = el('button', 'btn', UI.autoDecide);
   const numBtn = el('button', 'btn', UI.numbers);
   const motionBtn = el('button', 'btn', UI.motion);
-  const soundBtn = el('button', 'btn', UI.sound);
+  const soundBtn = soundControl(settings, () => save(data));
   const exitBtn = el('button', 'btn', UI.exit);
   ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, soundBtn, exitBtn);
   top.append(ident, mini, ctrl, crisisBanner);
@@ -133,8 +133,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
     numBtn.setAttribute('aria-pressed', String(settings.showNumbers));
     motionBtn.setAttribute('aria-pressed', String(settings.motion));
-    soundBtn.setAttribute('aria-pressed', String(settings.sound !== false));
-    setSoundEnabled(settings.sound !== false);
     tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
     applyMotion(settings.motion);
   }
@@ -312,7 +310,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   function render() {
-    app.classList.toggle('crisis', !s.ending && s.flags.includes('crisis') && !s.flags.includes('crisis_over'));
+    const seal = s.flags.includes('crisis') && !s.flags.includes('crisis_over');
+    const doom = s.flags.includes('calamity_awake');
+    app.classList.toggle('crisis', !s.ending && (seal || doom));
+    crisisBanner.textContent = doom && !seal ? UI.calamityBanner : UI.crisisBanner;
+    setMood(!s.ending && (seal || doom) ? 'crisis' : 'calm');
     const groups = group(s.log);
     let curIdx = -1;
     for (let i = groups.length - 1; i >= 0; i--) if (groups[i].kind === 'episode') { curIdx = i; break; }
@@ -348,7 +350,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
   function endingSpectacle(): SpectacleOpts {
     const e = ENDINGS[s.ending!];
-    const tone = s.ending === 'ruin' ? 'dread' : e.rarity === 'legendary' ? 'glory' : 'mystery';
+    const DOOM: (typeof s.ending)[] = ['devoured', 'rampage', 'conquest'];
+    const tone = DOOM.includes(s.ending) ? 'doom' : s.ending === 'ruin' ? 'dread' : e.rarity === 'legendary' ? 'glory' : 'mystery';
     return { art: e.art, tone, label: UI.endingLabel, title: e.name, sub: e.epitaph, badge: RARITY_NAMES[e.rarity] };
   }
 
@@ -469,12 +472,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     persist();
     syncControls();
     renderSide();
-  };
-  soundBtn.onclick = () => {
-    settings.sound = settings.sound === false;
-    persist();
-    syncControls();
-    sfx('choice');
   };
   motionBtn.onclick = () => {
     settings.motion = !settings.motion;

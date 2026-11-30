@@ -160,7 +160,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opt .hint { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; }
 .opt .fx { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.01em; }
 .opt .fx.up { color: var(--ink); }
-.opt .fx.down { color: var(--faint); }
+.opt .fx.down { color: #86a8c0; } /* 낮아짐: 차가운 색으로 구분 */
 .opt .lw { color: var(--seal-ink); }
 .opt.last-word { border-color: var(--seal-dim); background: linear-gradient(90deg, rgba(196, 67, 47, 0.13), transparent 65%); }
 .opt.last-word .key, .opt.last-word .hint { color: var(--seal-ink); }
@@ -388,6 +388,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tone-dread .sp-particles span { background: #ff3b1f; border-radius: 1px; animation: ember 3s linear infinite; }
 .tone-dread .sp-flash { background: #ff2a12; animation: flash-red 0.9s ease-out; }
 
+/* 종언: 암전 → 하늘이 갈라지고 → 오래 흔들린다. 가장 강한 연출 */
+.tone-doom { color: #ff4a32; background: radial-gradient(ellipse at 50% 30%, rgba(120, 0, 0, 0.75), rgba(8, 0, 0, 0.99) 55%), #000; animation: doom-in 1.4s ease both, quake 0.5s ease 1.2s 6; }
+.tone-doom .sp-art { width: min(80vw, 24rem); filter: drop-shadow(0 0 10px #ff2010) drop-shadow(0 0 60px rgba(255, 0, 0, 0.7)); animation: doom-rise 2.4s cubic-bezier(.2, .7, .2, 1) both, throb 1.1s ease-in-out 2.4s infinite; }
+.tone-doom .sp-art .motif { stroke: #ff3a22; stroke-width: 2.6; }
+.tone-doom .sp-title { color: #fff; font-size: clamp(3.4rem, 15vw, 7.5rem); letter-spacing: 0.12em; text-shadow: 0 0 12px #ff1a00, 0 0 48px #c00000, 0 0 120px rgba(255, 0, 0, 0.6); animation: doom-title 1.6s ease 0.9s both, glitch 1.6s steps(1) infinite 2.6s; }
+.tone-doom .sp-label { color: #ff8c7a; letter-spacing: 0.4em; }
+.tone-doom .sp-sub { color: #ffb3a6; }
+.tone-doom .sp-badge { color: #000; background: #ff2a12; border-color: #ff2a12; font-weight: 700; }
+.tone-doom .sp-particles span { background: #ff1e00; border-radius: 0; animation: doom-ash 2.2s linear infinite; }
+.tone-doom .sp-flash { background: #fff; animation: doom-flash 1.6s ease-out 0.7s both; }
+.sp-crack { position: absolute; inset: 0; pointer-events: none; z-index: 0; background:
+  linear-gradient(115deg, transparent 49.6%, #ff2a12 49.8%, #fff 50%, #ff2a12 50.2%, transparent 50.4%) 0 0 / 100% 100% no-repeat,
+  linear-gradient(62deg, transparent 49.7%, #ff2a12 49.9%, #ff2a12 50.1%, transparent 50.3%) 30% 0 / 60% 70% no-repeat;
+  filter: drop-shadow(0 0 8px #ff0000); clip-path: inset(0 0 100% 0); animation: crack-open 1s steps(6) 0.8s forwards; opacity: 0.85; }
+@keyframes doom-in { 0% { background-color: #000; filter: brightness(0); } 45% { filter: brightness(0); } 60% { filter: brightness(2.2) saturate(2); } 100% { filter: none; } }
+@keyframes doom-rise { from { opacity: 0; transform: scale(0.4) translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes doom-title { 0% { opacity: 0; transform: scale(2.4); filter: blur(12px); } 60% { opacity: 1; transform: scale(0.96); filter: none; } 100% { opacity: 1; transform: none; } }
+@keyframes doom-flash { 0% { opacity: 0; } 8% { opacity: 1; } 20% { opacity: 0.1; } 28% { opacity: 0.8; } 100% { opacity: 0; } }
+@keyframes doom-ash { 0% { opacity: 0; transform: translateY(-30px) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(160px) rotate(220deg); } }
+@keyframes crack-open { to { clip-path: inset(0 0 0 0); } }
+.no-motion .sp-crack { clip-path: none; }
+/* 출생 장면의 종언 인 */
+.birth-stage.doom .sigil { color: #ff3a22; filter: drop-shadow(0 0 16px rgba(255, 30, 10, 0.8)); }
+.birth-stage.doom h1 { color: #ffd6cc; text-shadow: 0 0 24px rgba(255, 20, 0, 0.8); }
+
 /* 보랏빛 신비: 붉은 달·그림자 없는 밤·결말 */
 .tone-mystery { color: #c9b8ff; background: radial-gradient(ellipse at 50% 40%, rgba(80, 50, 140, 0.45), rgba(10, 8, 20, 0.96) 60%), #07060c; }
 .tone-mystery .sp-art { filter: drop-shadow(0 0 12px rgba(170, 140, 255, 0.7)); animation: drift 6s ease-in-out infinite; }
@@ -457,3 +482,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes pulse { 0% { background: rgba(196, 67, 47, 0.35); } 100% { background: transparent; } }
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* 소리 패널: .ctrl이 가로 스크롤(overflow)이라 패널은 화면 기준(fixed)으로 띄운다 */
+.sound-ctl { flex: none; }
+.sound-panel {
+  position: fixed; top: 3.4rem; right: 1rem; z-index: 60; width: 15rem;
+  display: grid; gap: 0.9rem; padding: 1rem;
+  background: var(--bg); border: 1px solid var(--rule-2); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.sound-panel[hidden] { display: none; }
+.sound-row { display: grid; gap: 0.4rem; font-size: 0.82rem; color: var(--dim); }
+.sound-head { display: flex; justify-content: space-between; }
+.sound-head .num { color: var(--ink); font-family: var(--mono); }
+.sound-row input[type='range'] { width: 100%; accent-color: var(--seal); cursor: pointer; }
+.sound-mute { justify-self: start; }
+.cover-sound { position: fixed; top: 1rem; right: 1rem; z-index: 50; }

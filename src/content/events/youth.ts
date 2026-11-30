@@ -7,6 +7,7 @@ export const youth: EventDef[] = [
     id: 'y_appraisal',
     stage: 'youth',
     forced: true,
+    when: { kind: ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'] }, // 종언은 x_appraisal
     text:
       '계약 감정식 날, 계약소의 감정관은 {name}의 손목에 차가운 은침을 꽂았다. 피 한 방울이 유리판 위에서 천천히 모양을 바꾸었다.\n\n' +
       '감정관이 등급을 읽어 내렸다. "{grade}." 장내의 시선이 한꺼번에 {name}에게 쏠렸다.\n\n' +
@@ -22,7 +23,7 @@ export const youth: EventDef[] = [
       {
         text: '골목으로 돌아가 스스로 살 길을 찾겠다',
         when: { rankMax: 3 },
-        effects: { traits: { impulse: 5, cold: 3 }, flags: ['path_alley', 'appraised'] },
+        effects: { traits: { impulse: 5, devotion: -3 }, flags: ['path_alley', 'appraised'] },
         result: '등 뒤에서 누군가 혀를 찼다. {contractor:은} 즐거워 보였다.',
       },
       {
@@ -34,13 +35,13 @@ export const youth: EventDef[] = [
       {
         text: '가문의 정치에 발을 들인다',
         when: { rankMin: 6 },
-        effects: { traits: { cold: 4, suspicion: 4 }, flags: ['path_court', 'appraised'] },
+        effects: { traits: { cold: 4, suspicion: 4, compassion: -3 }, flags: ['path_court', 'appraised'] },
         result: '첫 연회에서 배운 것은 웃는 법이었다. 웃으면서 상대의 계약체 크기를 재는 법.',
       },
       {
         text: '가족 곁에 남겠다',
         hint: HINT,
-        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['path_family', 'appraised'] },
+        effects: { traits: { devotion: 6, ambition: -4 }, flags: ['path_family', 'appraised'] },
         result: '어머니는 아무것도 묻지 않고 {name}의 손을 잡았다. 그 손이 생각보다 작았다.',
       },
     ],
@@ -54,18 +55,18 @@ export const youth: EventDef[] = [
     choices: [
       {
         text: '모른 척한다',
-        effects: { traits: { cold: 8 }, affinity: 8 },
+        effects: { traits: { cold: 5, devotion: -4 }, affinity: 8 },
         result: '{friend:은} 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
       },
       {
         text: '친구를 감싼다',
         hint: HINT,
-        effects: { traits: { compassion: 6, devotion: 5 }, flags: ['inspector_watch'] },
+        effects: { traits: { compassion: 5, devotion: 5, suspicion: -3 }, flags: ['inspector_watch'] },
         result: '감찰관은 장부에 무언가를 적었다. {name}의 이름 옆에 작은 표시 하나가 생겼다.',
       },
       {
         text: '친구를 밀고한다',
-        effects: { traits: { cold: 5, ambition: 6 }, flags: ['informer'] },
+        effects: { traits: { ambition: 6, devotion: -5 }, flags: ['informer'] },
         result: '계약소는 정직한 아이에게 은화 세 닢을 주었다. 은화는 생각보다 가벼웠다.',
       },
     ],
@@ -80,12 +81,12 @@ export const youth: EventDef[] = [
       {
         text: '말을 건다',
         hint: HINT,
-        effects: { traits: { impulse: 4, devotion: 6 }, flags: ['lover'] },
+        effects: { traits: { devotion: 6, impulse: 4, suspicion: -3 }, flags: ['lover'] },
         result: '그 사람은 웃으며 등불 하나를 더 켜주었다. {contractor:은} 그 불빛을 오래 바라보았다. 값을 매기듯이.',
       },
       {
         text: '그냥 지나친다',
-        effects: { traits: { suspicion: 4, cold: 4 } },
+        effects: { traits: { impulse: -4, compassion: -2 } },
         result: '등불은 매일 밤 켜졌고, {name:은} 매일 밤 지나쳤다.',
       },
     ],
@@ -103,7 +104,7 @@ export const youth: EventDef[] = [
       },
       {
         text: '물러선다',
-        effects: { traits: { cold: 3, suspicion: 4 } },
+        effects: { traits: { impulse: -5 } },
         result: '등 뒤에서 웃음소리가 들렸다. {name:은} 그 목소리들을 하나하나 기억해두었다.',
       },
     ],
@@ -122,13 +123,13 @@ export const youth: EventDef[] = [
       },
       {
         text: '훔쳐 달아난다',
-        effects: { traits: { impulse: 7 } },
+        effects: { traits: { impulse: 6, devotion: -3 } },
         result: '골목 세 개를 지나서야 숨이 돌아왔다. 병은 손안에서 따뜻했다.',
       },
       {
         text: '병을 깨뜨려 조각을 풀어준다',
         hint: '이 선택은 마음에 흔적을 남긴다',
-        effects: { traits: { compassion: 6, impulse: 3 } },
+        effects: { traits: { compassion: 6, ambition: -3 } },
         result: '조각은 연기처럼 흩어졌다. 상인의 욕설이 골목 끝까지 따라왔다.',
       },
     ],

@@ -19,7 +19,7 @@ export const midlife: EventDef[] = [
       },
       {
         text: '그대로 둔다',
-        effects: { traits: { cold: 7 } },
+        effects: { traits: { cold: 5, devotion: -4 } },
         result: '얼굴만 남은 사람과 함께 사는 일에도 사람은 익숙해진다.',
       },
     ],
@@ -40,7 +40,7 @@ export const midlife: EventDef[] = [
       },
       {
         text: '기록을 덮는다',
-        effects: { traits: { devotion: 5 }, affinity: 5 },
+        effects: { traits: { suspicion: -6 }, affinity: 5 },
         result: '모르는 채로 사는 것도 계약의 일부였다.',
       },
     ],
@@ -55,12 +55,12 @@ export const midlife: EventDef[] = [
       {
         text: '그 아이의 계약을 대신 떠안는다',
         hint: HINT,
-        effects: { traits: { compassion: 12 }, flags: ['double_burden'], toll: 5 },
+        effects: { traits: { compassion: 10, cold: -4 }, flags: ['double_burden'], toll: 5 },
         result: '그날부터 대가는 두 배로 걷혔다. 아이는 처음으로 깊이 잠들었다.',
       },
       {
         text: '외면한다',
-        effects: { traits: { cold: 6 } },
+        effects: { traits: { cold: 5, compassion: -4 } },
         result: '돌아서는 등 뒤로 그림자 찢어지는 소리가 들렸다. 생각보다 조용한 소리였다.',
       },
     ],
@@ -88,6 +88,11 @@ export const midlife: EventDef[] = [
         effects: { traits: { ambition: 4, suspicion: 4 } },
         result: '아이는 빨리 배웠다. 너무 빨리.',
       },
+      {
+        text: '대답하지 않고 등을 돌린다',
+        effects: { traits: { compassion: -4, devotion: -3 } },
+        result: '아이는 다시 묻지 않았다. 그날 이후로 무엇도 묻지 않았다.',
+      },
     ],
   },
   {
@@ -104,7 +109,7 @@ export const midlife: EventDef[] = [
       },
       {
         text: '문을 걸어 잠근다',
-        effects: { traits: { cold: 5, suspicion: 3 } },
+        effects: { traits: { cold: 5, suspicion: 3, compassion: -3 } },
         result: '문 두드리는 소리는 사흘 밤낮 이어졌다. 나흘째에는 조용했다.',
       },
     ],

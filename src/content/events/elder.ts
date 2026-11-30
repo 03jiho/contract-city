@@ -26,6 +26,11 @@ export const elder: EventDef[] = [
         effects: { traits: { suspicion: 4 }, flags: ['well_edge'], affinity: 4 },
         result: '우물 바닥에서 누군가 {name}의 이름을 불렀다. 아주 오래된 목소리였다.',
       },
+      {
+        text: '어디에도 가지 않는다',
+        effects: { traits: { ambition: -4, impulse: -4 } },
+        result: '창가에 앉아 해가 지는 것을 보았다. {contractor:은} 아무 말 없이 같은 쪽을 보았다.',
+      },
     ],
   },
   {
@@ -47,7 +52,7 @@ export const elder: EventDef[] = [
       },
       {
         text: '말없이 차를 따라준다',
-        effects: { affinity: 12, traits: { compassion: 3 } },
+        effects: { affinity: 12, traits: { suspicion: -3, impulse: -3 } },
         result: '{contractor:은} 찻잔을 오래 내려다보았다. 천 년 동안, 누구도 그것에게 차를 따라준 적이 없었다.',
       },
     ],

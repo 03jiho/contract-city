@@ -5,11 +5,21 @@ import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
 import { registryNo } from './ui/endingCard';
 import { applyMotion, startGame } from './ui/game';
+import { setMood, setVolumes, soundControl, startMusic } from './ui/sound';
 import { load, save } from './ui/storage';
 
 const app = document.getElementById('app')!;
 const data = load();
 applyMotion(data.settings.motion);
+setVolumes(data.settings);
+// 배경음은 첫 클릭·키 입력 때 시작한다 (브라우저 자동재생 정책)
+const kick = () => {
+  startMusic();
+  document.removeEventListener('pointerdown', kick);
+  document.removeEventListener('keydown', kick);
+};
+document.addEventListener('pointerdown', kick);
+document.addEventListener('keydown', kick);
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -21,7 +31,11 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** 표지: 큰 제목 + 세계 설정 숫자 + 출생 등록 + 최근 생애 장부 */
 function showTitle() {
   app.innerHTML = '';
+  setMood('calm');
   const cover = el('div', 'cover');
+  const sound = soundControl(data.settings, () => save(data));
+  sound.classList.add('cover-sound');
+  cover.append(sound);
 
   const main = el('section', 'cover-main');
   main.append(el('p', 'cover-label', UI.coverLabel));

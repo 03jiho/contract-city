@@ -168,6 +168,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
   function contract() {
     stage.dataset.step = 'contract';
     stage.innerHTML = '';
+    stage.classList.toggle('doom', s.contractor.kind === 'calamity');
     const c = CONTRACTORS[s.contractor.kind];
     const art = el('div', 'emblem sigil');
     art.innerHTML = sigilSvg(s.contractor.kind);
@@ -228,7 +229,20 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     );
   }
 
-  const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, contract, oathLore];
+  // ── 규격 외 계약체 '종언': 계약체 장면 직전에 하늘이 갈라진다
+  function doom() {
+    busy = true;
+    showSpectacle(
+      { art: 'calamity', tone: 'doom', label: UI.calamityLabel, title: CONTRACTORS.calamity.name, sub: UI.calamityLine, badge: UI.calamityBadge },
+      () => {
+        busy = false;
+        next();
+      },
+    );
+  }
+
+  const isDoom = s.contractor.kind === 'calamity';
+  const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, ...(isDoom ? [doom] : []), contract, oathLore];
 
   function next() {
     if (busy) return;

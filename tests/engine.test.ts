@@ -15,8 +15,8 @@ describe('traits', () => {
     const t = flat(50);
     applyTraits(t, { cold: 10 });
     expect(t.cold).toBe(60);
-    expect(t.compassion).toBeCloseTo(47);
-    expect(t.impulse).toBeCloseTo(48);
+    expect(t.compassion).toBeCloseTo(50 - 10 * 0.15);
+    expect(t.impulse).toBeCloseTo(50 - 10 * 0.1);
     expect(t.ambition).toBe(50);
   });
 
@@ -145,5 +145,33 @@ describe('titles', () => {
     const s = at(2, flat(30));
     evaluateTitles(s);
     expect(s.titles).toEqual(['colorless']);
+  });
+});
+
+describe('종언 (규격 외 계약체)', () => {
+  it('종언의 생은 다섯 결말(또는 조기 정산) 중 하나로 끝나고, 지배 결말은 드물다', async () => {
+    const { BALANCE } = await import('../src/content/balance');
+    const prev = BALANCE.calamityChance;
+    BALANCE.calamityChance = 1;
+    try {
+      const counts: Record<string, number> = {};
+      for (let seed = 1; seed <= 600; seed++) {
+        const s = newLife(seed);
+        expect(s.contractor).toEqual({ kind: 'calamity', grade: 6 });
+        runToEnd(s, (c, st) => c[(st.seen.length * 7 + seed) % c.length].index);
+        counts[s.ending!] = (counts[s.ending!] ?? 0) + 1;
+        expect(s.seen).toContain('x_first_hunger');
+        // 정산의 날까지 가지 않는다: 장년기의 x_breaking에서, 아니면 그 전에 그릇이 비워져(삼켜진 자) 끝난다
+        // (봉인 징조가 겹친 드문 생은 그 전에 '봉인이 된 자'로 끝날 수 있다)
+        expect(['devoured', 'rampage', 'calamity_seal', 'calamity_end', 'conquest', 'savior']).toContain(s.ending);
+      }
+      expect(counts.settlement ?? 0).toBe(0);
+      const ruled = (counts.calamity_seal ?? 0) + (counts.calamity_end ?? 0) + (counts.conquest ?? 0);
+      expect(ruled).toBeGreaterThan(0);
+      expect(ruled).toBeLessThan(600 * 0.35);
+      console.log('종언 결말 분포', counts);
+    } finally {
+      BALANCE.calamityChance = prev;
+    }
   });
 });

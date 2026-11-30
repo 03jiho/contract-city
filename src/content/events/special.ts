@@ -23,7 +23,7 @@ export const special: EventDef[] = [
       {
         text: '"아무것도."',
         hint: HINT,
-        effects: { traits: { suspicion: 5 }, affinity: -5, dominance: 6 },
+        effects: { traits: { ambition: -6 }, affinity: -5, dominance: 6 },
         result: '"거래하지 않는 것도 거래다." {contractor:은} 웃었지만, 눈은 웃지 않았다.',
       },
       {
@@ -55,7 +55,7 @@ export const special: EventDef[] = [
       },
       {
         text: '눈을 감는다',
-        effects: { traits: { impulse: 3, ambition: 3 }, affinity: -4 },
+        effects: { traits: { devotion: -4, suspicion: -2 }, affinity: -4 },
         result: '눈을 감아도 보였다. 망령의 기억은 눈꺼풀 안쪽에서 상영된다.',
       },
     ],
@@ -79,13 +79,13 @@ export const special: EventDef[] = [
     choices: [
       {
         text: '무릎을 꿇는다',
-        effects: { traits: { devotion: 8 }, affinity: 6, dominance: -6 },
+        effects: { traits: { devotion: 7, suspicion: -4 }, affinity: 6, dominance: -6 },
         result: '열은 내렸다. 그날부터 {name}의 무릎에는 굳은살이 박이기 시작했다.',
       },
       {
         text: '이를 악물고 선다',
         hint: HINT,
-        effects: { traits: { suspicion: 6, impulse: 3 }, affinity: -6, dominance: 6 },
+        effects: { traits: { suspicion: 6, devotion: -4 }, affinity: -6, dominance: 6 },
         result: '열은 사흘 뒤에야 내렸다. 사흘 내내, 집 안의 촛불이 하나도 켜지지 않았다.',
       },
       {
@@ -110,7 +110,7 @@ export const special: EventDef[] = [
       {
         text: '굶긴다',
         hint: HINT,
-        effects: { traits: { impulse: 5 }, affinity: -6, dominance: 10 },
+        effects: { traits: { cold: 4, impulse: -3 }, affinity: -6, dominance: 10 },
         result: '밤새 벽 안쪽에서 긁는 소리가 났다. 아침이 되자, 소리는 조금 작아져 있었다.',
       },
       {
@@ -139,12 +139,12 @@ export const special: EventDef[] = [
       },
       {
         text: '아직은 때가 아니다',
-        effects: { traits: { suspicion: 4 } },
+        effects: { traits: { impulse: -5 } },
         result: '사제는 실을 거두며 말했다. "때는 오지 않는다. 고르는 것이다."',
       },
       {
         text: '사제를 계약소에 넘긴다',
-        effects: { traits: { ambition: 6 }, unflags: ['faction_severance'], flags: ['informer'], affinity: 4 },
+        effects: { traits: { ambition: 5, devotion: -4 }, unflags: ['faction_severance'], flags: ['informer'], affinity: 4 },
         result: '그날 밤 지하실의 촛불이 모두 꺼졌다. {contractor:은} 아주 오래, 소리 없이 웃었다.',
       },
     ],
@@ -171,7 +171,7 @@ export const special: EventDef[] = [
       },
       {
         text: '길드에서 발을 뺀다',
-        effects: { traits: { suspicion: 4 }, unflags: ['faction_predators'] },
+        effects: { traits: { ambition: -5 }, unflags: ['faction_predators'] },
         result: '길드는 붙잡지 않았다. 대신 오랫동안 {name}의 뒤를 밟았다.',
       },
     ],
@@ -193,7 +193,7 @@ export const special: EventDef[] = [
       {
         text: '아이를 놓아준다',
         hint: HINT,
-        effects: { traits: { compassion: 8 }, flags: ['inspector_traitor'] },
+        effects: { traits: { compassion: 7, ambition: -3 }, flags: ['inspector_traitor'] },
         result: '아이는 골목 끝에서 한 번 돌아보았다. 그 얼굴이 오래도록 꿈에 나왔다.',
       },
       {
@@ -227,7 +227,7 @@ export const special: EventDef[] = [
       {
         text: '고개를 젓는다',
         hint: HINT,
-        effects: { traits: { devotion: 4, compassion: 3 } },
+        effects: { traits: { ambition: -6 } },
         result: '빈자리는 사흘 만에 채워졌다. 그 사흘 동안, 회랑의 누구도 {name:을} 이해하지 못했다.',
       },
     ],
@@ -254,7 +254,7 @@ export const special: EventDef[] = [
       },
       {
         text: '문을 닫는다',
-        effects: { traits: { cold: 5, ambition: 3 } },
+        effects: { traits: { cold: 5, compassion: -4 } },
         result: '문 너머에서 오래도록 사람들이 서 있었다. 발소리가 사라진 건 새벽이었다.',
       },
     ],
@@ -272,7 +272,7 @@ export const special: EventDef[] = [
     choices: [
       {
         text: '받아들인다',
-        effects: { traits: { devotion: 5 }, flags: ['name_erased'], affinity: 8, lose: '이름' },
+        effects: { traits: { suspicion: -3, ambition: -3 }, flags: ['name_erased'], affinity: 8, lose: '이름' },
         result: '그날부터 {name:은} 불리지 않았다. 불리지 않아도, 곁에 있을 수는 있었다.',
       },
       {

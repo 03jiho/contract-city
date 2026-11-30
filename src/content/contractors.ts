@@ -165,6 +165,34 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       },
     },
   },
+  // 규격 외: 추첨되지 않고 BALANCE.calamityChance로만 붙는다. 이 계약체의 생은 장년기에 반드시 끝난다 (events/calamity.ts)
+  calamity: {
+    name: '종언', nature: '세계를 끝내기 위해 태어났다', gives: '세계를 부술 힘', takes: '세계',
+    prefers: { cold: 1, ambition: 1, impulse: 0.5, compassion: -1, devotion: -0.5 },
+    innate: { cold: 8, ambition: 6, impulse: 4 },
+    oath: {
+      affinity: -8, // 세계를 끝낼 것에게 명령하는 자는 처음이다
+      obey: ['"…재미있군. 이번만은 그 피에 고개를 숙여 주마."', '(도시 전체의 그림자가 한 번에 엎드리는 소리)'],
+      twist: ['"명령은 들었다. 세계가 그 명령을 견디지 못했을 뿐."', '"네 피는 짧고, 나는 길다."'],
+    },
+    twistMod: 0.25,
+    lines: {
+      farewell: '"끝은 언제나 온다. 이번에는 네 얼굴을 하고 왔을 뿐이다."',
+      approve: ['"그래. 무너뜨려라. 무너지는 소리가 내 심장 소리다."', '"너는 내 이빨이 될 자격이 있다."', '"세계가 조금 더 조용해졌군."'],
+      disapprove: ['"동정은 끝을 늦출 뿐, 막지는 못한다."', '"네가 지키려는 것들도 결국 내 것이다."', '(하늘에서 무언가 갈라지는 소리)'],
+      byBond: {
+        companion: ['"네 안은 넓구나. 오래 머물 수 있겠어."'],
+        accomplice: ['"같이 끝내자. 하나씩, 천천히."'],
+        master: ['"…천 년 동안, 나에게 고삐를 건 자는 없었다."'],
+        mastered: ['"이제 네 눈으로 세계를 본다. 생각보다 작군."'],
+      },
+      byTitle: {
+        colorless: ['"텅 빈 그릇. 깨뜨리기도 아깝다."'],
+        flame_ambition: ['"좋다. 그 불로 세계를 태워라."'],
+        saint_vessel: ['"성자의 피는 달다. 마지막에 마시마."'],
+      },
+    },
+  },
 };
 
 export const GRADE_NAMES = ['최하등급', '하등급', '중등급', '상등급', '특등급', '규격 외'];

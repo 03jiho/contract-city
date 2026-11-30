@@ -149,7 +149,11 @@ const warns: string[] = [];
 for (const s of all) for (const d of s.deadEnds.slice(0, 3)) errors.push(`[${s.policy}] 데드엔드 ${d}`);
 
 const reached = (pick: (s: Stats) => Record<string, number>, id: string) => all.some((s) => (pick(s)[id] ?? 0) > 0);
-for (const e of Object.keys(ENDINGS)) if (!reached((s) => s.endings, e)) errors.push(`도달 불가 엔딩: ${ENDINGS[e as EndingId].name}`);
+// 종언(0.4%) 전용 결말은 표본이 너무 적어 여기서 보지 않는다. tests/engine.test.ts가 종언을 강제로 붙여 검증한다.
+const CALAMITY_ONLY = ['devoured', 'rampage', 'calamity_seal', 'calamity_end', 'conquest'];
+for (const e of Object.keys(ENDINGS)) {
+  if (!CALAMITY_ONLY.includes(e) && !reached((s) => s.endings, e)) errors.push(`도달 불가 엔딩: ${ENDINGS[e as EndingId].name}`);
+}
 for (const t of TITLES) {
   if (reached((s) => s.titlesEver, t.id)) continue;
   (t.hidden ? warns : errors).push(`도달 불가 칭호: ${t.name}${t.hidden ? ' (숨김)' : ''}`);

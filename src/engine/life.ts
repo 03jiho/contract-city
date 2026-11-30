@@ -79,13 +79,16 @@ function log(s: LifeState, kind: LogKind, text: string) {
 export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): LifeState {
   const r = { rng: seed | 0 };
   const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
-  const rolledKind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
+  // 종언(calamity)은 추첨 대상이 아니다. 아주 드물게 따로 붙는다.
+  const rolledKind = pick(r, (Object.keys(CONTRACTORS) as ContractorKind[]).filter((k) => k !== 'calamity'));
   // 재능(등급)과 계층은 따로 정해진다. 재능은 소년기 감정식에서야 드러난다.
-  const grade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
+  const rolledGrade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
+  const calamity = rand(r) < BALANCE.calamityChance;
   const rolledRank = weightedPick(r, RANKS.map((_, i) => i), (i) => RANKS[i].weight) ?? 2;
   // 물려받은 그림자: 부모의 계약체와 계층, 가문을 그대로 잇는다
   const inh = opts.inherit;
-  const kind = inh?.kind ?? rolledKind;
+  const kind = inh?.kind ?? (calamity ? 'calamity' : rolledKind);
+  const grade = kind === 'calamity' ? 6 : rolledGrade;
   const rank = inh?.rank ?? rolledRank;
   const district = RANKS[rank].district;
   // 같은 계층의 가문, 없으면 같은 구역에서 계층이 가장 가까운 가문
@@ -187,6 +190,9 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
   return 'ending';
 }
 
+/** 조기 사망. 종언의 그릇은 죽지 않는다: 비워진 자리에 그것이 들어앉는다 */
+const die = (s: LifeState) => (s.contractor.kind === 'calamity' ? finish(s, 'devoured') : finish(s, 'settlement', true));
+
 function lose(s: LifeState, what: string) {
   const text = fill(s, what);
   s.losses.push(text);
@@ -209,7 +215,7 @@ function payToll(s: LifeState, amount: number): StepResult | null {
       s.guard = 'g_death';
       return null;
     }
-    return finish(s, 'settlement', true);
+    return die(s);
   }
   if (s.toll >= BALANCE.treasureTakenAt && s.treasure && !s.flags.includes('treasure_lost') && !s.flags.includes('treasure_guarded')) {
     if (canGuard) s.guard ??= 'g_treasure';
@@ -262,7 +268,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   const frozen = s.flags.includes('abandoned'); // 버려진 계약: 친화도가 더는 움직이지 않는다
   if (fx.traits) {
     const delta = Object.fromEntries(
-      Object.entries(fx.traits).map(([t, v]) => [t, v! * BALANCE.traitGain]),
+      Object.entries(fx.traits).map(([t, v]) => [t, v! * (v! > 0 ? BALANCE.traitGain : BALANCE.traitLossGain)]),
     ) as Partial<Traits>;
     for (const c of applyTraits(s.traits, delta)) {
       const d = TRAIT_DEFS[c.trait];
@@ -302,7 +308,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     if (r) return r;
   }
   if (fx.ending) return finish(s, fx.ending);
-  if (fx.death) return finish(s, 'settlement', true);
+  if (fx.death) return die(s);
   return 'continue';
 }
 
@@ -390,7 +396,8 @@ export function choose(s: LifeState, index: number): StepResult {
     throw new Error(`invalid choice ${index} for ${s.awaiting}`);
   }
   s.awaiting = null;
-  s.pendingNext = c.next ?? ev.next ?? null;
+  // 지키기 장면이 연쇄 사이에 끼어들었으면, 끊기지 않게 원래 이어질 사건을 남겨 둔다
+  s.pendingNext = c.next ?? ev.next ?? s.pendingNext ?? null;
 
   let effects = c.effects;
   let result = c.result;
