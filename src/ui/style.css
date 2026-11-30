@@ -157,18 +157,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opt:hover { background: var(--paper-2); border-color: var(--dim); }
 .opt .key { text-align: center; font-size: 0.78rem; color: var(--faint); }
 .opt .hint { grid-column: 2; margin-top: 0.15rem; font-family: var(--sans); font-size: 0.74rem; color: var(--faint); }
+.opt .hint { display: flex; flex-wrap: wrap; gap: 0.25rem 0.7rem; }
+.opt .fx { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.01em; }
+.opt .fx.up { color: var(--ink); }
+.opt .fx.down { color: var(--faint); }
+.opt .lw { color: var(--seal-ink); }
 .opt.last-word { border-color: var(--seal-dim); background: linear-gradient(90deg, rgba(196, 67, 47, 0.13), transparent 65%); }
 .opt.last-word .key, .opt.last-word .hint { color: var(--seal-ink); }
 
 /* 지난 기록 (최신순 장부) */
-.ledger-head { max-width: 44rem; margin: 0; padding-bottom: 0.4rem; border-bottom: 1px solid var(--rule-2); font-family: var(--mono); font-size: 0.72rem; font-weight: 400; color: var(--faint); }
+.ledger-head { max-width: 44rem; margin: 0; padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule-2); font-family: var(--sans); font-size: 0.85rem; font-weight: 700; color: var(--dim); }
 .ledger { list-style: none; margin: 0; padding: 0; max-width: 44rem; }
-.l-row { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.9rem; padding: 0.65rem 0; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 0.92rem; color: var(--dim); }
-.l-age { padding-right: 0.8rem; border-right: 1px solid var(--seal-dim); text-align: right; font-size: 0.76rem; color: var(--faint); }
-.l-body .f-text { margin: 0.1rem 0; line-height: 1.7; }
+.l-row { display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 1rem; color: #cfc7bb; }
+.l-age { padding-right: 0.8rem; border-right: 1px solid var(--seal-dim); text-align: right; font-size: 0.8rem; color: var(--dim); }
+.l-body .f-text { margin: 0.15rem 0; line-height: 1.8; }
+.l-body .f-change { color: var(--dim); }
 .l-body .f-choice { margin: 0.35rem 0 0.1rem; }
-.l-filler { padding: 0.35rem 0; font-style: italic; color: var(--faint); }
-.l-stage { display: flex; justify-content: space-between; padding: 1.3rem 0 0.4rem; border-bottom: 1px solid var(--rule-2); font-size: 0.82rem; font-weight: 700; }
+.l-filler { padding: 0.5rem 0; font-style: italic; color: var(--dim); font-size: 0.94rem; }
+.l-stage { display: flex; justify-content: space-between; padding: 1.5rem 0 0.5rem; border-bottom: 1px solid var(--rule-2); font-size: 0.95rem; font-weight: 700; color: var(--ink); }
 .l-stage .num { font-weight: 400; color: var(--faint); }
 
 /* 옆 패널 카드 */

@@ -17,9 +17,9 @@ import { cardPanel, registryNo } from './endingCard';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
-// 1배속 ≈ 한 판 10분 (글자당 90ms ≈ 초당 11자, 한국어 묵독 속도)
-const BASE_DELAY = 1500; // ms, 한 줄 최소 대기
-const PER_CHAR = 90; // ms, 글자당 읽기 시간
+// 1배속 ≈ 한 판 15분. 대기 시간 = 기본 + (새로 나온 글자 수 × 글자당 시간)
+const BASE_DELAY = 2200; // ms
+const PER_CHAR = 105; // ms ≈ 초당 9~10자
 const AUTO_DECIDE_DELAY = 6000; // ms, 자동 결정까지 기다리는 시간 (배속으로 나눔)
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
@@ -108,6 +108,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let autoTimer = 0;
   let done = !!s.ending;
   let lastCurrentStart = -1;
+  let readUpTo = s.log.length; // 여기까지는 이미 읽었다고 본다 (대기 시간 계산용)
   const prevTiers = new Map<string, number>();
 
   // ── 저장·조작 상태
@@ -169,6 +170,14 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
   function renderLedger(groups: Group[]) {
     ledger.innerHTML = '';
+    // 나이는 바로 앞(시간순) 기록과 달라졌을 때만 적는다
+    const showAge = new Set<Group>();
+    let lastAge = -1;
+    for (const g of groups) {
+      if (g.kind === 'stage') continue;
+      if (g.items[0].age !== lastAge) showAge.add(g);
+      lastAge = g.items[0].age;
+    }
     for (const g of groups.slice().reverse()) {
       const [head, ...rest] = g.items;
       if (g.kind === 'stage') {
@@ -179,7 +188,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
         continue;
       }
       const li = el('li', g.kind === 'filler' ? 'l-row l-filler' : 'l-row');
-      li.append(el('span', 'l-age num', g.kind === 'filler' ? '' : String(head.age)));
+      li.append(el('span', 'l-age num', showAge.has(g) ? String(head.age) : ''));
       const content = el('div', 'l-body');
       followLine(head, content);
       rest.forEach((e) => followLine(e, content));
@@ -298,8 +307,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   function schedule() {
     clearTimeout(timer);
     if (paused || done) return;
-    const last = s.log[s.log.length - 1];
-    const delay = (BASE_DELAY + (last?.text.length ?? 0) * PER_CHAR) / SPEEDS[speedIdx];
+    // 마지막 한 줄이 아니라, 지난번 이후 새로 나온 글 전체를 읽을 시간을 준다
+    // (선택 직후 결과 문단 + 대사 + 변화가 한꺼번에 나오므로)
+    const chars = s.log.slice(readUpTo).reduce((a, e) => a + e.text.length, 0);
+    readUpTo = s.log.length;
+    const delay = (BASE_DELAY + chars * PER_CHAR) / SPEEDS[speedIdx];
     timer = window.setTimeout(advance, delay);
   }
 
@@ -322,8 +334,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     }
     persist();
     render();
-    if (r === 'choice') scheduleAutoDecide();
-    else if (r === 'continue') schedule();
+    if (r === 'choice') {
+      readUpTo = s.log.length; // 고르는 동안 읽었다
+      scheduleAutoDecide();
+    } else if (r === 'continue') schedule();
   }
 
   function advance() {
@@ -335,8 +349,18 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     visibleChoices(s).forEach((c, i) => {
       const b = el('button', c.lastWord ? 'opt last-word' : 'opt');
       b.append(el('span', 'key num', String(i + 1)), el('span', 'txt', c.text));
-      if (c.lastWord) b.append(el('span', 'hint', UI.lastWord));
-      else if (c.hint) b.append(el('span', 'hint', c.hint));
+      const fx = el('span', 'hint');
+      if (c.lastWord) fx.append(el('span', 'lw', UI.lastWord));
+      const arrows = Object.entries(c.traits ?? {})
+        .filter(([, v]) => v)
+        .sort(([, a], [, b]) => Math.abs(b!) - Math.abs(a!));
+      for (const [t, v] of arrows) {
+        const up = v! > 0;
+        const mark = Math.abs(v!) >= 8 ? (up ? '↑↑' : '↓↓') : up ? '↑' : '↓';
+        fx.append(el('span', up ? 'fx up' : 'fx down', `${TRAIT_DEFS[t as keyof typeof TRAIT_DEFS].name}${mark}`));
+      }
+      if (!arrows.length && !c.lastWord && c.hint) fx.append(document.createTextNode(c.hint));
+      if (fx.childNodes.length) b.append(fx);
       b.onclick = () => after(choose(s, c.index));
       box.append(b);
     });

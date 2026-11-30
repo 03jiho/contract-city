@@ -96,6 +96,10 @@ export function newLife(seed: number, name?: string): LifeState {
   return s;
 }
 
+/** 단계 안에서 slot번째 사건이 일어날 대략의 나이 */
+const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
+  slot >= stage.slots ? stage.ageMax + 1 : stage.ageMin + Math.floor(((stage.ageMax - stage.ageMin) * slot) / stage.slots);
+
 function pickFiller(s: LifeState) {
   const stage = STAGES[s.stageIndex].id;
   const recent = s.log.slice(-8).map((e) => e.text);
@@ -205,7 +209,7 @@ export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
   return e.choices
     .map((c, index) => ({ c, index }))
     .filter(({ c }) => matches(s, c.when) && (!c.lastWord || s.lastWords > 0))
-    .map(({ c, index }) => ({ index, text: fill(s, c.text), hint: c.hint, lastWord: !!c.lastWord }));
+    .map(({ c, index }) => ({ index, text: fill(s, c.text), hint: c.hint, lastWord: !!c.lastWord, traits: c.effects?.traits }));
 }
 
 function present(s: LifeState, ev: EventDef): StepResult {
@@ -223,16 +227,19 @@ export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
   if (s.awaiting) return 'choice';
 
+  const stage = STAGES[s.stageIndex];
   if (s.fillerDue > 0) {
     s.fillerDue--;
     const f = pickFiller(s);
     if (f) {
+      // 사건 사이의 시간을 한 줄들에 고르게 나눈다. 다음 사건의 예정 나이는 넘지 않는다.
+      const gap = Math.min(stage.ageMax, plannedAge(stage, s.slot) - 1) - s.age;
+      if (gap > 0) s.age += Math.max(1, Math.round(gap / (s.fillerDue + 1)));
       log(s, 'filler', fill(s, f.text));
       return 'continue';
     }
   }
 
-  const stage = STAGES[s.stageIndex];
   if (s.slot >= stage.slots) {
     if (s.stageIndex === STAGES.length - 1) {
       // 노년기 끝: 정산의 날. 조건을 만족한 엔딩만 선택지로 보인다.
@@ -249,8 +256,7 @@ export function step(s: LifeState): StepResult {
   }
 
   // 슬롯 순서대로 나이가 흐른다. 첫 슬롯은 단계 시작 나이.
-  const t = s.slot === 0 ? 0 : (s.slot + rand(s)) / stage.slots;
-  s.age = Math.max(s.age, stage.ageMin + Math.floor((stage.ageMax - stage.ageMin) * t));
+  s.age = Math.min(stage.ageMax, Math.max(s.age, plannedAge(stage, s.slot) + (s.slot ? randInt(s, 0, 1) : 0)));
   s.slot++;
 
   const ev = selectEvent(s, EVENTS, byId);
@@ -260,7 +266,9 @@ export function step(s: LifeState): StepResult {
     return 'continue';
   }
   s.seen.push(ev.id);
-  s.fillerDue = randInt(s, ...BALANCE.fillersBetween);
+  // 다음 사건까지 세월이 길면 한 줄을 더 넣어, 한 번에 3년 넘게 건너뛰지 않게 한다
+  const yearsToNext = Math.min(stage.ageMax, plannedAge(stage, s.slot)) - s.age;
+  s.fillerDue = Math.max(randInt(s, ...BALANCE.fillersBetween), Math.ceil(yearsToNext / 3) - 1);
   return present(s, ev);
 }
 

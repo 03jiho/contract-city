@@ -151,4 +151,5 @@ export interface VisibleChoice {
   text: string;
   hint?: string;
   lastWord?: boolean;
+  traits?: Partial<Traits>; // 선택지 아래 "냉정↑" 표시용 (마지막 한마디는 뒤틀리지 않았을 때의 효과)
 }

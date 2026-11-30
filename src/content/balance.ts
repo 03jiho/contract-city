@@ -16,7 +16,7 @@ export const BALANCE = {
   /** 등급별 태어나는 구역 */
   districtByGrade: ['well', 'ash', 'registry', 'gilded', 'gilded'] as District[],
   /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
-  fillersBetween: [0, 2] as [number, number],
+  fillersBetween: [1, 3] as [number, number], // 한 줄마다 한 해씩 흐른다
 
   // 칭호
   maxTitles: 2,
