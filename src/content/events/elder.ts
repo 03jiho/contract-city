@@ -1,0 +1,61 @@
+import type { EventDef } from '../../engine/types';
+
+export const elder: EventDef[] = [
+  {
+    id: 'e_notice',
+    stage: 'elder',
+    text: '계약소에서 서신이 도착했다. 정산이 가까웠다는 통지였다. 봉투에는 날짜가 적혀 있지 않았다.',
+  },
+  {
+    id: 'e_last_walk',
+    stage: 'elder',
+    text: '"마지막으로 걸어보고 싶은 곳이 있나." {contractor:이} 물었다. 처음 듣는 다정한 목소리였다.',
+    choices: [
+      {
+        text: '태어난 골목',
+        effects: { traits: { devotion: 4 }, affinity: 4 },
+        result: '골목은 그대로였다. 그곳에서 태어난 아이들의 그림자가, 여전히 둘씩이었다.',
+      },
+      {
+        text: '금빛 회랑의 꼭대기',
+        effects: { traits: { ambition: 4 }, affinity: 4 },
+        result: '꼭대기에서 내려다본 하이델은 작았다. 그 위에 얹힌 계약들은 하나도 작지 않았다.',
+      },
+      {
+        text: '빚의 우물 가장자리',
+        effects: { traits: { suspicion: 4 }, flags: ['well_edge'], affinity: 4 },
+        result: '우물 바닥에서 누군가 {name}의 이름을 불렀다. 아주 오래된 목소리였다.',
+      },
+    ],
+  },
+  {
+    id: 'e_eve',
+    stage: 'elder',
+    text:
+      '정산을 앞둔 밤, {contractor:이} 처음으로 {name}의 맞은편에 앉았다. 그림자가 아니라, 의자에.\n\n' +
+      '"이제 누가 누구의 것인지 정할 때다."',
+    choices: [
+      {
+        text: '고개를 숙인다',
+        effects: { dominance: -30, affinity: 10 },
+        result: '{contractor:은} 만족스럽게 웃었다. 그 웃음이 {name}의 얼굴 위에서 번졌다.',
+      },
+      {
+        text: '눈을 마주하고 버틴다',
+        effects: { dominance: 30, affinity: -5, traits: { ambition: 3 } },
+        result: '밤새 아무도 눈을 피하지 않았다. 새벽이 오자, 먼저 시선을 돌린 쪽은 {contractor}였다.',
+      },
+      {
+        text: '말없이 차를 따라준다',
+        effects: { affinity: 12, traits: { compassion: 3 } },
+        result: '{contractor:은} 찻잔을 오래 내려다보았다. 천 년 동안, 누구도 그것에게 차를 따라준 적이 없었다.',
+      },
+    ],
+  },
+  {
+    id: 'e_same_voice',
+    stage: 'elder',
+    text: '{contractor:은} 이제 {name}의 목소리로 말한다. 언제부터였는지는 아무도 기억하지 못한다.',
+    effects: { traits: { devotion: 2, cold: 2 } },
+  },
+];

@@ -1,0 +1,302 @@
+// 생애 진행 상태 머신. DOM 없음 → 브라우저와 Node(테스트·시뮬)가 공유한다.
+// 상태는 제자리에서 수정한다(mutate). UI는 매 step 뒤 state.log의 새 항목만 그리면 된다.
+import { BALANCE, STAGES } from '../content/balance';
+import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
+import { BOND_SUMMARY, ENDINGS, FINAL_EVENT } from '../content/endings';
+import { EVENTS, FILLERS } from '../content/events';
+import { NAMES } from '../content/names';
+import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
+import { TRAIT_DEFS } from '../content/traits';
+import { affinityFromTraits, bondOf } from './affinity';
+import { matches } from './conditions';
+import { pick, rand, randInt, weightedPick } from './rng';
+import { inStage, selectEvent } from './select';
+import { evaluateTitles } from './titles';
+import { applyTraits, TRAITS } from './traits';
+import type {
+  ContractorKind, Effects, EndingId, EventDef, LifeState, LogKind, StepResult, Traits, VisibleChoice,
+} from './types';
+
+const byId = new Map([...EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
+export const eventById = (id: string) => byId.get(id);
+
+// ── 텍스트 치환 ───────────────────────────────────────────────
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure'];
+/** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
+export const ENGINE_FLAGS = ['abandoned', 'treasure_lost'];
+
+const JOSA: Record<string, [string, string]> = {
+  이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
+  을: ['을', '를'], 를: ['을', '를'], 과: ['과', '와'], 와: ['과', '와'],
+  으로: ['으로', '로'], 로: ['으로', '로'],
+};
+
+/** 받침에 맞춰 조사를 붙인다. josa('엘린','이') → '엘린이' */
+export function josa(word: string, j: string): string {
+  const pair = JOSA[j];
+  if (!pair) return word + j;
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  const batchim = code >= 0 && code <= 11171 ? code % 28 : 0;
+  const useFirst = pair[0] === '으로' ? batchim !== 0 && batchim !== 8 : batchim !== 0; // ㄹ받침 + 로
+  return word + (useFirst ? pair[0] : pair[1]);
+}
+
+export function fill(s: LifeState, text: string): string {
+  const values: Record<string, string> = {
+    name: s.flags.includes('name_erased') ? UI.erasedName : s.name,
+    contractor: CONTRACTORS[s.contractor.kind].name,
+    district: DISTRICTS[s.district],
+    grade: GRADE_NAMES[s.contractor.grade - 1],
+    treasure: s.treasure ? TREASURES[s.treasure] : UI.nothing,
+  };
+  return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
+    const v = values[key];
+    if (v === undefined) return m;
+    return j ? josa(v, j) : v;
+  });
+}
+
+// ── 생애 ─────────────────────────────────────────────────────
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+function log(s: LifeState, kind: LogKind, text: string) {
+  s.log.push({ age: s.age, kind, text });
+}
+
+export function newLife(seed: number, name?: string): LifeState {
+  const r = { rng: seed | 0 };
+  const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
+  const kind = pick(r, Object.keys(CONTRACTORS) as ContractorKind[]);
+  const grade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
+  const s: LifeState = {
+    seed, rng: r.rng,
+    name: name?.trim() || pick(r, NAMES),
+    age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
+    traits,
+    contractor: { kind, grade },
+    district: BALANCE.districtByGrade[grade - 1],
+    treasure: null,
+    titles: [], titlesEver: [],
+    affinity: BALANCE.startAffinity, dominance: 0,
+    lastWords: BALANCE.lastWords, twists: 0,
+    toll: 0, losses: [],
+    flags: [], seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    log: [], ending: null,
+  };
+  log(s, 'stage', STAGES[0].name);
+  return s;
+}
+
+function pickFiller(s: LifeState) {
+  const stage = STAGES[s.stageIndex].id;
+  const recent = s.log.slice(-8).map((e) => e.text);
+  const pool = FILLERS.filter(
+    (f) => inStage(f.stage, stage) && matches(s, f.when) && !recent.includes(fill(s, f.text)),
+  );
+  return pool.length ? pick(s, pool) : null;
+}
+
+function finish(s: LifeState, id: EndingId, early = false): StepResult {
+  s.ending = id;
+  s.awaiting = null;
+  const text = (early ? UI.earlyDeath + '\n\n' : '') + ENDINGS[id].text + '\n\n' + BOND_SUMMARY[bondOf(s)];
+  log(s, 'ending', fill(s, text));
+  return 'ending';
+}
+
+function lose(s: LifeState, what: string) {
+  s.losses.push(what);
+  log(s, 'change', `${UI.lost} · ${what}`);
+}
+
+/** 대가를 치른다. 100에 닿으면 조기 정산. */
+function payToll(s: LifeState, amount: number): StepResult | null {
+  let a = amount;
+  if (s.flags.includes('abandoned')) a *= BALANCE.abandonedTollMult;
+  if (s.flags.includes('double_burden')) a *= 2;
+  s.toll = clamp(s.toll + a, 0, 100);
+  if (s.toll >= BALANCE.treasureTakenAt && s.treasure && !s.flags.includes('treasure_lost')) {
+    s.flags.push('treasure_lost');
+    log(s, 'event', fill(s, UI.treasureTaken));
+    lose(s, TREASURES[s.treasure]);
+  }
+  return s.toll >= 100 ? finish(s, 'settlement', true) : null;
+}
+
+/** 계약체의 한마디. 이번 생에 이미 한 말은 되풀이하지 않는다. 남은 말이 없으면 침묵. */
+function speak(s: LifeState, lines?: string[]) {
+  const said = new Set(s.log.filter((l) => l.kind === 'voice').map((l) => l.text));
+  const fresh = (lines ?? []).filter((l) => !said.has(fill(s, l)));
+  if (fresh.length) log(s, 'voice', fill(s, pick(s, fresh)));
+}
+
+/** 관계 단계·칭호 변화를 판정하고 로그에 남긴다. */
+function refresh(s: LifeState, bondBefore = bondOf(s)) {
+  const voice = CONTRACTORS[s.contractor.kind].lines;
+  const bond = bondOf(s);
+  if (bond !== bondBefore) {
+    log(s, 'change', `${UI.bond} · ${BOND_NAMES[bondBefore]} → ${BOND_NAMES[bond]}`);
+    speak(s, voice.byBond[bond]);
+  }
+  const { gained, lost } = evaluateTitles(s);
+  for (const t of lost) log(s, 'title', `${UI.titleLost} · ${t.name}`);
+  for (const t of gained) {
+    log(s, 'title', `${UI.titleGained} · ${t.name}`);
+    speak(s, voice.byTitle[t.id]);
+    if (t.id === 'colorless' && !s.flags.includes('abandoned')) {
+      s.flags.push('abandoned');
+      log(s, 'event', fill(s, UI.abandoned));
+    }
+  }
+}
+
+function applyEffects(s: LifeState, fx?: Effects): StepResult {
+  if (!fx) return 'continue';
+  const bondBefore = bondOf(s);
+  const affinityBefore = s.affinity;
+  const frozen = s.flags.includes('abandoned'); // 버려진 계약: 친화도가 더는 움직이지 않는다
+  if (fx.traits) {
+    const delta = Object.fromEntries(
+      Object.entries(fx.traits).map(([t, v]) => [t, v! * BALANCE.traitGain]),
+    ) as Partial<Traits>;
+    for (const c of applyTraits(s.traits, delta)) {
+      const d = TRAIT_DEFS[c.trait];
+      log(s, 'change', `${d.name} · ${d.tierNames[c.from]} → ${d.tierNames[c.to]}`);
+    }
+    if (!frozen) s.affinity += affinityFromTraits(s.contractor.kind, delta);
+  }
+  if (fx.affinity && !frozen) s.affinity += fx.affinity;
+  s.affinity = clamp(s.affinity, 0, 100);
+  if (fx.dominance) s.dominance = clamp(s.dominance + fx.dominance, -100, 100);
+  if (fx.lastWords) s.lastWords = clamp(s.lastWords + fx.lastWords, 0, BALANCE.lastWords);
+  if (fx.treasure) s.treasure = fx.treasure;
+  for (const f of fx.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  if (fx.unflags) s.flags = s.flags.filter((f) => !fx.unflags!.includes(f));
+  if (fx.district) s.district = fx.district;
+  if (fx.lose) lose(s, fx.lose);
+  // 친화도가 크게 움직이면 계약체가 반응한다
+  const moved = s.affinity - affinityBefore;
+  if (Math.abs(moved) >= BALANCE.voiceThreshold && rand(s) < BALANCE.voiceChance) {
+    const voice = CONTRACTORS[s.contractor.kind].lines;
+    speak(s, moved > 0 ? voice.approve : voice.disapprove);
+  }
+  refresh(s, bondBefore);
+  if (fx.toll) {
+    const r = payToll(s, fx.toll);
+    if (r) return r;
+  }
+  if (fx.ending) return finish(s, fx.ending);
+  if (fx.death) return finish(s, 'settlement', true);
+  return 'continue';
+}
+
+export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
+  const e = ev ?? (s.awaiting ? byId.get(s.awaiting) : undefined);
+  if (!e?.choices) return [];
+  return e.choices
+    .map((c, index) => ({ c, index }))
+    .filter(({ c }) => matches(s, c.when) && (!c.lastWord || s.lastWords > 0))
+    .map(({ c, index }) => ({ index, text: fill(s, c.text), hint: c.hint, lastWord: !!c.lastWord }));
+}
+
+function present(s: LifeState, ev: EventDef): StepResult {
+  log(s, 'event', fill(s, ev.text));
+  if (visibleChoices(s, ev).length) {
+    s.awaiting = ev.id;
+    return 'choice';
+  }
+  s.pendingNext = ev.next ?? null;
+  return applyEffects(s, ev.effects);
+}
+
+/** 한 걸음 진행: filler 한 줄, 단계 전환, 이벤트 하나, 또는 엔딩. */
+export function step(s: LifeState): StepResult {
+  if (s.ending) return 'ending';
+  if (s.awaiting) return 'choice';
+
+  if (s.fillerDue > 0) {
+    s.fillerDue--;
+    const f = pickFiller(s);
+    if (f) {
+      log(s, 'filler', fill(s, f.text));
+      return 'continue';
+    }
+  }
+
+  const stage = STAGES[s.stageIndex];
+  if (s.slot >= stage.slots) {
+    if (s.stageIndex === STAGES.length - 1) {
+      // 노년기 끝: 정산의 날. 조건을 만족한 엔딩만 선택지로 보인다.
+      log(s, 'stage', UI.finalStage);
+      return present(s, FINAL_EVENT);
+    }
+    s.stageIndex++;
+    s.slot = 0;
+    s.age = STAGES[s.stageIndex].ageMin;
+    log(s, 'stage', STAGES[s.stageIndex].name);
+    refresh(s);
+    const toll = BALANCE.stageToll[s.stageIndex] * (BALANCE.gradeTollBase + BALANCE.gradeTollStep * s.contractor.grade);
+    return payToll(s, toll) ?? 'continue';
+  }
+
+  // 슬롯 순서대로 나이가 흐른다. 첫 슬롯은 단계 시작 나이.
+  const t = s.slot === 0 ? 0 : (s.slot + rand(s)) / stage.slots;
+  s.age = Math.max(s.age, stage.ageMin + Math.floor((stage.ageMax - stage.ageMin) * t));
+  s.slot++;
+
+  const ev = selectEvent(s, EVENTS, byId);
+  if (!ev) {
+    s.exhausted++;
+    log(s, 'filler', fill(s, pickFiller(s)?.text ?? UI.timePasses));
+    return 'continue';
+  }
+  s.seen.push(ev.id);
+  s.fillerDue = randInt(s, ...BALANCE.fillersBetween);
+  return present(s, ev);
+}
+
+export function choose(s: LifeState, index: number): StepResult {
+  const ev = s.awaiting ? byId.get(s.awaiting) : undefined;
+  const c = ev?.choices?.[index];
+  if (!ev || !c || !matches(s, c.when) || (c.lastWord && s.lastWords <= 0)) {
+    throw new Error(`invalid choice ${index} for ${s.awaiting}`);
+  }
+  s.awaiting = null;
+  s.pendingNext = c.next ?? ev.next ?? null;
+
+  let effects = c.effects;
+  let result = c.result;
+  if (c.lastWord) {
+    // 마지막 한마디: 거역 불가한 명령. 다만 계약의 해석은 계약체의 몫이다.
+    log(s, 'choice', `「${UI.lastWord}」 ${fill(s, c.text)}`);
+    s.lastWords--;
+    s.dominance = clamp(s.dominance + BALANCE.lastWordDominance, -100, 100);
+    const p = BALANCE.twistBase - s.affinity * BALANCE.twistPerAffinity + CONTRACTORS[s.contractor.kind].twistMod;
+    if (rand(s) < p) {
+      s.twists++;
+      effects = c.lastWord.twisted;
+      result = c.lastWord.twistedResult;
+    }
+  } else {
+    log(s, 'choice', fill(s, c.text));
+  }
+  if (result) log(s, 'result', fill(s, result));
+  return applyEffects(s, effects);
+}
+
+/** 테스트·시뮬용: 정책 함수로 선택하며 끝까지 진행. maxSteps 초과 = 데드엔드. */
+export function runToEnd(
+  s: LifeState,
+  policy: (choices: VisibleChoice[], s: LifeState) => number,
+  maxSteps = 2000,
+): LifeState {
+  for (let i = 0; i < maxSteps; i++) {
+    const r = step(s);
+    if (r === 'ending') return s;
+    if (r === 'choice') {
+      const choices = visibleChoices(s);
+      if (choose(s, policy(choices, s)) === 'ending') return s;
+    }
+  }
+  throw new Error(`dead end: seed ${s.seed} exceeded ${maxSteps} steps`);
+}

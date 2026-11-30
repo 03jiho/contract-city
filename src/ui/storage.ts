@@ -1,0 +1,118 @@
+// localStorage 저장. 키 하나에 JSON 하나.
+// 저장 형식이 바뀌면 VERSION을 올리고 migrate()에 변환을 추가한다.
+import { bondOf } from '../engine/affinity';
+import type { BondStage, ContractorKind, EndingId, LifeState, Traits } from '../engine/types';
+
+const KEY = 'contract-city:v1';
+const VERSION = 1;
+const HISTORY_MAX = 50;
+
+/** 끝난 생애 하나. 엔딩 카드와 생애 기록에 쓰인다. */
+export interface LifeRecord {
+  id: string; // 시드
+  date: string; // ISO 8601
+  name: string;
+  erased: boolean;
+  contractor: ContractorKind;
+  grade: number;
+  deathAge: number;
+  ending: EndingId;
+  traits: Traits;
+  titles: string[]; // 마지막에 지닌 칭호
+  bond: BondStage;
+  losses: number;
+}
+
+/** 여러 생에 걸쳐 모은 것 (도감) */
+export interface Codex {
+  titles: string[];
+  endings: string[];
+  events: string[];
+  contractors: string[];
+}
+
+export interface Settings {
+  speed: number; // 1 | 2 | 4 | 8
+  showNumbers: boolean;
+  motion: boolean;
+}
+
+export interface SaveData {
+  version: number;
+  settings: Settings;
+  current: LifeState | null; // 진행 중인 생애 (이벤트마다 자동 저장)
+  codex: Codex;
+  history: LifeRecord[]; // 최근 생애가 앞
+}
+
+const defaults = (): SaveData => ({
+  version: VERSION,
+  settings: {
+    speed: 1,
+    showNumbers: false,
+    motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  },
+  current: null,
+  codex: { titles: [], endings: [], events: [], contractors: [] },
+  history: [],
+});
+
+function migrate(raw: Partial<SaveData>): SaveData {
+  const base = defaults();
+  if (raw.version !== VERSION) return base; // 아직 이전 버전 없음. 생기면 여기서 변환
+  return {
+    version: VERSION,
+    settings: { ...base.settings, ...raw.settings },
+    // 엔진 필드가 바뀌어 깨진 저장은 버린다 (진행 중인 한 판만 잃음)
+    current: raw.current && Array.isArray(raw.current.log) && raw.current.traits ? raw.current : null,
+    codex: { ...base.codex, ...raw.codex }, // M5 이전 저장에는 없음 → 빈 도감
+    history: Array.isArray(raw.history) ? raw.history : [],
+  };
+}
+
+/** 끝난 생애를 도감과 기록에 남긴다. 같은 생애를 두 번 기록하지 않는다. */
+export function recordLife(data: SaveData, s: LifeState): LifeRecord {
+  const id = String(s.seed);
+  const existing = data.history.find((h) => h.id === id);
+  if (existing) return existing;
+  const rec: LifeRecord = {
+    id,
+    date: new Date().toISOString(),
+    name: s.name,
+    erased: s.flags.includes('name_erased'),
+    contractor: s.contractor.kind,
+    grade: s.contractor.grade,
+    deathAge: s.age,
+    ending: s.ending!,
+    traits: { ...s.traits },
+    titles: [...s.titles],
+    bond: bondOf(s),
+    losses: s.losses.length,
+  };
+  const add = (arr: string[], items: string[]) => {
+    for (const i of items) if (!arr.includes(i)) arr.push(i);
+  };
+  add(data.codex.titles, s.titlesEver);
+  add(data.codex.endings, [rec.ending]);
+  add(data.codex.events, s.seen);
+  add(data.codex.contractors, [rec.contractor]);
+  data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
+  return rec;
+}
+
+export function load(): SaveData {
+  try {
+    const text = localStorage.getItem(KEY);
+    return text ? migrate(JSON.parse(text)) : defaults();
+  } catch {
+    return defaults(); // 손상된 JSON, 저장소 접근 불가(사생활 모드 등)
+  }
+}
+
+export function save(data: SaveData) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch {
+    // 용량 초과·접근 불가: 게임은 계속 진행, 저장만 건너뜀
+  }
+}

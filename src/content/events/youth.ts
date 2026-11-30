@@ -1,0 +1,138 @@
+import type { EventDef } from '../../engine/types';
+
+const HINT = '이 선택은 마음에 흔적을 남긴다';
+
+export const youth: EventDef[] = [
+  {
+    id: 'y_appraisal',
+    stage: 'youth',
+    forced: true,
+    text:
+      '계약 감정식 날, 계약소의 감정관은 {name}의 손목에 차가운 은침을 꽂았다. 피 한 방울이 유리판 위에서 천천히 모양을 바꾸었다.\n\n' +
+      '감정관이 등급을 읽어 내렸다. "{grade}." 장내의 시선이 한꺼번에 {name}에게 쏠렸다.\n\n' +
+      '감정식이 끝나면, 모두가 갈 길을 정해야 했다.',
+    choices: [
+      {
+        text: '계약소의 견습 감정관이 되겠다',
+        effects: { traits: { ambition: 5, suspicion: 4 }, district: 'registry', flags: ['path_registry'] },
+        result: '감정관은 피 묻은 유리판을 닦으며 말했다. "여기선 남의 계약을 읽는 법을 배우게 될 거다. 네 것도 포함해서."',
+      },
+      {
+        text: '골목으로 돌아가 스스로 살 길을 찾겠다',
+        effects: { traits: { impulse: 5, cold: 3 }, district: 'ash', flags: ['path_alley'] },
+        result: '등 뒤에서 누군가 혀를 찼다. {contractor:은} 즐거워 보였다.',
+      },
+      {
+        text: '가족 곁에 남겠다',
+        hint: HINT,
+        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['path_family'] },
+        result: '어머니는 아무것도 묻지 않고 {name}의 손을 잡았다. 그 손이 생각보다 작았다.',
+      },
+    ],
+  },
+  {
+    id: 'y_friend_report',
+    stage: 'youth',
+    text:
+      '함께 자란 친구가 해약파의 전단을 품에 숨기고 다닌다는 소문이 계약소에 새어 들어갔다.\n\n' +
+      '감찰관이 {name}에게 물었다. "너는 아는 게 있나?"',
+    choices: [
+      {
+        text: '모른 척한다',
+        effects: { traits: { cold: 8 }, affinity: 8 },
+        result: '친구는 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
+      },
+      {
+        text: '명령한다. "친구를 지켜라."',
+        effects: { traits: { compassion: 5, devotion: 5 }, flags: ['friend_saved'] },
+        result: '감찰관의 장부에서 친구의 이름이 사라졌다. 처음부터 없었던 것처럼.',
+        lastWord: {
+          twisted: { traits: { compassion: 5, cold: 5 }, flags: ['friend_saved', 'friend_forgot'], toll: 5, lose: '친구의 기억 속 자신' },
+          twistedResult:
+            '친구는 무사했다. 다만 다음 날, 친구는 {name:을} 처음 보는 사람처럼 바라보았다. 지켜달라고 했지, 기억해달라고는 하지 않았으니까.',
+        },
+      },
+      {
+        text: '친구를 감싼다',
+        hint: HINT,
+        effects: { traits: { compassion: 6, devotion: 5 }, flags: ['inspector_watch'] },
+        result: '감찰관은 장부에 무언가를 적었다. {name}의 이름 옆에 작은 표시 하나가 생겼다.',
+      },
+      {
+        text: '친구를 밀고한다',
+        effects: { traits: { cold: 5, ambition: 6 }, flags: ['informer'] },
+        result: '계약소는 정직한 아이에게 은화 세 닢을 주었다. 은화는 생각보다 가벼웠다.',
+      },
+    ],
+  },
+  {
+    id: 'y_lamplighter',
+    stage: 'youth',
+    text:
+      '골목의 등불지기와 자주 눈이 마주쳤다. 그 사람이 등불을 켤 때마다 {name:은} 걸음을 늦췄다.\n\n' +
+      '나중에는 그 사람의 얼굴조차 흐릿해진다. 걸음을 늦췄다는 것만 오래 남는다.',
+    choices: [
+      {
+        text: '말을 건다',
+        hint: HINT,
+        effects: { traits: { impulse: 4, devotion: 6 }, flags: ['lover'] },
+        result: '그 사람은 웃으며 등불 하나를 더 켜주었다. {contractor:은} 그 불빛을 오래 바라보았다. 값을 매기듯이.',
+      },
+      {
+        text: '그냥 지나친다',
+        effects: { traits: { suspicion: 4, cold: 4 } },
+        result: '등불은 매일 밤 켜졌고, {name:은} 매일 밤 지나쳤다.',
+      },
+    ],
+  },
+  {
+    id: 'y_brawl',
+    stage: 'youth',
+    text: '재의 골목에서 시비가 붙었다. 상대의 그림자가 바닥에서 일어나 이빨을 드러냈다.',
+    choices: [
+      {
+        text: '맞선다',
+        effects: { traits: { impulse: 7, ambition: 3 } },
+        result: '피를 흘린 쪽은 둘 다였다. 다만 {contractor:은} 상대의 그림자를 조금 뜯어먹었다.',
+      },
+      {
+        text: '물러선다',
+        effects: { traits: { cold: 3, suspicion: 4 } },
+        result: '등 뒤에서 웃음소리가 들렸다. {name:은} 그 목소리들을 하나하나 기억해두었다.',
+      },
+    ],
+  },
+  {
+    id: 'y_ash_market',
+    stage: 'youth',
+    text:
+      '재의 골목 뒷시장에서 누군가 유리병을 흔들었다. 병 안에는 남의 계약체 조각이 갇혀 반짝였다.\n\n' +
+      '"한 모금이면 등급이 오른다." 조각은, 가만히 들으면 울고 있었다.',
+    choices: [
+      {
+        text: '산다',
+        effects: { traits: { ambition: 6 }, toll: 3, affinity: 3 },
+        result: '쓴맛이 혀끝에서 오래 맴돌았다. {contractor:은} 낯선 조각을 씹어 삼켰다.',
+      },
+      {
+        text: '훔쳐 달아난다',
+        effects: { traits: { impulse: 7 } },
+        result: '골목 세 개를 지나서야 숨이 돌아왔다. 병은 손안에서 따뜻했다.',
+      },
+      {
+        text: '병을 깨뜨려 조각을 풀어준다',
+        hint: '이 선택은 마음에 흔적을 남긴다',
+        effects: { traits: { compassion: 6, impulse: 3 } },
+        result: '조각은 연기처럼 흩어졌다. 상인의 욕설이 골목 끝까지 따라왔다.',
+      },
+    ],
+  },
+  {
+    id: 'y_other_name',
+    stage: 'youth',
+    text:
+      '처음으로 {contractor:이} 이름을 불렀다. {name}의 이름이 아니었다.\n\n' +
+      '오래전, 다른 누군가의 이름이었다.',
+    effects: { traits: { suspicion: 3, devotion: 3 } },
+  },
+];

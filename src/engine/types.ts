@@ -1,0 +1,153 @@
+// 모든 스키마 타입. 콘텐츠 파일(src/content)은 이 타입을 따른다.
+
+export type TraitId = 'cold' | 'compassion' | 'ambition' | 'suspicion' | 'impulse' | 'devotion';
+export type Traits = Record<TraitId, number>; // 0~100
+export type Tier = 0 | 1 | 2 | 3; // <25 / <50 / <75 / ≥75
+export type Stage = 'childhood' | 'youth' | 'youngAdult' | 'midlife' | 'elder';
+export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hungry';
+export type District = 'gilded' | 'registry' | 'ash' | 'well';
+/** 계약체 → 동반자 → 공범 → 지배자(내가 쥠) / 피지배자(그것이 쥠) */
+export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
+export type EndingId = 'settlement' | 'dominion' | 'fusion' | 'severance' | 'inheritance';
+export type TreasureId = 'family' | 'friend' | 'memory' | 'senses' | 'freedom' | 'name';
+
+/** 등장 조건. 적힌 항목을 모두 만족해야 한다. any는 그중 하나만 만족하면 된다. */
+export interface Condition {
+  tierMin?: Partial<Record<TraitId, Tier>>;
+  tierMax?: Partial<Record<TraitId, Tier>>;
+  kind?: ContractorKind[];
+  district?: District[];
+  flags?: string[]; // 전부 보유
+  notFlags?: string[]; // 하나도 없음
+  titles?: string[]; // 하나라도 보유
+  notTitles?: string[];
+  bond?: BondStage[];
+  treasure?: TreasureId[];
+  affinityMin?: number;
+  dominanceMin?: number;
+  dominanceMax?: number;
+  tollMin?: number;
+  lastWordsMin?: number; // 남은 횟수
+  lastWordsUsedMin?: number; // 쓴 횟수
+  ageMin?: number;
+  ageMax?: number;
+  any?: Condition[];
+}
+
+export interface Effects {
+  traits?: Partial<Traits>; // 변화량. 반대 성향 상쇄·친화도 변화는 엔진이 자동 적용
+  affinity?: number;
+  dominance?: number;
+  toll?: number; // 치른 대가. 100이면 조기 정산
+  lose?: string; // 잃은 것 목록에 추가
+  treasure?: TreasureId; // 가장 아끼는 것 지정
+  lastWords?: number; // -1 = 마지막 한마디 소모 (취중 등)
+  flags?: string[];
+  unflags?: string[];
+  district?: District;
+  ending?: EndingId;
+  death?: boolean; // 조기 사망 → 정산
+}
+
+export interface ChoiceDef {
+  text: string;
+  hint?: string; // 모호한 힌트만. 수치 금지
+  when?: Condition;
+  effects?: Effects;
+  result?: string;
+  next?: string;
+  /** 마지막 한마디 선택지. 남은 횟수가 있을 때만 보이고, 일정 확률로 twisted가 대신 적용된다 */
+  lastWord?: { twisted: Effects; twistedResult: string };
+}
+
+export interface EventDef {
+  id: string;
+  stage: Stage | Stage[];
+  when?: Condition;
+  weight?: number; // 기본 10
+  weightMods?: { when: Condition; x: number }[];
+  forced?: boolean; // 조건 충족 시 추첨 없이 먼저 발생
+  /** {name} {contractor} {district} {grade} {treasure}. 조사: {name:이} → "엘린이"/"테오가" */
+  text: string;
+  effects?: Effects; // 선택지가 없을 때 적용
+  choices?: ChoiceDef[];
+  next?: string; // 연쇄
+}
+
+export interface FillerDef {
+  stage?: Stage | Stage[];
+  when?: Condition;
+  text: string;
+}
+
+export interface TitleRule {
+  min?: Partial<Traits>; // 모두 이상
+  allBelow?: number; // 모든 성향이 미만
+  countAbove?: [threshold: number, count: number]; // threshold 초과인 성향이 count개 이상
+  fromStage?: number; // 이 단계(index)부터 판정
+}
+export interface TitleDef {
+  id: string;
+  name: string;
+  desc: string;
+  group: 'special' | 'single' | 'combo';
+  rule: TitleRule;
+  hidden?: boolean; // 도감에서 "???"
+}
+
+export interface EndingDef {
+  name: string;
+  choiceText: string;
+  when?: Condition;
+  text: string;
+}
+
+export interface TierChange {
+  trait: TraitId;
+  from: Tier;
+  to: Tier;
+}
+
+export type LogKind = 'stage' | 'event' | 'choice' | 'result' | 'voice' | 'change' | 'title' | 'filler' | 'ending';
+export interface LogEntry {
+  age: number;
+  kind: LogKind;
+  text: string;
+}
+
+export interface LifeState {
+  seed: number;
+  rng: number;
+  name: string;
+  age: number;
+  stageIndex: number;
+  slot: number;
+  fillerDue: number;
+  traits: Traits;
+  contractor: { kind: ContractorKind; grade: number };
+  district: District;
+  treasure: TreasureId | null;
+  titles: string[];
+  titlesEver: string[];
+  affinity: number; // 0~100
+  dominance: number; // -100~100
+  lastWords: number; // 남은 횟수
+  twists: number; // 뒤틀린 횟수
+  toll: number; // 0~100
+  losses: string[];
+  flags: string[];
+  seen: string[];
+  pendingNext: string | null;
+  awaiting: string | null; // 선택을 기다리는 이벤트 id
+  exhausted: number; // 후보가 없어 filler로 때운 슬롯 수
+  log: LogEntry[];
+  ending: EndingId | null;
+}
+
+export type StepResult = 'continue' | 'choice' | 'ending';
+export interface VisibleChoice {
+  index: number; // 원래 choices 배열의 인덱스
+  text: string;
+  hint?: string;
+  lastWord?: boolean;
+}

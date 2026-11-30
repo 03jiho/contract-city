@@ -1,0 +1,54 @@
+// 밸런스 계수. 숫자 조정은 여기서만. 바꾼 뒤에는 npm run sim 으로 분포를 확인할 것.
+import type { District, Stage, TraitId } from '../engine/types';
+
+export const BALANCE = {
+  /** [a, b, k]: a가 오르면 b가 (상승량 × k)만큼, b가 오르면 a가 깎인다 */
+  opposites: [
+    ['cold', 'compassion', 0.3],
+    ['suspicion', 'devotion', 0.3],
+    ['impulse', 'cold', 0.2],
+  ] as [TraitId, TraitId, number][],
+  startTrait: [10, 35] as [number, number],
+  /** 모든 성향 변화량에 곱하는 배율. 이벤트 수가 늘면 낮출 것 */
+  traitGain: 2,
+  /** 계약 등급 1~5 출현 가중치 */
+  gradeWeights: [30, 30, 20, 13, 7],
+  /** 등급별 태어나는 구역 */
+  districtByGrade: ['well', 'ash', 'registry', 'gilded', 'gilded'] as District[],
+  /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
+  fillersBetween: [0, 2] as [number, number],
+
+  // 칭호
+  maxTitles: 2,
+  titleSlack: 5, // 가진 칭호는 기준 -5 아래로 떨어져야 잃는다
+  titleHeldBonus: 10, // 정렬 시 이미 가진 칭호 우대 (같은 그룹 내 깜빡임 방지)
+
+  // 친화도·관계
+  startAffinity: 15,
+  affinityK: 0.6, // 성향 변화량 × 선호 가중치 × K
+  bondThresholds: [30, 60, 85] as [number, number, number], // 동반자 / 공범 / 지배·피지배
+  voiceThreshold: 4, // 한 번에 친화도가 이만큼 움직이면 계약체가 한마디 할 수 있다
+  voiceChance: 0.6,
+
+  // 마지막 한마디
+  lastWords: 3,
+  lastWordDominance: 15, // 쓸 때마다 주도권 +
+  twistBase: 0.35, // 뒤틀릴 확률 = base - 친화도 × perAffinity + 계약체 보정
+  twistPerAffinity: 0.003,
+
+  // 대가
+  /** 단계에 들어설 때 치르는 대가 (index = 단계). 등급이 높을수록 많이 걷힌다 */
+  stageToll: [0, 6, 10, 14, 8],
+  gradeTollBase: 0.6,
+  gradeTollStep: 0.2, // 배율 = base + step × 등급 (3등급 = 1.2배)
+  treasureTakenAt: 50, // 대가가 이만큼 쌓이면 가장 아끼는 것이 걷힌다
+  abandonedTollMult: 0.5,
+};
+
+export const STAGES: { id: Stage; name: string; ageMin: number; ageMax: number; slots: number }[] = [
+  { id: 'childhood', name: '유년기', ageMin: 0, ageMax: 12, slots: 4 },
+  { id: 'youth', name: '소년기', ageMin: 13, ageMax: 19, slots: 5 },
+  { id: 'youngAdult', name: '청년기', ageMin: 20, ageMax: 34, slots: 4 },
+  { id: 'midlife', name: '장년기', ageMin: 35, ageMax: 54, slots: 4 },
+  { id: 'elder', name: '노년기', ageMin: 55, ageMax: 80, slots: 3 },
+];

@@ -1,0 +1,130 @@
+// 계약체.
+//   prefers  = 친화도 가중치 (+ 좋아함 / - 싫어함)
+//   twistMod = 마지막 한마디 뒤틀림 확률 보정
+//   lines    = 대사. approve/disapprove는 친화도가 크게 움직일 때, byBond는 관계가 바뀔 때,
+//              byTitle은 그 칭호를 얻을 때 랜덤으로 하나 나온다. {name} 등 치환 가능.
+import type { BondStage, ContractorKind, TraitId } from '../engine/types';
+
+export interface ContractorDef {
+  name: string;
+  nature: string;
+  gives: string;
+  takes: string;
+  prefers: Partial<Record<TraitId, number>>;
+  twistMod: number;
+  lines: {
+    approve: string[];
+    disapprove: string[];
+    byBond: Partial<Record<BondStage, string[]>>;
+    byTitle: Partial<Record<string, string[]>>;
+  };
+}
+
+export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
+  demon: {
+    name: '악마', nature: '거래에 정직하고 잔혹하다', gives: '욕망의 성취', takes: '감정과 관계',
+    prefers: { ambition: 1, cold: 1, compassion: -0.5 },
+    twistMod: -0.15, // 거래에 정직하다
+    lines: {
+      approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
+      disapprove: ['"손해 보는 장사를 하는군."', '"동정은 값이 비싸다. 청구서는 내가 쓴다."', '"실망이다. 아주 조금."'],
+      byBond: {
+        companion: ['"슬슬 네 욕심의 모양이 보인다."'],
+        accomplice: ['"우린 같은 장부에 이름을 올렸다."'],
+        master: ['"…명령해라. 이번만은 듣지."'],
+        mastered: ['"이제 네 욕망이 곧 내 욕망이다."'],
+      },
+      byTitle: {
+        colorless: ['"아무것도 원하지 않는 자와는 거래할 수 없다."'],
+        crownless: ['"그래. 왕관 따위 없어도 된다."'],
+        hollow: ['"텅 빈 자리는 내가 채워주마."'],
+        saint_vessel: ['"성자라. 성자의 값은 언제나 제일 비싸지."'],
+        flame_ambition: ['"타올라라. 재는 내가 치우마."'],
+      },
+    },
+  },
+  wraith: {
+    name: '망령', nature: '집착하며 곁을 떠나지 않는다', gives: '기억과 통찰', takes: '시간과 수명',
+    prefers: { devotion: 1, suspicion: 1, impulse: -0.5 },
+    twistMod: 0,
+    lines: {
+      approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
+      disapprove: ['"왜 떠나려 하지?"', '"잊으려는 거냐. 나는 잊지 않는다."', '"그 선택은 오래 남을 거다. 내가 남길 테니."'],
+      byBond: {
+        companion: ['"곁에 있어. 늘 그랬듯이."'],
+        accomplice: ['"너의 밤과 나의 밤이 구분되지 않는다."'],
+        master: ['"…네가 원한다면 사라져주마. 원하지 않겠지."'],
+        mastered: ['"이제 우리는 같은 무덤을 쓰게 될 거다."'],
+      },
+      byTitle: {
+        colorless: ['"…너는 누구였지?"'],
+        nameless_offering: ['"이름 따위 필요 없어. 내가 너를 부르니까."'],
+        lonely_believer: ['"아무도 믿지 마. 나만 빼고."'],
+        blind_watch: ['"그래, 모두를 의심해. 나는 이미 죽었으니 상관없지."'],
+      },
+    },
+  },
+  spirit: {
+    name: '정령', nature: '무심하고 선악을 모른다', gives: '신체 능력', takes: '감각',
+    prefers: { impulse: 1, cold: 0.5, suspicion: -0.5 },
+    twistMod: 0.05,
+    lines: {
+      approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
+      disapprove: ['"지루하다."', '"무거운 것은 싫다."', '"……."'],
+      byBond: {
+        companion: ['"너의 몸은 쓸 만하다."'],
+        accomplice: ['"네 심장 소리에 맞춰 나도 뛴다."'],
+        master: ['"이상하다. 네가 원하는 쪽으로 바람이 분다."'],
+        mastered: ['"이제 네 손끝까지 내 것이다."'],
+      },
+      byTitle: {
+        colorless: ['"바람 없는 날 같다."'],
+        calamity_spark: ['"불이다! 더, 더."'],
+        gambler_throne: ['"던져. 굴러가는 건 다 좋다."'],
+      },
+    },
+  },
+  godRemnant: {
+    name: '신의 잔재', nature: '숭배를 원한다', gives: '기적', takes: '자유의지',
+    prefers: { devotion: 1, compassion: 0.5, suspicion: -1 },
+    twistMod: 0.1,
+    lines: {
+      approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
+      disapprove: ['"의심은 신성모독이다."', '"무엄하다."', '"너의 기도가 들리지 않는다."'],
+      byBond: {
+        companion: ['"너는 나의 마지막 신도다."'],
+        accomplice: ['"우리가 함께 기적을 썼다."'],
+        master: ['"…신이 무릎을 꿇다니."'],
+        mastered: ['"이제 너의 의지는 나의 뜻이다."'],
+      },
+      byTitle: {
+        colorless: ['"기도 없는 자에게 줄 기적은 없다."'],
+        saint_vessel: ['"성자여. 드디어."'],
+        blind_watch: ['"눈먼 자여. 너는 끝내 나를 보지 못하는구나."'],
+        well_guardian: ['"우물의 바닥까지 너의 기도가 닿는다."'],
+      },
+    },
+  },
+  hungry: {
+    name: '굶주린 것', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
+    prefers: { ambition: 0.5, impulse: 0.5, cold: 0.5, devotion: 0.5 },
+    twistMod: 0.3,
+    lines: {
+      approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],
+      disapprove: ['"배고파."', '"그건 못 먹어."', '(낮게 으르렁거리는 소리)'],
+      byBond: {
+        companion: ['"너는 내 그릇이야."'],
+        accomplice: ['"같이 먹자."'],
+        master: ['"…안 먹을게. 아직은."'],
+        mastered: ['"너는 이미 반쯤 먹혔어."'],
+      },
+      byTitle: {
+        colorless: ['"먹을 게 없네."'],
+        unknown: ['"그게 뭐든, 먹고 싶어."'],
+        hollow: ['"속이 비었네. 내가 들어가 살아도 되겠다."'],
+      },
+    },
+  },
+};
+
+export const GRADE_NAMES = ['최하등급', '하등급', '중등급', '상등급', '특등급'];

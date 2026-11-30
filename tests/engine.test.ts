@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { choose, fill, josa, newLife, runToEnd, step, visibleChoices } from '../src/engine/life';
+import { evaluateTitles } from '../src/engine/titles';
+import { applyTraits, tierOf } from '../src/engine/traits';
+import type { Traits } from '../src/engine/types';
+
+const flat = (v: number): Traits => ({ cold: v, compassion: v, ambition: v, suspicion: v, impulse: v, devotion: v });
+
+describe('traits', () => {
+  it('단계 경계 24/25, 49/50, 74/75', () => {
+    expect([24, 25, 49, 50, 74, 75, 100].map(tierOf)).toEqual([0, 1, 1, 2, 2, 3, 3]);
+  });
+
+  it('반대 성향 상쇄: 냉정이 오르면 연민·충동이 깎인다', () => {
+    const t = flat(50);
+    applyTraits(t, { cold: 10 });
+    expect(t.cold).toBe(60);
+    expect(t.compassion).toBeCloseTo(47);
+    expect(t.impulse).toBeCloseTo(48);
+    expect(t.ambition).toBe(50);
+  });
+
+  it('단계 변화를 보고하고 0~100으로 자른다', () => {
+    const t = flat(70);
+    const changes = applyTraits(t, { cold: 50 });
+    expect(t.cold).toBe(100);
+    expect(changes).toContainEqual({ trait: 'cold', from: 2, to: 3 });
+  });
+});
+
+describe('josa', () => {
+  it('받침에 맞는 조사', () => {
+    expect(josa('엘린', '이')).toBe('엘린이');
+    expect(josa('테오', '이')).toBe('테오가');
+    expect(josa('악마', '은')).toBe('악마는');
+    expect(josa('굶주린 것', '을')).toBe('굶주린 것을');
+    expect(josa('하넬', '으로')).toBe('하넬로');
+  });
+});
+
+describe('life', () => {
+  it('같은 시드 = 같은 인생', () => {
+    const a = runToEnd(newLife(42), (c) => c[0].index);
+    const b = runToEnd(newLife(42), (c) => c[0].index);
+    expect(a.log).toEqual(b.log);
+    expect(a.traits).toEqual(b.traits);
+  });
+
+  it('500개 시드 모두 엔딩에 도달하고 치환 누락이 없다', () => {
+    for (let seed = 1; seed <= 500; seed++) {
+      const s = runToEnd(newLife(seed), (c, st) => c[(st.seen.length + seed) % c.length].index);
+      expect(s.ending).toBeTruthy();
+      expect(s.log.some((e) => /\{\w+/.test(e.text))).toBe(false);
+      expect(s.toll).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it('마지막 한마디: 남은 횟수가 0이면 선택지가 사라지고, 음수가 되지 않는다', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = runToEnd(newLife(seed), (c) => (c.find((x) => x.lastWord) ?? c[0]).index);
+      expect(s.lastWords).toBeGreaterThanOrEqual(0);
+      expect(s.twists).toBeLessThanOrEqual(3 - s.lastWords);
+    }
+  });
+});
+
+describe('이름이 지워지는 이벤트', () => {
+  it('헌신 75 이상이면 강제로 발생하고, 받아들이면 이름이 지워진다', () => {
+    const s = newLife(5);
+    s.stageIndex = 1;
+    s.age = 13;
+    s.traits.devotion = 90;
+    for (let i = 0; i < 30 && !s.flags.includes('name_erased'); i++) {
+      const r = step(s);
+      if (r === 'choice') choose(s, visibleChoices(s)[0].index);
+    }
+    expect(s.seen).toContain('x_name_erased');
+    expect(fill(s, '{name:은}')).toBe('이름 없는 자는');
+    expect(s.losses).toContain('이름');
+  });
+});
+
+describe('titles', () => {
+  const at = (stageIndex: number, traits: Traits) => {
+    const s = newLife(1);
+    s.stageIndex = stageIndex;
+    s.traits = traits;
+    return s;
+  };
+
+  it('최대 2개, 단일이 조합보다 우선', () => {
+    const s = at(3, { cold: 80, ambition: 60, suspicion: 55, compassion: 10, impulse: 10, devotion: 10 });
+    evaluateTitles(s);
+    expect(s.titles).toEqual(['hollow', 'crownless']);
+  });
+
+  it('이력 현상: 기준 -5까지는 유지, 그 아래로 떨어지면 잃는다', () => {
+    const s = at(3, { cold: 80, ambition: 10, suspicion: 10, compassion: 10, impulse: 10, devotion: 10 });
+    evaluateTitles(s);
+    s.traits.cold = 71;
+    evaluateTitles(s);
+    expect(s.titles).toContain('hollow');
+    s.traits.cold = 69;
+    const { lost } = evaluateTitles(s);
+    expect(lost.map((t) => t.id)).toContain('hollow');
+    expect(s.titlesEver).toContain('hollow');
+  });
+
+  it('무색은 청년기(단계 2)부터 판정', () => {
+    const young = at(1, flat(30));
+    evaluateTitles(young);
+    expect(young.titles).toEqual([]);
+    const s = at(2, flat(30));
+    evaluateTitles(s);
+    expect(s.titles).toEqual(['colorless']);
+  });
+});

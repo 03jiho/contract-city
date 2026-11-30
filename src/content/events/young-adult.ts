@@ -1,0 +1,120 @@
+import type { EventDef } from '../../engine/types';
+
+const HINT = '이 선택은 마음에 흔적을 남긴다';
+
+export const youngAdult: EventDef[] = [
+  {
+    id: 'ya_drunk_word',
+    stage: ['youth', 'youngAdult', 'midlife'],
+    when: { tierMin: { impulse: 2 }, lastWordsMin: 1, ageMin: 17 },
+    weight: 25,
+    text:
+      '취한 밤이었다. {name:은} 웃으며 허공에 대고 무언가를 명령했다.\n\n' +
+      '다음 날 아침, 골목의 등불이 모두 꺼져 있었다. {contractor:은} 마지막 한마디 하나를 정성스럽게 접어 품에 넣었다.',
+    effects: { lastWords: -1, dominance: -5, traits: { impulse: 4 } },
+  },
+  {
+    id: 'ya_collector',
+    stage: 'youngAdult',
+    text:
+      '계약소의 징수관이 찾아왔다. 정해진 날보다 일찍.\n\n' +
+      '"올해 몫입니다." 징수관은 {name}의 그림자를 한 뼘 잘라 갔다.',
+    effects: { traits: { cold: 3 }, toll: 8, lose: '그림자 한 뼘' },
+  },
+  {
+    id: 'ya_factions',
+    stage: 'youngAdult',
+    text:
+      '스무 살이 넘자, 서로 다른 사람들이 {name}의 문을 두드렸다.\n\n' +
+      '계약소의 감찰관은 질서를, 해약파의 전도사는 자유를, 포식자 길드의 중개인은 남의 계약체를 약속했다.',
+    choices: [
+      {
+        text: '감찰관의 손을 잡는다',
+        effects: { traits: { cold: 4, ambition: 4 }, flags: ['faction_inspectors'] },
+        result: '은빛 휘장을 받던 날, {contractor:은} 처음으로 고개를 숙이는 시늉을 했다.',
+      },
+      {
+        text: '해약파의 집회에 나간다',
+        hint: HINT,
+        effects: { traits: { suspicion: 6, impulse: 3 }, flags: ['faction_severance'] },
+        result: '집회가 열리는 지하실에서는 아무도 자기 그림자를 보지 않았다.',
+      },
+      {
+        text: '포식자 길드와 거래한다',
+        effects: { traits: { ambition: 7, cold: 3 }, flags: ['faction_predators'] },
+        result: '중개인은 {contractor}의 크기를 손뼘으로 재더니, 만족스럽게 웃었다.',
+      },
+      {
+        text: '누구의 편에도 서지 않는다',
+        effects: { traits: { suspicion: 3, cold: 3 } },
+        result: '혼자 걷는 길은 조용했다. 조용해서, {contractor}의 숨소리가 더 잘 들렸다.',
+      },
+    ],
+  },
+  {
+    id: 'ya_adoption',
+    stage: 'youngAdult',
+    weightMods: [{ when: { tierMin: { ambition: 2 } }, x: 3 }],
+    text:
+      '금빛 회랑의 한 가문이 {name:을} 양자로 들이겠다는 서신을 보냈다.\n\n' +
+      '조건은 하나였다. 낳아준 이들의 이름을 다시는 입에 올리지 말 것.',
+    choices: [
+      {
+        text: '서신에 서명한다',
+        effects: { traits: { ambition: 10, devotion: -5 }, district: 'gilded', flags: ['adopted'] },
+        result: '새 이름의 첫 글자를 쓰던 날, 어머니의 얼굴이 잠깐 떠올랐다가 사라졌다.',
+      },
+      {
+        text: '서신을 불태운다',
+        hint: HINT,
+        effects: { traits: { devotion: 6, compassion: 3 } },
+        result: '재가 된 서신은 가벼웠다. 거절한 것들이 언제나 그렇듯이.',
+      },
+    ],
+  },
+  {
+    id: 'ya_partner',
+    stage: 'youngAdult',
+    text:
+      '{name}의 곁에 오래 머문 사람이 있었다. 그 사람이 어느 밤 물었다.\n\n' +
+      '"네 계약체까지 함께 짊어져도 괜찮을까."',
+    choices: [
+      {
+        text: '손을 잡는다',
+        hint: HINT,
+        effects: { traits: { devotion: 6, compassion: 3 }, flags: ['partner'] },
+        result: '그 사람의 손은 따뜻했다. {contractor:은} 그 온기를 오래 재어보았다.',
+      },
+      {
+        text: '"내 대가는 내가 치른다."',
+        effects: { traits: { ambition: 4, suspicion: 3 } },
+        result: '그 사람은 고개를 끄덕이고 떠났다. 문이 닫히는 소리가 생각보다 오래 울렸다.',
+      },
+      {
+        text: '{contractor}에게 대신 묻는다',
+        effects: { affinity: 6, dominance: -5, traits: { impulse: 3 } },
+        result: '{contractor:은} 대답 대신 웃었다. 그 웃음의 의미를 {name:은} 몇 년 뒤에야 알았다.',
+      },
+    ],
+  },
+  {
+    id: 'ya_child',
+    stage: 'youngAdult',
+    text:
+      '{name}의 곁에 아이가 생겼다. 피를 나눈 아이인지 거둔 아이인지는 중요하지 않았다.\n\n' +
+      '{contractor:은} 아이를 처음 본 순간부터, 그 아이만 바라보았다.',
+    choices: [
+      {
+        text: '아이를 곁에 둔다',
+        hint: HINT,
+        effects: { traits: { devotion: 6, compassion: 4 }, flags: ['has_heir'] },
+        result: '아이는 {name}의 그림자를 밟으며 걸음마를 배웠다.',
+      },
+      {
+        text: '아이를 멀리 보낸다',
+        effects: { traits: { cold: 5, suspicion: 4 } },
+        result: '{contractor:은} 아이가 떠난 길을 오래 바라보았다. 아쉬워하는 것처럼.',
+      },
+    ],
+  },
+];

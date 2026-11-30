@@ -1,0 +1,30 @@
+import { BALANCE } from '../content/balance';
+import { bondOf } from './affinity';
+import { tierOf } from './traits';
+import type { Condition, LifeState, Tier, TraitId } from './types';
+
+const entries = (o: Partial<Record<TraitId, Tier>>) => Object.entries(o) as [TraitId, Tier][];
+
+export function matches(s: LifeState, c?: Condition): boolean {
+  if (!c) return true;
+  if (c.tierMin && entries(c.tierMin).some(([t, v]) => tierOf(s.traits[t]) < v)) return false;
+  if (c.tierMax && entries(c.tierMax).some(([t, v]) => tierOf(s.traits[t]) > v)) return false;
+  if (c.kind && !c.kind.includes(s.contractor.kind)) return false;
+  if (c.district && !c.district.includes(s.district)) return false;
+  if (c.flags?.some((f) => !s.flags.includes(f))) return false;
+  if (c.notFlags?.some((f) => s.flags.includes(f))) return false;
+  if (c.titles && !c.titles.some((t) => s.titles.includes(t))) return false;
+  if (c.notTitles?.some((t) => s.titles.includes(t))) return false;
+  if (c.bond && !c.bond.includes(bondOf(s))) return false;
+  if (c.treasure && (!s.treasure || !c.treasure.includes(s.treasure))) return false;
+  if (c.affinityMin != null && s.affinity < c.affinityMin) return false;
+  if (c.dominanceMin != null && s.dominance < c.dominanceMin) return false;
+  if (c.dominanceMax != null && s.dominance > c.dominanceMax) return false;
+  if (c.tollMin != null && s.toll < c.tollMin) return false;
+  if (c.lastWordsMin != null && s.lastWords < c.lastWordsMin) return false;
+  if (c.lastWordsUsedMin != null && BALANCE.lastWords - s.lastWords < c.lastWordsUsedMin) return false;
+  if (c.ageMin != null && s.age < c.ageMin) return false;
+  if (c.ageMax != null && s.age > c.ageMax) return false;
+  if (c.any && !c.any.some((sub) => matches(s, sub))) return false;
+  return true;
+}
