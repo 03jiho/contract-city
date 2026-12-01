@@ -163,6 +163,7 @@ export interface LifeState {
   past?: { name: string; contractor: ContractorKind; ending: EndingId }; // 지난 생 (다회차)
   usedFillers?: number[]; // 이번 생에 이미 쓴 분위기 문장
   parentId?: string; // 물려받은 생이면 부모 생애의 기록 id (계보용)
+  daily?: string; // 오늘의 운명으로 태어난 생이면 그 날짜
   family?: string; // content/families.ts id (이전 저장에는 없음)
   treasure: TreasureId | null;
   titles: string[];

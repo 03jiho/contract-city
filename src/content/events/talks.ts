@@ -10,7 +10,14 @@ export const talks: EventDef[] = [
     id: 'x_shadow_returns',
     stage: ['youth', 'youngAdult', 'midlife', 'elder'],
     forced: true,
-    when: { flags: ['abandoned', 'color_returned'] },
+    // 무색을 벗어난 뒤, 한 성향이 '깊음'(75)까지 차올라야 돌아온다 (그냥 벗어나는 것만으로는 너무 흔했다)
+    when: {
+      flags: ['abandoned', 'color_returned'],
+      any: [
+        { tierMin: { cold: 3 } }, { tierMin: { compassion: 3 } }, { tierMin: { ambition: 3 } },
+        { tierMin: { suspicion: 3 } }, { tierMin: { impulse: 3 } }, { tierMin: { devotion: 3 } },
+      ],
+    },
     spectacle: { art: 'void', tone: 'mystery', title: '그림자가 돌아왔다', sub: '버려진 계약의 문을 누군가 두드렸다' },
     text:
       '오랫동안 하나뿐이던 그림자 곁에, 어느 저녁 두 번째 그림자가 다시 섰다. 낯설 만큼 익숙한 모양이었다.\n\n' +

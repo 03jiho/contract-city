@@ -4,13 +4,14 @@ import { UI } from './content/strings';
 import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
 import { parseFate, registryNo } from './ui/endingCard';
-import { applyMotion, startGame } from './ui/game';
+import { applyFontScale, applyMotion, fontButton, startGame } from './ui/game';
 import { setMood, setVolumes, soundControl, startMusic } from './ui/sound';
-import { load, save } from './ui/storage';
+import { dailyDate, dailySeed, load, save } from './ui/storage';
 
 const app = document.getElementById('app')!;
 const data = load();
 applyMotion(data.settings.motion);
+applyFontScale(data.settings.fontScale);
 setVolumes(data.settings);
 // 배경음은 첫 클릭·키 입력 때 시작한다 (브라우저 자동재생 정책)
 const kick = () => {
@@ -34,8 +35,9 @@ function showTitle() {
   setMood('calm');
   const cover = el('div', 'cover');
   const sound = soundControl(data.settings, () => save(data));
-  sound.classList.add('cover-sound');
-  cover.append(sound);
+  const tools = el('div', 'cover-tools');
+  tools.append(fontButton(data.settings, () => save(data)), sound);
+  cover.append(tools);
 
   const main = el('section', 'cover-main');
   main.append(el('p', 'cover-label', UI.coverLabel));
@@ -81,6 +83,15 @@ function showTitle() {
     replay(seed);
   };
   form.append(fate);
+  // 오늘의 운명: 오늘(한국 날짜) 모두가 같은 출생으로 태어난다
+  const today = dailyDate();
+  const daily = el('div', 'daily');
+  const dailyBtn = el('button', 'btn daily-btn', UI.dailyStart(today));
+  dailyBtn.onclick = () => beginBirth(undefined, dailySeed(today), today);
+  daily.append(dailyBtn);
+  const doneToday = data.history.find((h) => h.daily === today);
+  daily.append(el('p', 'daily-note', doneToday ? UI.dailyDone(ENDINGS[doneToday.ending].name) : UI.dailyHint));
+  form.append(daily);
   main.append(form);
 
   const links = el('div', 'cover-links');
@@ -120,10 +131,11 @@ function showTitle() {
 }
 
 /** 다회차 정보를 담아 출생 연출을 시작한다 */
-function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number) {
+function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string) {
   const fragments = data.codex.endings.length - data.meta.fragmentsSpent;
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
     seed,
+    daily,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
     rerolls: fragments,
     onReroll: () => {

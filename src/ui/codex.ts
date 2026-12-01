@@ -9,7 +9,7 @@ import { josa } from '../engine/life';
 import type { ContractorKind, EndingId } from '../engine/types';
 import { familyOf } from '../content/families';
 import { cardPanel } from './endingCard';
-import type { LifeRecord, SaveData } from './storage';
+import { exportSave, importSave, type LifeRecord, type SaveData } from './storage';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -37,7 +37,14 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   const header = el('header', 'codex-header');
   const back = el('button', 'btn', UI.back);
   back.onclick = onBack;
-  header.append(el('h1', '', UI.codex), back);
+  // 기록 옮기기: 브라우저마다 따로 저장되므로 파일로 내보내고 다른 기기에서 불러온다
+  const exp = el('button', 'btn', UI.exportSave);
+  exp.onclick = () => exportSave(data);
+  const imp = el('button', 'btn', UI.importSave);
+  imp.onclick = () => importSave({ confirm: UI.importConfirm, invalid: UI.importInvalid }, () => location.reload());
+  const tools = el('div', 'codex-tools');
+  tools.append(exp, imp, back);
+  header.append(el('h1', '', UI.codex), tools);
   page.append(header);
 
   // 엔딩

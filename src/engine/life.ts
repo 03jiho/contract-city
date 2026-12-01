@@ -29,7 +29,7 @@ export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasur
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
-  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed',
+  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily',
 ];
 
 const JOSA: Record<string, [string, string]> = {

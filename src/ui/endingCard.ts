@@ -274,7 +274,7 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   for (const [label, fn, primary] of actions) btn(label, fn, primary);
   const fate = document.createElement('p');
   fate.className = 'fate-code';
-  fate.textContent = UI.fateLine(fateCode(Number(r.id)));
+  fate.textContent = UI.fateLine(fateCode(Number(r.id))) + (r.daily ? ` · ${UI.dailyLine(r.daily)}` : '');
   wrapEl.append(img, fate, row);
   return wrapEl;
 }

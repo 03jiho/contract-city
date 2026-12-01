@@ -35,6 +35,27 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
+/** 글자 크기: html 글자 크기를 바꾸면 rem으로 잰 글자와 여백이 함께 커진다 */
+const FONT_STEPS = [0.9, 1, 1.15, 1.3];
+export function applyFontScale(n: number) {
+  document.documentElement.style.setProperty('--fs', String(n || 1));
+}
+/** 누를 때마다 작게 → 보통 → 크게 → 아주 크게 */
+export function fontButton(settings: { fontScale: number }, onChange: () => void) {
+  const b = el('button', 'btn font-btn');
+  const label = () => (b.textContent = UI.fontLabel(UI.fontSizes[Math.max(0, FONT_STEPS.indexOf(settings.fontScale))] ?? UI.fontSizes[1]));
+  b.setAttribute('aria-label', UI.fontAria);
+  b.onclick = () => {
+    const i = FONT_STEPS.indexOf(settings.fontScale);
+    settings.fontScale = FONT_STEPS[(i + 1) % FONT_STEPS.length];
+    applyFontScale(settings.fontScale);
+    label();
+    onChange();
+  };
+  label();
+  return b;
+}
+
 export function applyMotion(on: boolean) {
   document.documentElement.classList.toggle('no-motion', !on);
 }
@@ -84,8 +105,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const numBtn = el('button', 'btn', UI.numbers);
   const motionBtn = el('button', 'btn', UI.motion);
   const soundBtn = soundControl(settings, () => save(data));
+  const fontBtn = fontButton(settings, () => save(data));
   const exitBtn = el('button', 'btn', UI.exit);
-  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, soundBtn, exitBtn);
+  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, fontBtn, soundBtn, exitBtn);
   top.append(ident, mini, ctrl, crisisBanner);
 
   const body = el('div', 'body');

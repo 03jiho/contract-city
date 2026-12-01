@@ -20,7 +20,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
-body { font-family: var(--sans); font-size: 15px; line-height: 1.6; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+html { font-size: calc(16px * var(--fs, 1)); }
+body { font-family: var(--sans); font-size: 0.9375rem; line-height: 1.6; word-break: keep-all; -webkit-font-smoothing: antialiased; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
@@ -594,3 +595,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .le-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.6rem; padding: 0.35rem 0; opacity: 0.6; }
 .le-name { font-family: var(--serif); font-size: 0.9rem; color: var(--dim); }
 .le-hint { font-family: var(--serif); font-style: italic; font-size: 0.85rem; color: var(--faint); }
+
+/* 휴대폰: 조작 버튼을 옆으로 숨기지 않고 두 줄로 */
+@media (max-width: 899px) {
+  .ctrl { flex-wrap: wrap; overflow: visible; }
+  .ctrl .btn { padding: 0.3rem 0.55rem; font-size: 0.78rem; }
+}
+/* 도감 기록 옮기기 · 표지 도구 · 오늘의 운명 */
+.codex-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+.cover-tools { position: fixed; top: 1rem; right: 1rem; z-index: 50; display: flex; gap: 0.4rem; align-items: start; }
+.cover-tools .cover-sound { position: static; }
+.daily { flex-basis: 100%; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed var(--rule-2); }
+.daily-btn { border-color: #6b5630; color: #f0d9a8; }
+.daily-btn:hover { border-color: #d7b06a; }
+.daily-note { margin: 0.45rem 0 0; font-size: 0.76rem; color: var(--faint); }

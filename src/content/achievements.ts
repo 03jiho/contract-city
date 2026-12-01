@@ -43,6 +43,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'collector', name: '장부 수집가', desc: '엔딩 여덟 가지를 본다.', hint: '정산의 날에 고를 수 있는 결말이 여럿이면, 매번 다른 것을 골라 보라.', test: ({ endingsSeen }) => endingsSeen.length >= 8 },
   { id: 'three_gen', name: '삼대', desc: '한 가문이 3대째 그림자를 물려받는다.', hint: '「물려준 그림자」로 끝낸 뒤 "아이로 이어 태어나기"를 두 번 이어 가라.', test: ({ lineageDepth }) => lineageDepth >= 3 },
   { id: 'same_fate', name: '같은 운명', desc: '운명 번호로 다시 태어나 생을 마친다.', hint: '엔딩 카드 아래의 운명 번호로 다시 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('replayed') },
+  { id: 'daily_fate', name: '오늘의 운명', desc: '오늘의 운명을 끝까지 산다.', hint: '표지의 "오늘의 운명"으로 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('daily') },
   { id: 'heard_wish', name: '천 년 만의 대답', desc: '계약체가 원하던 것을 끝내 듣는다.', hidden: true, hint: '어린 날 그것에게 원하는 것을 되물은 적이 있다면, 마지막 밤에 그 질문을 돌려주어라.', test: ({ s }) => s.flags.includes('heard_wish') },
   { id: 'seal_night', name: '봉인이 갈라지던 밤', desc: '첫 계약의 봉인이 갈라진 도시에서 살아남는다.', hidden: true, hint: '드물게, 첫 계약의 봉인이 갈라지는 생이 있다. 그 밤을 살아 넘겨라.', test: ({ s }) => s.flags.includes('crisis_over') },
   { id: 'the_end', name: '종언', desc: '세계를 끝낼 수 있는 것과 계약한다.', hidden: true, hint: '천 년에 한 번 붙는 규격 외의 그림자가 있다고 한다.', test: ({ s }) => s.contractor.kind === 'calamity' },

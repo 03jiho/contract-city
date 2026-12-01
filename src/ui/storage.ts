@@ -28,6 +28,7 @@ export interface LifeRecord {
   parentId?: string; // 이 생을 물려준 부모 생애의 id (계보)
   bondHistory?: [number, number, number][]; // 관계 그래프 (나이, 친밀, 주도권)
   achievements?: string[]; // 이 생에서 처음 얻은 업적
+  daily?: string; // 오늘의 운명으로 산 생이면 그 날짜 (YYYY-MM-DD)
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -47,6 +48,7 @@ export interface Settings {
   sound: boolean; // false = 음소거
   musicVolume: number; // 배경음 0~1
   sfxVolume: number; // 효과음 0~1
+  fontScale: number; // 글자 크기 배율 (0.9 / 1 / 1.15 / 1.3)
 }
 
 export interface SaveData {
@@ -69,6 +71,7 @@ const defaults = (): SaveData => ({
     sound: true,
     musicVolume: 0.5,
     sfxVolume: 0.8,
+    fontScale: 1,
   },
   current: null,
   codex: { titles: [], endings: [], events: [], contractors: [], achievements: [] },
@@ -112,6 +115,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     family: s.family,
     rankHistory: s.rankHistory ? [...s.rankHistory, [s.age, s.rank]] : undefined,
     parentId: s.parentId,
+    daily: s.daily,
     bondHistory: s.bondHistory ? [...s.bondHistory, [s.age, Math.round(s.affinity), Math.round(s.dominance)]] : undefined,
   };
   const add = (arr: string[], items: string[]) => {
@@ -142,10 +146,69 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
 export function load(): SaveData {
   try {
     const text = localStorage.getItem(KEY);
-    return text ? migrate(JSON.parse(text)) : defaults();
+    return text ? backfill(migrate(JSON.parse(text))) : defaults();
   } catch {
     return defaults(); // 손상된 JSON, 저장소 접근 불가(사생활 모드 등)
   }
+}
+
+/** 업적이 생기기 전에 쌓인 기록으로도 얻을 수 있는 업적은 불러올 때 채워 준다 */
+function backfill(data: SaveData): SaveData {
+  const got = data.codex.achievements;
+  const give = (id: string, ok: boolean) => ok && !got.includes(id) && got.push(id);
+  give('first_ledger', data.history.length > 0);
+  give('five_shadows', ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'].every((k) => data.codex.contractors.includes(k)));
+  give('collector', data.codex.endings.length >= 8);
+  return data;
+}
+
+/** 기록 내보내기: 저장 전체를 JSON 파일로 내려받는다 (다른 기기·브라우저로 옮길 때) */
+export function exportSave(data: SaveData) {
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `contract-city-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/**
+ * 기록 불러오기: 내보낸 파일을 골라 지금 기록을 덮어쓴다.
+ * 남이 보낸 파일일 수도 있으므로 크기·형식·버전을 확인하고, 덮어쓰기 전에 묻는다.
+ */
+export function importSave(messages: { confirm: (lives: number) => string; invalid: string }, onDone: () => void) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5_000_000) throw new Error('too large');
+      const raw = JSON.parse(await file.text()) as Partial<SaveData>;
+      if (!raw || typeof raw !== 'object' || raw.version !== VERSION || !Array.isArray(raw.history) || typeof raw.codex !== 'object') throw new Error('bad');
+      const data = backfill(migrate(raw));
+      if (!window.confirm(messages.confirm(data.history.length))) return;
+      save(data);
+      onDone();
+    } catch {
+      window.alert(messages.invalid);
+    }
+  };
+  input.click();
+}
+
+/** 오늘의 운명: 한국 날짜 기준으로 모두에게 같은 시드 */
+export function dailyDate(): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()); // YYYY-MM-DD
+}
+export function dailySeed(date: string): number {
+  let h = 0x811c9dc5; // FNV-1a
+  for (const ch of `contract-city:${date}`) {
+    h ^= ch.codePointAt(0)!;
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
 }
 
 export function save(data: SaveData) {

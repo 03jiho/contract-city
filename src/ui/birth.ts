@@ -26,6 +26,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 export interface BirthOpts {
   life?: NewLifeOpts;
   seed?: number; // 운명 번호로 태어날 때 (윤회의 조각은 쓸 수 없다)
+  daily?: string; // 오늘의 운명이면 그 날짜
   rerolls?: number; // 남은 윤회의 조각
   onReroll?: () => void; // 조각을 쓰고 다시 태어나기
 }
@@ -33,7 +34,10 @@ export interface BirthOpts {
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
   const seed = bo.seed ?? (Math.random() * 2 ** 32) >>> 0;
   const s = newLife(seed, undefined, bo.life);
-  if (bo.seed != null) s.flags.push('replayed'); // 운명 번호로 다시 태어난 생 (업적 '같은 운명')
+  if (bo.daily) {
+    s.flags.push('daily'); // 오늘의 운명 (업적 '오늘의 운명')
+    s.daily = bo.daily;
+  } else if (bo.seed != null) s.flags.push('replayed'); // 운명 번호로 다시 태어난 생 (업적 '같은 운명')
   const family = familyOf(s.family) ?? FAMILIES[s.district][0];
   const address = `${STREETS[s.district][seed % 3]} ${(seed % 47) + 3}번지`;
   const dateLine = `하이델력 ${1000 + (seed % 300)}년 · ${SEASONS[(seed >>> 3) % 4]}`;
