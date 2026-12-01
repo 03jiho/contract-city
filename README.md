@@ -1,69 +1,106 @@
 # 계약의 도시
 
-하이델에서 태어나는 모든 자는, 존재 하나와 계약한다.
-무작위로 태어나 자동으로 흘러가는 한 번뿐인 인생에 몇 번 개입하고, 엔딩을 기록하는 다크 판타지 텍스트 게임.
+> 하이델에서 태어나는 모든 자는, 존재 하나와 계약한다.
 
-정적 웹앱(서버 없음). Vite + TypeScript + 바닐라 DOM. 저장은 브라우저 localStorage.
+무작위로 태어나 저절로 흘러가는 **한 번뿐인 인생**에 몇 번 개입하고, 그 결말을 장부에 남기는 다크 판타지 텍스트 인생 게임입니다.
 
-## 실행
+### ▶ [지금 플레이하기 — contract-city.vercel.app](https://contract-city.vercel.app)
+
+설치 없이 브라우저에서 바로 플레이할 수 있고, 진행 상황은 브라우저에 자동으로 저장됩니다. 휴대폰에서도 됩니다.
+
+---
+
+## 어떤 게임인가
+
+천 년 전, 멸망을 피하려던 이들이 거래를 했습니다. 그 뒤로 이 도시에서 태어나는 아이는 모두 그림자가 둘입니다. 하나는 자기 것이고, 다른 하나는 **계약체**의 것입니다. 계약체는 평생 힘을 빌려주고, 그 대가로 가장 아끼는 것부터 걷어 갑니다.
+
+태어날 구역과 가문, 계약체, 재능은 고를 수 없습니다. 인생은 유년기부터 노년기까지 스스로 흘러가고, 당신은 갈림길에서만 선택합니다. 그 선택이 성향을 바꾸고, 성향이 계약체와의 관계와 칭호를 바꾸고, 결국 **정산의 날**에 어떤 결말을 고를 수 있는지를 정합니다.
+
+## 특징
+
+- **무작위 출생** — 빚의 우물부터 왕가까지 10단계 신분, 가문, 다섯 계약체(악마·망령·정령·신의 잔재·굶주린 것), 6단계 재능. 그리고 아주 드물게 세계를 끝낼 수 있는 규격 외의 그림자.
+- **혈서 세 줄** — 손바닥에 새겨진, 계약체도 거역할 수 없는 명령. 쓸 때마다 피의 대가가 커지고, 계약체의 성격에 따라 명령이 뒤틀리기도 합니다.
+- **성향과 트레이드오프** — 냉정·연민·야망·의심·충동·헌신. 선택지 아래에 무엇이 오르고(↑) 내리는지(↓) 보입니다.
+- **계약체와의 관계** — 친밀과 주도권, 다섯 단계의 관계(채무·동반자·공범·지배자·피지배자). 단계마다 계약체가 당신을 어떻게 보는지 묘사되고, 밤마다 마주 앉아 대화를 나누기도 합니다.
+- **122개의 사건** — 신분에 따른 불의와 정치, 이름 있는 친구·맞수·연인, 숨은 사건(봉인의 균열, 붉은 달), 버려진 계약과 돌아온 그림자.
+- **16가지 결말** — 정산의 날에 조건을 채운 결말만 고를 수 있고, 닿지 못한 결말은 힌트와 함께 흐리게 보입니다.
+- **수집과 다회차** — 칭호 20개, 업적 22개, 생애·관계 그래프가 그려진 엔딩 카드, 아이로 이어 태어나는 계보, 지난 생의 결말이 다음 생의 도시를 바꾸는 누적 세계.
+- **운명 번호** — 엔딩 카드의 번호를 넣으면 같은 출생으로 다시 태어날 수 있습니다. 친구와 같은 운명을 나눠 보세요.
+- **분위기** — 직접 그린 SVG 연출, 효과음과 배경음(볼륨 조절), 움직임 줄이기 설정.
+
+## 플레이 방법
+
+1. **태어나기**를 누르면 태어날 곳과 가문, 계약체가 정해집니다. 이름은 직접 지을 수 있습니다.
+2. 인생은 자동으로 흘러갑니다. 상단에서 일시정지(Space), 배속(1×–8×), 자동 결정을 조절할 수 있습니다.
+3. 선택지가 뜨면 숫자 키(1–9)나 클릭으로 고릅니다. **잠시 접기**(0)로 선택지 창을 내리면 지난 기록을 볼 수 있습니다.
+4. 붉은 테두리의 선택지는 **혈서**입니다. 평생 세 번뿐입니다.
+5. 노년기 끝, **정산의 날**에 결말을 고릅니다. 엔딩 카드는 이미지로 저장하거나 공유할 수 있습니다.
+
+## 직접 실행하기
+
+Node.js 22 이상이 필요합니다. 런타임 의존성은 없습니다.
 
 ```bash
+git clone https://github.com/03jiho/contract-city.git
+cd contract-city
 npm install
-npm run dev        # 개발 서버
-npm test           # 엔진 테스트
-npm run check      # 콘텐츠 검증 (id 중복, 깨진 next, 치환 변수 오타, 아무도 안 세우는 플래그)
-npm run sim        # 수천 판 자동 플레이 → 엔딩·칭호 분포, 고갈, 데드엔드 리포트
-npm run build      # 타입 검사 + dist/ 빌드
-npm run preview    # 빌드 결과 미리보기 (서비스 워커는 여기서만 동작)
-npm run icons      # public/ 아이콘 다시 생성
+npm run dev        # 개발 서버 (http://localhost:5173)
 ```
 
-## 폴더
-
-| 위치 | 내용 |
+| 명령 | 하는 일 |
 |---|---|
-| `src/content/` | **콘텐츠. 이벤트·칭호·엔딩·계약체·밸런스 — 보통은 여기만 고친다** |
-| `src/engine/` | 게임 로직 (DOM 없음, 브라우저와 Node가 공유) |
-| `src/ui/` | 화면, 저장, 엔딩 카드, 도감 |
-| `scripts/` | `check-content`, `simulate`, `make-icons` |
-| `PLAN.md` | 설계 문서 (스키마, 알고리즘, 마일스톤) |
+| `npm run dev` | 개발 서버 |
+| `npm test` | 엔진 테스트 (vitest) |
+| `npm run check` | 콘텐츠 검증: id 중복, 깨진 연결, 치환 변수 오타, 아무도 세우지 않는 플래그 |
+| `npm run sim` | 수천 판 자동 플레이 → 결말·칭호 분포, 이벤트 고갈, 막다른 진행 리포트 |
+| `npm run build` | 타입 검사 + `dist/` 빌드 |
+| `npm run preview` | 빌드 결과 미리보기 (서비스 워커는 여기서만 동작) |
+| `npm run deploy` | Vercel 프로덕션 배포 |
 
-## 이벤트 추가하기
+## 구조
 
-`src/content/events/` 중 맞는 단계 파일 배열에 객체 하나를 넣으면 끝. 코드는 건드리지 않는다.
+```
+src/
+  content/   콘텐츠 — 사건, 칭호, 결말, 계약체, 업적, 밸런스 (보통은 여기만 고친다)
+  engine/    게임 로직 — DOM 없음, 브라우저와 Node(테스트·시뮬레이션)가 같이 쓴다
+  ui/        화면, 출생 연출, 저장, 엔딩 카드, 도감, 소리
+scripts/     check-content · simulate · make-icons
+tests/       엔진 테스트
+PLAN.md      설계 문서 (스키마, 알고리즘, 마일스톤)
+```
+
+Vite + TypeScript + 바닐라 DOM으로 만든 정적 웹앱입니다. 서버가 없고, 그림과 소리는 모두 코드로 만듭니다(SVG, Web Audio).
+
+## 사건 추가하기
+
+`src/content/events/`의 알맞은 파일 배열에 객체 하나를 넣으면 됩니다. 코드는 건드리지 않습니다.
 
 ```ts
 {
-  id: 'm_new_event',            // 전체에서 유일
-  stage: 'midlife',             // 또는 ['youth', 'midlife']
-  when: { tierMin: { compassion: 2 } },   // 등장 조건 (생략 가능). 타입이 자동완성해준다
-  weight: 10,                   // 추첨 가중치 (기본 10)
+  id: 'm_new_event',                       // 전체에서 유일
+  stage: 'midlife',                        // 또는 ['youth', 'midlife']
+  when: { tierMin: { compassion: 2 } },    // 등장 조건 (생략 가능, 타입이 자동완성해 준다)
+  weight: 10,                              // 추첨 가중치 (기본 10)
   text: '{name:은} 무언가를 보았다. {contractor:이} 웃었다.',
   choices: [
-    { text: '다가간다', hint: '이 선택은 마음에 흔적을 남긴다',
-      effects: { traits: { compassion: 6 }, affinity: 4 }, result: '…' },
-    { text: '돌아선다', effects: { traits: { cold: 5 } } },
+    { text: '다가간다', effects: { traits: { compassion: 6, cold: -3 }, affinity: 4 }, result: '…' },
+    { text: '돌아선다', effects: { traits: { impulse: -4 } } },
   ],
 },
 ```
 
-- 치환: `{name}` `{contractor}` `{district}` `{grade}` `{treasure}`. 조사는 `{name:은}` `{contractor:이}`처럼 쓰면 받침에 맞춰 붙는다.
-- 선택지에 수치를 쓰지 않는다 (힌트에 숫자가 있으면 `npm run check`가 막는다).
-- 마지막 한마디 선택지: `lastWord: { twisted: {...}, twistedResult: '...' }`.
-- 추가한 뒤 `npm run check` → `npm run sim`으로 그 이벤트가 실제로 나오는지, 분포가 무너지지 않았는지 확인.
-
-숫자 조정(상쇄 계수, 성향 배율, 대가, 뒤틀림 확률 등)은 `src/content/balance.ts` 한 곳에 있다.
-
-## 배포
-
-빌드 결과는 `dist/` 폴더 하나다. 아무 정적 호스팅에 올리면 된다.
-
-**Cloudflare Pages**: 저장소 연결 → Framework preset `Vite` (또는 None) → Build command `npm run build` → Output directory `dist`.
-
-**Vercel**: 저장소 import → Framework `Vite` 자동 감지 → 그대로 Deploy.
-
-라우팅이 없는 단일 페이지라 별도 설정 파일은 필요 없다. Node 22 이상.
+- 치환: `{name}` `{contractor}` `{district}` `{family}` `{friend}` `{rival}` `{love}` 등. `{name:은}`처럼 쓰면 받침에 맞는 조사가 붙습니다.
+- 혈서 선택지: `lastWord: { twisted: {...}, twistedResult: '...' }`.
+- 추가한 뒤 `npm run check` → `npm run sim`으로 실제로 나오는지, 분포가 무너지지 않았는지 확인합니다.
+- 숫자 조정(성향 배율, 대가, 뒤틀림 확률, 희귀 계약체 확률 등)은 `src/content/balance.ts` 한 곳에 있습니다.
 
 ## 저장 데이터
 
-localStorage 키 `contract-city:v1` 하나. 설정, 진행 중인 생애, 도감, 지난 생애(최근 50개). 형식을 바꾸면 `src/ui/storage.ts`의 `VERSION`을 올리고 `migrate()`에 변환을 넣는다.
+브라우저 localStorage의 `contract-city:v1` 키 하나에 설정, 진행 중인 생애, 도감, 지난 생애(최근 50개)가 들어 있습니다. 형식을 바꾸면 `src/ui/storage.ts`의 `VERSION`을 올리고 `migrate()`에 변환을 추가합니다.
+
+## 배포
+
+빌드 결과는 `dist/` 폴더 하나라 어느 정적 호스팅에나 올릴 수 있습니다.
+
+- **Vercel** (현재 사용 중): `npm run deploy`, 또는 저장소를 import하면 Vite를 자동으로 감지합니다.
+- **Cloudflare Workers**: `wrangler.jsonc`가 준비되어 있습니다. `npm run deploy:cloudflare`.
