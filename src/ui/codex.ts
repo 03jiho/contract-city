@@ -1,15 +1,17 @@
-// 도감: 칭호·엔딩·계약체 수집 + 생애 기록. 숨은 칭호는 얻기 전까지 "???".
-import { ACHIEVEMENTS } from '../content/achievements';
+// 도감: 세 탭 — 지난 생(계보·생애 기록·기록 옮기기) / 도감(엔딩·칭호·계약체) / 업적(분류·필터·새로 얻은 업적).
+// 숨은 칭호·업적은 얻기 전까지 "???".
+import { ACH_CATS, ACHIEVEMENTS, type AchievementDef } from '../content/achievements';
 import { CONTRACTORS } from '../content/contractors';
 import { ENDINGS } from '../content/endings';
 import { EVENTS } from '../content/events';
+import { familyOf } from '../content/families';
 import { UI } from '../content/strings';
 import { TITLES } from '../content/titles';
 import { josa } from '../engine/life';
 import type { ContractorKind, EndingId } from '../engine/types';
-import { familyOf } from '../content/families';
 import { cardPanel } from './endingCard';
-import { exportSave, importSave, type LifeRecord, type SaveData } from './storage';
+import { exportSave, importSave, save, type LifeRecord, type SaveData } from './storage';
+import { backdrop, type CodexTab } from './title';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -30,100 +32,198 @@ function item(name: string, desc: string, unlocked: boolean) {
   return li;
 }
 
-export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number) => void) {
+export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number) => void, tab: CodexTab = 'codex') {
   const { codex, history } = data;
   root.innerHTML = '';
-  const page = el('div', 'codex');
-  const header = el('header', 'codex-header');
-  const back = el('button', 'btn', UI.back);
-  back.onclick = onBack;
-  // 기록 옮기기: 브라우저마다 따로 저장되므로 파일로 내보내고 다른 기기에서 불러온다
-  const exp = el('button', 'btn', UI.exportSave);
-  exp.onclick = () => exportSave(data);
-  const imp = el('button', 'btn', UI.importSave);
-  imp.onclick = () => importSave({ confirm: UI.importConfirm, invalid: UI.importInvalid }, () => location.reload());
-  const tools = el('div', 'codex-tools');
-  tools.append(exp, imp, back);
-  header.append(el('h1', '', UI.codex), tools);
-  page.append(header);
+  const page = el('div', 'codex-page');
+  page.append(backdrop(true));
 
-  // 엔딩
+  // 탭 막대 + 닫기
+  const bar = el('nav', 'codex-bar');
   const endingIds = Object.keys(ENDINGS) as EndingId[];
-  const endings = section(UI.endings, endingIds.filter((e) => codex.endings.includes(e)).length, endingIds.length);
-  const eList = el('ul', 'codex-list');
-  for (const id of endingIds) {
-    const got = codex.endings.includes(id);
-    eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : UI.locked, got));
-  }
-  endings.append(eList);
+  const tabs: [CodexTab, string, string][] = [
+    ['lives', UI.pastLives, String(history.length)],
+    ['codex', UI.codex, `${endingIds.filter((e) => codex.endings.includes(e)).length}/${endingIds.length}`],
+    ['achievements', UI.achievements, `${codex.achievements.length}/${ACHIEVEMENTS.length}`],
+  ];
+  const tabBtns = tabs.map(([id, name, count]) => {
+    const b = el('button', 'codex-tab');
+    b.append(document.createTextNode(name), el('span', 'num', count));
+    b.setAttribute('aria-pressed', String(id === tab));
+    b.onclick = () => showCodex(root, data, onBack, onReplay, id);
+    return b;
+  });
+  const tabRow = el('div', 'codex-tabs');
+  tabRow.append(...tabBtns);
+  const close = el('button', 'btn codex-close', '✕');
+  close.setAttribute('aria-label', UI.back);
+  close.onclick = onBack;
+  bar.append(tabRow, close);
 
-  // 칭호 (그룹별)
-  const titles = section(UI.titles, TITLES.filter((t) => codex.titles.includes(t.id)).length, TITLES.length);
-  for (const [group, label] of [['single', UI.titleSingle], ['combo', UI.titleCombo], ['special', UI.titleSpecial]] as const) {
-    titles.append(el('h3', '', label));
-    const list = el('ul', 'codex-list');
-    for (const t of TITLES.filter((x) => x.group === group)) {
-      const got = codex.titles.includes(t.id);
-      const name = got || !t.hidden ? t.name : '???';
-      list.append(item(name, got ? t.desc : UI.locked, got));
-    }
-    titles.append(list);
-  }
-
-  // 계약체
-  // 종언은 만나기 전까지 존재 자체를 숨긴다
-  const kinds = (Object.keys(CONTRACTORS) as ContractorKind[]).filter((k) => k !== 'calamity' || codex.contractors.includes(k));
-  const contractors = section(UI.contractorsMet, kinds.filter((k) => codex.contractors.includes(k)).length, kinds.length);
-  const cList = el('ul', 'codex-list');
-  for (const k of kinds) {
-    const got = codex.contractors.includes(k);
-    const c = CONTRACTORS[k];
-    cList.append(item(c.name, got ? `${c.nature}. ${josa(c.gives, '을')} 주고 ${josa(c.takes, '을')} 걷는다.` : UI.locked, got));
-  }
-  contractors.append(cList);
-
-  // 생애 기록
-  const lives = section(UI.history, history.length, history.length);
-  lives.querySelector('h2')!.textContent = `${UI.history}  ${history.length}`;
-  lives.append(el('p', 'codex-desc', UI.eventsSeen(codex.events.length, EVENTS.length)));
-  if (!history.length) lives.append(el('p', 'codex-desc', UI.noHistory));
-  const hList = el('ul', 'codex-list');
-  for (const r of history) {
-    const b = el('button', 'history-item');
-    b.append(
-      el('span', 'codex-name', `${r.erased ? UI.erasedName : r.name} · ${UI.lifespan(r.deathAge)}`),
-      el('span', 'codex-desc', `${CONTRACTORS[r.contractor].name} · ${ENDINGS[r.ending].name}${r.titles.length ? ' · ' + r.titles.map((id) => TITLES.find((t) => t.id === id)?.name).join(', ') : ''}`),
-    );
-    b.onclick = () => {
-      root.innerHTML = '';
-      const view = el('div', 'codex');
-      const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay), true]];
-      if (onReplay) acts.unshift([UI.replayFate, () => onReplay(Number(r.id))]);
-      view.append(cardPanel(r, acts));
-      root.append(view);
-    };
-    const li = el('li');
-    li.append(b);
-    hList.append(li);
-  }
-  lives.append(hList);
-
-  // 업적 (숨은 업적은 얻기 전까지 ???)
-  const got = codex.achievements ?? [];
-  const ach = section(UI.achievements, ACHIEVEMENTS.filter((a) => got.includes(a.id)).length, ACHIEVEMENTS.length);
-  const aList = el('ul', 'codex-list');
-  for (const a of ACHIEVEMENTS) {
-    const has = got.includes(a.id);
-    const li = item(has || !a.hidden ? a.name : '???', has || !a.hidden ? a.desc : UI.locked, has);
-    if (!has) li.append(el('span', 'codex-hint', `${UI.hintLabel} · ${a.hint}`));
-    aList.append(li);
-  }
-  ach.append(aList);
-
-  page.append(endings, titles, contractors, ach, lineage(history), lives);
+  const body = el('div', 'codex-body');
+  if (tab === 'lives') livesTab(body);
+  else if (tab === 'achievements') achievementsTab(body);
+  else codexTab(body);
+  page.append(bar, body);
   root.append(page);
-  back.focus();
+  (tabBtns[tabs.findIndex(([id]) => id === tab)] ?? close).focus();
+
+  function head(title: string, sub?: string) {
+    const h = el('header', 'codex-head');
+    h.append(el('h1', '', title));
+    if (sub) h.append(el('p', 'codex-head-sub', sub));
+    body.append(h, el('div', 'codex-rule'));
+  }
+
+  // ── 지난 생
+  function livesTab(into: HTMLElement) {
+    head(UI.pastLives, UI.eventsSeen(codex.events.length, EVENTS.length));
+    // 기록 옮기기: 브라우저마다 따로 저장되므로 파일로 내보내고 다른 기기에서 불러온다
+    const tools = el('div', 'codex-tools');
+    const exp = el('button', 'btn', UI.exportSave);
+    exp.onclick = () => exportSave(data);
+    const imp = el('button', 'btn', UI.importSave);
+    imp.onclick = () => importSave({ confirm: UI.importConfirm, invalid: UI.importInvalid }, () => location.reload());
+    tools.append(exp, imp);
+    into.append(tools, lineage(history));
+    const lives = section(UI.history, history.length, history.length);
+    lives.querySelector('h2')!.textContent = `${UI.history}  ${history.length}`;
+    if (!history.length) lives.append(el('p', 'codex-desc', UI.noHistory));
+    const hList = el('ul', 'codex-list');
+    for (const r of history) {
+      const b = el('button', 'history-item');
+      b.append(
+        el('span', 'codex-name', `${r.erased ? UI.erasedName : r.name} · ${UI.lifespan(r.deathAge)}`),
+        el('span', 'codex-desc', `${CONTRACTORS[r.contractor].name} · ${ENDINGS[r.ending].name}${r.titles.length ? ' · ' + r.titles.map((id) => TITLES.find((t) => t.id === id)?.name).join(', ') : ''}`),
+      );
+      b.onclick = () => {
+        root.innerHTML = '';
+        const view = el('div', 'codex');
+        const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay, 'lives'), true]];
+        if (onReplay) acts.unshift([UI.replayFate, () => onReplay(Number(r.id))]);
+        view.append(cardPanel(r, acts));
+        root.append(view);
+      };
+      const li = el('li');
+      li.append(b);
+      hList.append(li);
+    }
+    lives.append(hList);
+    into.append(lives);
+  }
+
+  // ── 도감: 엔딩 · 칭호 · 계약체
+  function codexTab(into: HTMLElement) {
+    head(UI.codex, UI.codexSub);
+    const endings = section(UI.endings, endingIds.filter((e) => codex.endings.includes(e)).length, endingIds.length);
+    const eList = el('ul', 'codex-list');
+    for (const id of endingIds) {
+      const got = codex.endings.includes(id);
+      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : UI.locked, got));
+    }
+    endings.append(eList);
+
+    const titles = section(UI.titles, TITLES.filter((t) => codex.titles.includes(t.id)).length, TITLES.length);
+    for (const [group, label] of [['single', UI.titleSingle], ['combo', UI.titleCombo], ['special', UI.titleSpecial]] as const) {
+      titles.append(el('h3', '', label));
+      const list = el('ul', 'codex-list');
+      for (const t of TITLES.filter((x) => x.group === group)) {
+        const got = codex.titles.includes(t.id);
+        list.append(item(got || !t.hidden ? t.name : '???', got ? t.desc : UI.locked, got));
+      }
+      titles.append(list);
+    }
+
+    // 종언은 만나기 전까지 존재 자체를 숨긴다
+    const kinds = (Object.keys(CONTRACTORS) as ContractorKind[]).filter((k) => k !== 'calamity' || codex.contractors.includes(k));
+    const contractors = section(UI.contractorsMet, kinds.filter((k) => codex.contractors.includes(k)).length, kinds.length);
+    const cList = el('ul', 'codex-list');
+    for (const k of kinds) {
+      const got = codex.contractors.includes(k);
+      const c = CONTRACTORS[k];
+      cList.append(item(c.name, got ? `${c.nature}. ${josa(c.gives, '을')} 주고 ${josa(c.takes, '을')} 걷는다.` : UI.locked, got));
+    }
+    contractors.append(cList);
+    into.append(endings, titles, contractors);
+  }
+
+  // ── 업적: 새로 얻은 업적 → 분류별. 필터(전체/달성/미달성)
+  function achievementsTab(into: HTMLElement) {
+    const got = codex.achievements;
+    const seen = codex.achievementsSeen ?? [];
+    const hiddenCount = ACHIEVEMENTS.filter((a) => a.hidden).length;
+    head(UI.achievements, UI.achSummary(ACHIEVEMENTS.length, got.length, hiddenCount));
+    let filter: 'all' | 'got' | 'locked' = 'all';
+    const filters = el('div', 'ach-filter');
+    filters.setAttribute('role', 'group');
+    const list = el('div', 'ach-list');
+    const fBtns = (['all', 'got', 'locked'] as const).map((f) => {
+      const b = el('button', 'btn', UI.achFilter[f]);
+      b.onclick = () => {
+        filter = f;
+        draw();
+      };
+      filters.append(b);
+      return [f, b] as const;
+    });
+    into.append(filters, list);
+
+    const fresh = got.filter((id) => !seen.includes(id));
+    function draw() {
+      fBtns.forEach(([f, b]) => b.setAttribute('aria-pressed', String(f === filter)));
+      list.innerHTML = '';
+      const show = (a: AchievementDef) => (filter === 'all' ? true : filter === 'got' ? got.includes(a.id) : !got.includes(a.id));
+      if (fresh.length && filter !== 'locked') {
+        const sec = el('section', 'ach-section');
+        sec.append(el('h2', '', UI.achFresh), el('span', 'num ach-count', String(fresh.length)));
+        const grid = el('div', 'ach-grid');
+        for (const id of fresh) {
+          const a = ACHIEVEMENTS.find((x) => x.id === id);
+          if (a) grid.append(card(a, true, true));
+        }
+        sec.append(grid);
+        list.append(sec);
+      }
+      for (const [cat, label] of ACH_CATS) {
+        const items = ACHIEVEMENTS.filter((a) => a.cat === cat);
+        const visible = items.filter(show);
+        if (!visible.length) continue;
+        const sec = el('section', 'ach-section');
+        sec.append(el('h2', '', label), el('span', 'num ach-count', `${items.filter((a) => got.includes(a.id)).length}/${items.length}`));
+        const grid = el('div', 'ach-grid');
+        for (const a of visible) grid.append(card(a, got.includes(a.id), false));
+        sec.append(grid);
+        list.append(sec);
+      }
+      if (!list.childNodes.length) list.append(el('p', 'codex-desc', UI.achNone));
+    }
+    function card(a: AchievementDef, has: boolean, isNew: boolean) {
+      const veiled = a.hidden && !has;
+      const c = el('div', has ? 'ach-card got' : 'ach-card');
+      const icon = el('span', 'ach-icon');
+      icon.innerHTML = has ? ICON_GOT : ICON_LOCKED;
+      const b = el('div', 'ach-body');
+      b.append(el('p', 'ach-name', veiled ? '???' : a.name), el('p', 'ach-desc', veiled ? UI.achHiddenDesc : a.desc));
+      const at = codex.achievementsAt?.[a.id];
+      if (has && at) b.append(el('p', 'ach-meta num', `${at.date.slice(0, 10)} · ${UI.nthLife(at.life)}`));
+      if (!has) b.append(el('p', 'ach-hint', `${UI.hintLabel} · ${a.hint}`));
+      c.append(icon, b);
+      if (isNew) c.append(el('span', 'ach-new', 'NEW'));
+      return c;
+    }
+    draw();
+    // 이 탭을 본 순간부터 "새로 얻은 업적"은 본 것으로 친다 (홈 타일의 붉은 점이 사라진다)
+    if (fresh.length) {
+      codex.achievementsSeen = [...got];
+      save(data);
+    }
+  }
 }
+
+const ICON_GOT =
+  '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#2a1210" stroke="#e0644f" stroke-width="1.5"/><path d="M20 11l2.6 6.4L29 20l-6.4 2.6L20 29l-2.6-6.4L11 20l6.4-2.6z" fill="#f0d9a8"/></svg>';
+const ICON_LOCKED =
+  '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#141110" stroke="#3a3631" stroke-width="1.5"/><path d="M16 16l8 8M24 16l-8 8" stroke="#4a443e" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
 /** 계보: 「물려준 그림자」로 이어 태어난 생들을 한 줄기로 잇는다 (최근 기록 안에서) */
 function lineage(history: LifeRecord[]): HTMLElement {

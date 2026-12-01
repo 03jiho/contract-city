@@ -38,6 +38,8 @@ export interface Codex {
   events: string[];
   contractors: string[];
   achievements: string[];
+  achievementsSeen: string[]; // 업적 탭에서 이미 본 업적 (나머지는 NEW)
+  achievementsAt: Record<string, { date: string; life: number }>; // 언제, 몇 번째 생에서 얻었나
 }
 
 export interface Settings {
@@ -49,6 +51,7 @@ export interface Settings {
   musicVolume: number; // 배경음 0~1
   sfxVolume: number; // 효과음 0~1
   fontScale: number; // 글자 크기 배율 (0.9 / 1 / 1.15 / 1.3)
+  introSeen: boolean; // 이 도시의 이야기와 규칙을 한 번 보았는가
 }
 
 export interface SaveData {
@@ -72,9 +75,10 @@ const defaults = (): SaveData => ({
     musicVolume: 0.5,
     sfxVolume: 0.8,
     fontScale: 1,
+    introSeen: false,
   },
   current: null,
-  codex: { titles: [], endings: [], events: [], contractors: [], achievements: [] },
+  codex: { titles: [], endings: [], events: [], contractors: [], achievements: [], achievementsSeen: [], achievementsAt: {} },
   history: [],
   meta: { world: [], fragmentsSpent: 0 },
 });
@@ -133,6 +137,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   if (fresh.length) {
     rec.achievements = fresh;
     add(data.codex.achievements, fresh);
+    for (const id of fresh) data.codex.achievementsAt[id] = { date: rec.date, life: data.history.length + 1 };
   }
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
