@@ -81,7 +81,7 @@ export const calamity: EventDef[] = [
       {
         text: '우물을 내어 준다',
         hint: '돌이킬 수 없다',
-        effects: { traits: { cold: 6, ambition: 6, compassion: -6 }, affinity: 15, dominance: -15, rankAtLeast: 8, flags: ['calamity_awake', 'fed_district', 'blood_on_hands'] },
+        effects: { traits: { cold: 6, ambition: 6, compassion: -6 }, affinity: 15, dominance: -15, rankAtLeast: 12, flags: ['calamity_awake', 'fed_district', 'blood_on_hands'] },
         result: '그날 밤 빚의 우물에서 아무 소리도 나지 않았다. 다음 날도, 그다음 날도. 회랑의 문이 {name}에게 열렸다. 아무도 이유를 묻지 않았다.',
       },
       {

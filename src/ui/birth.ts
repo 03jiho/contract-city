@@ -11,6 +11,9 @@ import { TRAITS, tierOf } from '../engine/traits';
 import type { District, LifeState, NewLifeOpts } from '../engine/types';
 import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
 import { showSpectacle } from './spectacle';
+import { showCityGuide } from './guide';
+import { DISTRICT_GUIDE } from '../content/city';
+import { DISTRICT_TEMPERAMENT } from '../content/families';
 import { BALANCE } from '../content/balance';
 
 const ORDER: District[] = ['gilded', 'registry', 'ash', 'well'];
@@ -60,16 +63,28 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
   function place() {
     stage.dataset.step = 'place';
     stage.innerHTML = '';
+    new Image().src = `/bg-${s.district}.webp`; // 룰렛이 도는 동안 미리 받아 둔다 (style.css의 구역 배경)
     const strata = el('div', 'strata');
     strata.innerHTML = strataSvg();
     const head = el('div', 'place-head');
     const label = el('p', 'birth-label num', UI.birthPlace);
     const name = el('h1', 'place-name');
+    const level = el('p', 'place-level num');
     const sub = el('p', 'place-sub');
     const desc = el('p', 'place-desc');
-    head.append(label, name, sub, desc);
+    const record = el('dl', 'place-record');
+    record.hidden = true;
+    head.append(label, level, name, sub, desc, record);
     const sky = el('div', 'skyline');
-    stage.append(strata, head, sky);
+    // 구역 그림 (착지하면 data-d로 나타난다) + 날씨 입자 + 마우스를 따라 살짝 움직이는 시차
+    const art = el('div', 'place-art');
+    art.append(el('div', 'pa-img'), el('div', 'pa-fx'), el('div', 'pa-fx far'));
+    stage.append(art, strata, head, sky);
+    stage.onpointermove = (e) => {
+      const r = stage.getBoundingClientRect();
+      art.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      art.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    };
 
     const bands = strata.querySelectorAll<SVGGElement>('.band');
     const highlight = (d: District) => {
@@ -79,8 +94,30 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     const land = () => {
       highlight(s.district);
       name.classList.add('landed');
-      sub.textContent = `${RANKS[s.rank].name} · ${address} · ${dateLine}`;
+      stage.dataset.d = s.district; // 구역마다 다른 빛깔
+      const g = DISTRICT_GUIDE[s.district];
+      level.textContent = `${g.level} · ${g.tagline}`;
+      sub.textContent = `${RANKS[s.rank].name} · ${UI.rankOf(s.rank + 1, RANKS.length)}`;
       desc.textContent = RANKS[s.rank].desc;
+      // 출생 기록: 주소·날짜·이곳의 삶·사람들의 기질
+      record.innerHTML = '';
+      const temper = Object.entries(DISTRICT_TEMPERAMENT[s.district])
+        .map(([t, v]) => `${TRAIT_DEFS[t as keyof typeof TRAIT_DEFS].name}${v! > 0 ? '↑' : '↓'}`)
+        .join(' ');
+      for (const [k, v] of [
+        [UI.recAddress, `${DISTRICTS[s.district]}, ${address}`],
+        [UI.recDate, dateLine],
+        [UI.recLife, g.life],
+        [UI.recWork, g.work],
+        [UI.recTemper, `${g.temper} (${temper})`],
+      ] as const) record.append(el('dt', '', k), el('dd', '', v));
+      record.hidden = false;
+      const guideBtn = el('button', 'link-btn place-guide', UI.guideLink);
+      guideBtn.onclick = (e) => {
+        e.stopPropagation();
+        showCityGuide(s.district);
+      };
+      head.append(guideBtn);
       sky.innerHTML = skylineSvg(s.district, seed);
       busy = false;
       hint.hidden = false;
@@ -183,7 +220,8 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       el('p', 'birth-label num', UI.contractor),
       el('p', 'emblem-lead', UI.twoShadows),
       el('h1', '', c.name),
-      el('p', 'emblem-desc', `${c.nature}. ${josa(c.gives, '을')} 주고, ${josa(c.takes, '을')} 걷어 간다.`),
+      el('p', 'emblem-desc', `${c.nature}. ${josa(c.gives, '을')} 주고, ${josa(c.takes, '을')} 대가로 가져간다.`),
+      ...(c.about ? [el('p', 'emblem-about', c.about)] : []),
       innate(),
     );
     stage.append(art, text);

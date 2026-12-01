@@ -17,7 +17,7 @@ export const childhood: EventDef[] = [
     forced: true,
     when: { ageMin: 4 }, // 첫 말이 먼저 나오도록
     text:
-      '하이델의 아이들은 같은 말을 자장가처럼 듣고 자란다. 가장 아끼는 것이, 가장 먼저 걷힌다.\n\n' +
+      '하이델의 아이들은 같은 말을 자장가처럼 듣고 자란다. 계약체는 가장 아끼는 것부터 대가로 가져간다.\n\n' +
       '그래도 {name:은} 하나를 꼭 쥐고 놓지 않았다. {contractor:은} 그것이 무엇인지 이미 알고 있었다.',
     choices: [
       { text: '가족의 온기', effects: { treasure: 'family', traits: { devotion: 3 } } },
@@ -27,14 +27,6 @@ export const childhood: EventDef[] = [
       { text: '누구에게도 묶이지 않는 자유', effects: { treasure: 'freedom', traits: { ambition: 3 } } },
       { text: '자신의 이름', effects: { treasure: 'name', traits: { cold: 3 } } },
     ],
-  },
-  {
-    id: 'c_lullaby',
-    stage: 'childhood',
-    text:
-      '어머니는 밤마다 같은 자장가를 불렀다. 어느 날부터 {name}에게는 그 노래의 가사가 들리지 않았다.\n\n' +
-      '곡조만 남고 말이 빠져나간 자리에서, 무언가가 만족스럽게 숨을 쉬었다. 첫 대가였다.',
-    effects: { traits: { cold: 5 }, toll: 4, lose: '자장가의 가사' },
   },
   {
     id: 'c_stray_dog',
@@ -59,6 +51,8 @@ export const childhood: EventDef[] = [
         effects: { traits: { compassion: -4 } },
         result: '개가 언제 사라졌는지는 기억나지 않는다.',
       },
+      { text: '아귀가 침을 흘린다. 개를 내어 준다', when: { kind: ['hungry'] }, effects: { traits: { cold: 5, compassion: -4 }, affinity: 8 }, result: '개는 그 자리에서 사라졌다. 뼈도 남지 않았다. {contractor:은} 처음으로 {name}의 손등을 핥았다.' },
+      { text: '망령에게 개의 지난 주인을 묻는다', when: { kind: ['wraith'] }, effects: { traits: { compassion: 3, suspicion: 3 }, affinity: 4 }, result: '개의 주인은 지난겨울 우물에서 얼어 죽은 노인이었다. 개는 아직도 그 노인을 기다리고 있었다. {name:은} 그날부터 개에게 노인의 이름을 불러 주었다.' },
     ],
   },
   {

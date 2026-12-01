@@ -57,7 +57,9 @@ export const BALANCE = {
   /** 규격 외 계약체 '종언'이 붙을 확률 (물려받은 생 제외). 붙으면 재능도 규격 외 */
   calamityChance: 0.004,
   /** 이 계층 이상으로 오르면 왕관 연출 */
-  crownRank: 8,
+  crownRank: 12,
+  /** 가문의 핏줄을 따라 그 가문의 계약체가 붙을 확률 */
+  bloodlineChance: 0.45,
 };
 
 export const STAGES: { id: Stage; name: string; ageMin: number; ageMax: number; slots: number }[] = [

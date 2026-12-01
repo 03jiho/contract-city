@@ -1,4 +1,5 @@
 import type { EventDef } from '../../engine/types';
+import { BASIC_KINDS } from '../contractors';
 
 const HINT = '이 선택은 마음에 흔적을 남긴다';
 
@@ -7,7 +8,7 @@ export const youth: EventDef[] = [
     id: 'y_appraisal',
     stage: 'youth',
     forced: true,
-    when: { kind: ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'] }, // 종언은 x_appraisal
+    when: { kind: BASIC_KINDS }, // 종언은 x_appraisal
     text:
       '계약 감정식 날, 계약소의 감정관은 {name}의 손목에 차가운 은침을 꽂았다. 피 한 방울이 유리판 위에서 천천히 모양을 바꾸었다.\n\n' +
       '감정관이 등급을 읽어 내렸다. "{grade}." 장내의 시선이 한꺼번에 {name}에게 쏠렸다.\n\n' +
@@ -15,26 +16,26 @@ export const youth: EventDef[] = [
     choices: [
       {
         text: '계약소의 견습 감정관이 되겠다',
-        // 골목 장인 이상이거나, 재능이 상등급 이상이어야 계약소가 받아 준다
-        when: { rankMax: 5, any: [{ rankMin: 3 }, { gradeMin: 4 }] },
-        effects: { traits: { ambition: 5, suspicion: 4 }, rankAtLeast: 4, flags: ['path_registry', 'appraised'] },
+        // 골목 장인 이상이거나 재능이 상등급 이상이어야 계약소가 받아 준다. 최하등급은 문전박대
+        when: { rankMax: 9, gradeMin: 2, any: [{ rankMin: 4 }, { gradeMin: 4 }] },
+        effects: { traits: { ambition: 5, suspicion: 4 }, rankAtLeast: 6, flags: ['path_registry', 'appraised'] },
         result: '감정관은 피 묻은 유리판을 닦으며 말했다. "여기선 남의 계약을 읽는 법을 배우게 될 거다. 네 것도 포함해서."',
       },
       {
         text: '골목으로 돌아가 스스로 살 길을 찾겠다',
-        when: { rankMax: 3 },
+        when: { rankMax: 5 },
         effects: { traits: { impulse: 5, devotion: -3 }, flags: ['path_alley', 'appraised'] },
         result: '등 뒤에서 누군가 혀를 찼다. {contractor:은} 즐거워 보였다.',
       },
       {
         text: '회랑의 사관학교에 들어간다',
-        when: { rankMin: 6 },
+        when: { rankMin: 10 },
         effects: { traits: { ambition: 5, impulse: 3 }, flags: ['path_academy', 'appraised'] },
         result: '사관학교의 문은 등급표 순서대로 열렸다. {name}의 이름이 몇 번째에 불렸는지, 모두가 기억했다.',
       },
       {
         text: '가문의 정치에 발을 들인다',
-        when: { rankMin: 6 },
+        when: { rankMin: 10 },
         effects: { traits: { cold: 4, suspicion: 4, compassion: -3 }, flags: ['path_court', 'appraised'] },
         result: '첫 연회에서 배운 것은 웃는 법이었다. 웃으면서 상대의 계약체 크기를 재는 법.',
       },
@@ -94,7 +95,7 @@ export const youth: EventDef[] = [
   {
     id: 'y_brawl',
     stage: 'youth',
-    when: { rankMax: 5 },
+    when: { rankMax: 9 },
     text: '재의 골목에서 시비가 붙었다. 상대의 그림자가 바닥에서 일어나 이빨을 드러냈다.',
     choices: [
       {

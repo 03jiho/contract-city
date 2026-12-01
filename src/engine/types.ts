@@ -4,7 +4,9 @@ export type TraitId = 'cold' | 'compassion' | 'ambition' | 'suspicion' | 'impuls
 export type Traits = Record<TraitId, number>; // 0~100
 export type Tier = 0 | 1 | 2 | 3; // <25 / <50 / <75 / ≥75
 export type Stage = 'childhood' | 'youth' | 'youngAdult' | 'midlife' | 'elder';
-export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hungry' | 'calamity';
+export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hungry' | 'mirror' | 'ledger' | 'beast' | 'singer' | 'calamity';
+/** 생애에 다시 나오는 세 사람 */
+export type NpcRole = 'friend' | 'rival' | 'love';
 export type District = 'gilded' | 'registry' | 'ash' | 'well';
 /** 계약체 → 동반자 → 공범 → 지배자(내가 쥠) / 피지배자(그것이 쥠) */
 export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
@@ -22,6 +24,8 @@ export interface Condition {
   tierMin?: Partial<Record<TraitId, Tier>>;
   tierMax?: Partial<Record<TraitId, Tier>>;
   kind?: ContractorKind[];
+  /** 세 사람 중 한 명의 계약체가 내 계약체와 원수(hostile)인가, 한편(ally: 같은 종류 포함)인가 */
+  tie?: { who: NpcRole; rel: 'hostile' | 'ally' };
   district?: District[];
   flags?: string[]; // 전부 보유
   notFlags?: string[]; // 하나도 없음
@@ -103,13 +107,14 @@ export interface TitleRule {
   min?: Partial<Traits>; // 모두 이상
   allBelow?: number; // 모든 성향이 미만
   countAbove?: [threshold: number, count: number]; // threshold 초과인 성향이 count개 이상
+  between?: [lo: number, hi: number]; // 모든 성향이 lo 이상 hi 이하 (고른 마음)
   fromStage?: number; // 이 단계(index)부터 판정
 }
 export interface TitleDef {
   id: string;
   name: string;
   desc: string;
-  group: 'special' | 'single' | 'combo';
+  group: 'special' | 'triple' | 'single' | 'combo';
   rule: TitleRule;
   hidden?: boolean; // 도감에서 "???"
 }
@@ -160,6 +165,7 @@ export interface LifeState {
   rankHistory?: [age: number, rank: number][]; // 생애 그래프용
   bondHistory?: [age: number, affinity: number, dominance: number][]; // 관계 그래프용
   npcs?: { friend: string; rival: string; love: string }; // 생애 내내 다시 등장하는 사람들
+  npcKinds?: Record<NpcRole, ContractorKind>; // 그 사람들의 계약체
   past?: { name: string; contractor: ContractorKind; ending: EndingId }; // 지난 생 (다회차)
   usedFillers?: number[]; // 이번 생에 이미 쓴 분위기 문장
   parentId?: string; // 물려받은 생이면 부모 생애의 기록 id (계보용)

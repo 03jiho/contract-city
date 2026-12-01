@@ -56,7 +56,7 @@ export const midlife: EventDef[] = [
         text: '그 아이의 계약을 대신 떠안는다',
         hint: HINT,
         effects: { traits: { compassion: 10, cold: -4 }, flags: ['double_burden'], toll: 5 },
-        result: '그날부터 대가는 두 배로 걷혔다. 아이는 처음으로 깊이 잠들었다.',
+        result: '그날부터 치러야 할 대가가 두 배로 불어났다. 아이는 처음으로 깊이 잠들었다.',
       },
       {
         text: '외면한다',
@@ -112,6 +112,8 @@ export const midlife: EventDef[] = [
         effects: { traits: { cold: 5, suspicion: 3, compassion: -3 } },
         result: '문 두드리는 소리는 사흘 밤낮 이어졌다. 나흘째에는 조용했다.',
       },
+      { text: '정령에게 병든 공기를 골목 밖으로 날려 보내라 한다', when: { kind: ['spirit'] }, effects: { traits: { impulse: 4, compassion: 4 }, toll: 6, affinity: 4 }, result: '사흘 밤 동안 바람이 골목을 쓸었다. 열병은 위쪽 동네로 옮겨 갔다. 회랑 사람들이 앓아눕기 시작했다.' },
+      { text: '아귀에게 병을 먹여 본다', when: { kind: ['hungry'] }, effects: { traits: { cold: 3, devotion: 3 }, toll: 8, affinity: 6 }, result: '{contractor:은} 열병을 남김없이 삼켰다. 골목이 나았다. 대신 {name:은} 한 달 내내 열에 시달렸다. 그것이 소화하는 동안.' },
     ],
   },
   {

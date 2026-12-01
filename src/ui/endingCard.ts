@@ -25,6 +25,31 @@ const C = {
 export const registryNo = (seed: number) => `No.${String(seed % 100000).padStart(5, '0')}`;
 /** 운명 번호: 시드를 36진수로. 이 번호로 태어나면 같은 출생(구역·가문·계약체·재능·징조)을 다시 산다 */
 export const fateCode = (seed: number) => (seed >>> 0).toString(36).toUpperCase();
+/** 오늘의 운명 결과를 친구에게 보낼 한 덩어리 글로 */
+export function dailyShareText(r: LifeRecord): string {
+  const d = r.daily ?? '';
+  const who = [ENDINGS[r.ending].name, `${r.deathAge}세`, CONTRACTORS[r.contractor].name, r.rank != null ? RANKS[r.rank]?.name : ''].filter(Boolean);
+  return `계약의 도시 · 오늘의 운명 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일\n「${who[0]}」 · ${who.slice(1).join(' · ')}\nhttps://contract-city.vercel.app`;
+}
+
+/** 클립보드에 복사 (권한이 없으면 옛 방식으로) */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
 export function parseFate(code: string): number | null {
   const c = code.trim().toLowerCase();
   if (!/^[0-9a-z]{1,7}$/.test(c)) return null;
@@ -271,6 +296,17 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   };
   btn(UI.saveImage, () => void saveCard(canvas, r));
   if (canShareFiles()) btn(UI.share, () => void shareCard(canvas, r));
+  if (r.daily) {
+    const share = document.createElement('button');
+    share.className = 'btn';
+    share.textContent = UI.copyDaily;
+    share.onclick = () =>
+      void copyText(dailyShareText(r)).then((ok) => {
+        share.textContent = ok ? UI.copied : UI.copyFailed;
+        setTimeout(() => (share.textContent = UI.copyDaily), 1600);
+      });
+    row.append(share);
+  }
   for (const [label, fn, primary] of actions) btn(label, fn, primary);
   const fate = document.createElement('p');
   fate.className = 'fate-code';

@@ -153,7 +153,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let ledgerAll = false; // "이전 기록 더 보기"를 눌렀는가
   let dialogFor = ''; // 지금 선택지 창이 보여 주는 사건 (같은 사건이면 접힘 상태를 유지)
   let folded = false;
-  const prevTiers = new Map<string, number>();
 
   // ── 저장·조작 상태
   function persist() {
@@ -400,6 +399,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     contract.append(oaths);
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
+    if (c.about) contract.append(el('p', 'note about', c.about));
 
     // 그것과 당신: 관계 단계 + 그 계약체다운 한 줄 묘사 + 친밀(단계 경계 눈금) + 주도권(가운데가 0인 축)
     const rel = card(UI.relationCard);
@@ -439,33 +439,30 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     else stamps.append(el('span', 'none', UI.noTitle));
     titles.append(stamps);
 
-    const traits = card(UI.cardTraits);
-    const list = el('ul', 'traits');
-    for (const t of TRAITS) {
-      const d = TRAIT_DEFS[t];
-      const tier = tierOf(s.traits[t]);
-      const changed = prevTiers.has(t) && prevTiers.get(t) !== tier;
-      prevTiers.set(t, tier);
-      const li = el('li', `t${tier}${changed ? ' pulse' : ''}`);
-      const head = el('div', 'row');
-      head.append(el('span', 'k', d.name), el('span', 'v', TIER_LABELS[tier]));
-      if (settings.showNumbers) head.append(el('span', 'n num', String(Math.round(s.traits[t]))));
-      li.append(head, bar(s.traits[t]));
-      list.append(li);
-    }
-    traits.append(list);
-
+    // 치른 대가: 오른쪽 패널 맨 위. 50에서 가장 아끼는 것을 빼앗기고, 100이면 정산된다
     const toll = card(UI.toll);
-    const tollHead = el('div', 'row');
-    tollHead.append(el('span', 'k', UI.paid), el('span', 'n num', `${Math.round(s.toll)} / 100`));
-    toll.append(tollHead, bar(s.toll, 'bar toll'));
+    toll.classList.add('toll-card');
+    const pct = Math.round(s.toll);
+    const big = el('div', 'toll-big');
+    big.append(el('span', 'num toll-n', String(pct)), el('span', 'toll-of', '/ 100'));
+    const tollMeter = el('div', 'toll-meter');
+    const fill = el('span', 'fill');
+    fill.style.width = `${pct}%`;
+    tollMeter.append(fill);
+    for (const [at, label] of [[BALANCE.treasureTakenAt, UI.tollMarkTreasure], [100, UI.tollMarkEnd]] as const) {
+      const m = el('span', 'toll-mark', label);
+      m.style.left = `${at}%`;
+      tollMeter.append(m);
+    }
+    toll.append(big, tollMeter, el('p', 'toll-note', UI.tollNote(pct)));
     if (s.losses.length) {
+      toll.append(el('p', 'toll-sub', UI.lostTitle));
       const ul = el('ul', 'losses');
       for (const l of s.losses) ul.append(el('li', '', l));
       toll.append(ul);
     }
 
-    side.append(contract, rel, titles, traits, toll, el('p', 'keys', UI.hintKeys));
+    side.append(toll, contract, rel, titles, el('p', 'keys', UI.hintKeys));
   }
 
   function lastEpisode(groups: Group[]) {
@@ -481,6 +478,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const seal = s.flags.includes('crisis') && !s.flags.includes('crisis_over');
     const doom = s.flags.includes('calamity_awake');
     app.classList.toggle('crisis', !s.ending && (seal || doom));
+    app.dataset.d = s.district; // 은은한 배경 그림 (style.css .game::before)
     crisisBanner.textContent = doom && !seal ? UI.calamityBanner : UI.crisisBanner;
     setMood(!s.ending && (seal || doom) ? 'crisis' : 'calm');
     const groups = group(s.log);

@@ -25,8 +25,17 @@ function skyline(r: Rng, base: number, hMin: number, hMax: number, wMin: number,
   return { d, wins };
 }
 
-export function citySceneSvg(seed = 1177): string {
+/** 지난 생들이 남긴 도시 상태(world_*)에 따라 배경이 달라진다 */
+export interface SceneOpts {
+  world?: string[];
+}
+
+export function citySceneSvg(seed = 1177, opts: SceneOpts = {}): string {
   const r: Rng = { rng: seed | 0 };
+  const world = opts.world ?? [];
+  const ruined = world.includes('world_ruined'); // 무너진 도시: 꺾인 첨탑, 꺼진 창, 붉은 하늘
+  const sealed = world.includes('world_sealed'); // 봉인된 우물: 식은 푸른 빛
+  const throne = world.includes('world_throne'); // 새 왕좌: 언덕 위 금빛
   // 별
   let stars = '';
   for (let i = 0; i < 140; i++) {
@@ -41,15 +50,17 @@ export function citySceneSvg(seed = 1177): string {
   const gWins: [number, number][] = [];
   for (let i = 0; i < 11; i++) {
     const cx = 560 + i * 48 + between(r, -10, 10);
-    const top = 300 + Math.abs(i - 5) * 22 + between(r, -18, 18);
+    const broken = ruined && rand(r) < 0.6;
+    const top = 300 + Math.abs(i - 5) * 22 + between(r, -18, 18) + (broken ? between(r, 60, 130) : 0);
     const w = between(r, 16, 30);
-    spires += `M${(cx - w / 2).toFixed(0)} 470L${(cx - w / 2).toFixed(0)} ${top.toFixed(0)}L${cx.toFixed(0)} ${(top - between(r, 50, 120)).toFixed(0)}L${(cx + w / 2).toFixed(0)} ${top.toFixed(0)}L${(cx + w / 2).toFixed(0)} 470Z`;
-    for (let wy = top + 20; wy < 450; wy += 28) if (rand(r) < 0.5) gWins.push([cx - 2, wy]);
+    const tip = broken ? `L${(cx + between(r, -14, 14)).toFixed(0)} ${(top - between(r, 8, 24)).toFixed(0)}` : `L${cx.toFixed(0)} ${(top - between(r, 50, 120)).toFixed(0)}`;
+    spires += `M${(cx - w / 2).toFixed(0)} 470L${(cx - w / 2).toFixed(0)} ${top.toFixed(0)}${tip}L${(cx + w / 2).toFixed(0)} ${top.toFixed(0)}L${(cx + w / 2).toFixed(0)} 470Z`;
+    for (let wy = top + 20; wy < 450; wy += 28) if (rand(r) < (ruined ? 0.12 : 0.5)) gWins.push([cx - 2, wy]);
   }
   const hill = 'M380 520Q600 420 800 430Q1000 420 1220 520L1220 560L380 560Z';
   // 계약소 거리, 재의 골목
-  const reg = skyline(r, 600, 60, 150, 50, 110, 'flat', 0.12);
-  const ash = skyline(r, 700, 40, 110, 40, 80, 'gable', 0.06);
+  const reg = skyline(r, 600, 60, 150, 50, 110, 'flat', ruined ? 0.03 : 0.12);
+  const ash = skyline(r, 700, 40, 110, 40, 80, 'gable', ruined ? 0.02 : 0.06);
   // 굴뚝과 연기
   let chimneys = '';
   let smoke = '';
@@ -65,13 +76,16 @@ export function citySceneSvg(seed = 1177): string {
   return `<svg class="city-scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#050407"/><stop offset="0.55" stop-color="#120b0d"/><stop offset="0.8" stop-color="#2a1512"/><stop offset="1" stop-color="#3a1a14"/>
+      <stop offset="0" stop-color="#050407"/><stop offset="0.55" stop-color="${ruined ? '#1e0b0a' : '#120b0d'}"/><stop offset="0.8" stop-color="${ruined ? '#4a1a10' : '#2a1512'}"/><stop offset="1" stop-color="${ruined ? '#5a2010' : '#3a1a14'}"/>
     </linearGradient>
     <radialGradient id="cs-moonglow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#e0644f" stop-opacity="0.35"/><stop offset="1" stop-color="#e0644f" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="cs-well" cx="0.5" cy="0.35" r="0.6">
-      <stop offset="0" stop-color="#ff5a32" stop-opacity="0.95"/><stop offset="0.45" stop-color="#9c2414" stop-opacity="0.7"/><stop offset="1" stop-color="#1a0806" stop-opacity="0"/>
+      <stop offset="0" stop-color="${sealed ? '#8fb8e0' : '#ff5a32'}" stop-opacity="${sealed ? 0.7 : 0.95}"/><stop offset="0.45" stop-color="${sealed ? '#2a4a6a' : '#9c2414'}" stop-opacity="0.7"/><stop offset="1" stop-color="#1a0806" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cs-throne" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f0d9a8" stop-opacity="0.55"/><stop offset="1" stop-color="#f0d9a8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cs-fog" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#2a1a18" stop-opacity="0"/><stop offset="0.5" stop-color="#3a2420" stop-opacity="0.45"/><stop offset="1" stop-color="#2a1a18" stop-opacity="0"/>
@@ -79,19 +93,20 @@ export function citySceneSvg(seed = 1177): string {
   </defs>
   <rect width="${W}" height="${H}" fill="url(#cs-sky)"/>
   <g class="stars" fill="#efe6d8">${stars}</g>
-  <circle cx="1210" cy="190" r="230" fill="url(#cs-moonglow)"/>
-  <circle class="moon" cx="1210" cy="190" r="66" fill="#eadfcf"/>
-  <circle cx="1232" cy="178" r="66" fill="#c4432f" opacity="0.18"/>
+  <circle cx="935" cy="165" r="220" fill="url(#cs-moonglow)"/>
+  <circle class="moon" cx="935" cy="165" r="58" fill="#eadfcf"/>
+  <circle cx="955" cy="154" r="58" fill="#c4432f" opacity="0.18"/>
   <rect class="fog f1" x="-200" y="250" width="2000" height="90" fill="url(#cs-fog)"/>
   <path d="${hill}" fill="#140d0e"/>
+  ${throne ? '<circle class="throne-glow" cx="800" cy="300" r="120" fill="url(#cs-throne)"/>' : ''}
   <path class="gilded" d="${spires}" fill="#120c0d"/>
   ${win(gWins, 'gold', 4, 6)}
   <g class="registry">
     <path d="${reg.d}" fill="#0d0909"/>
-    <rect x="760" y="380" width="80" height="230" fill="#0d0909"/>
-    <path d="M748 384L800 330L852 384Z" fill="#0d0909"/>
-    <circle class="clock" cx="800" cy="430" r="22" fill="#2a1c14" stroke="#7a5a34" stroke-width="2"/>
-    <path d="M800 430V414M800 430L811 436" stroke="#c9a46a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M770 610V400L756 400L800 300L844 400L830 400V610Z" fill="#0d0909"/>
+    <path class="belfry" d="M786 452V430Q800 412 814 430V452Z" fill="${ruined ? '#2a1410' : '#c98a3c'}" opacity="0.55"/>
+    <path d="M794 448Q794 436 800 434Q806 436 806 448Z" fill="#0d0909"/>
+    <rect class="win amber" x="796" y="500" width="8" height="12"/>
     ${win(reg.wins, 'amber')}
   </g>
   <rect class="fog f2" x="-200" y="560" width="2000" height="110" fill="url(#cs-fog)"/>
@@ -106,6 +121,7 @@ export function citySceneSvg(seed = 1177): string {
     <ellipse class="well-glow" cx="800" cy="800" rx="330" ry="70" fill="url(#cs-well)"/>
     <ellipse cx="800" cy="800" rx="250" ry="44" fill="#120504"/>
     <ellipse cx="800" cy="800" rx="250" ry="44" fill="none" stroke="#3a1a14" stroke-width="5"/>
+    ${sealed ? '<ellipse cx="800" cy="800" rx="200" ry="32" fill="none" stroke="#8fb8e0" stroke-width="2" stroke-dasharray="10 8" opacity="0.6"/><ellipse cx="800" cy="800" rx="150" ry="24" fill="none" stroke="#8fb8e0" stroke-width="1.5" opacity="0.5"/>' : ''}
     <path d="M700 790L688 900M736 794L726 900M870 794L880 900M904 790L916 900" stroke="#2a1410" stroke-width="5"/>
     <path d="M694 830H732M690 862H730M874 830H912M878 862H918" stroke="#2a1410" stroke-width="4"/>
   </g>

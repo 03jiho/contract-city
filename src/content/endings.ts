@@ -12,7 +12,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     art: 'end_book',
     choiceText: '모든 대가를 치르고, 장부를 닫는다',
     text:
-      '{contractor:은} 마지막 장부를 펼쳤다. 걷어 갈 것은 거의 남아 있지 않았다. 남은 몇 줄을 마저 받아 적는 손이, 이상하게 조심스러웠다.\n\n' +
+      '{contractor:은} 마지막 장부를 펼쳤다. 가져갈 것은 거의 남아 있지 않았다. 남은 몇 줄을 마저 받아 적는 손이, 이상하게 조심스러웠다.\n\n' +
       '{name:은} 조용히 눈을 감았다. 같은 시각, 하이델 어딘가에서 아이 하나가 첫 울음을 터뜨렸고, 그 숨에 무언가가 들러붙었다.',
     abandonedText:
       '정산의 날, 장부를 펼치러 온 것은 계약소의 늙은 서기였다. 그림자는 오래전에 떠나 있었다. 서기는 빈칸이 대부분인 장부를 한참 넘기다, 마지막 줄에 날짜만 적었다.\n\n' +
@@ -26,8 +26,8 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     art: 'end_lamp',
     lockedHint: '곁에 남은 사람이 있다면… 그리고 대가를 너무 많이 치르지 않았다면.',
     choiceText: '곁의 사람들 사이에서 조용히 눈을 감는다',
-    // 대가를 크게 치르지 않았고, 곁에 남은 사람(반려·연인·아이, 혹은 오래된 친구)이 있을 때
-    when: { tollMax: 70, any: [{ flags: ['partner'] }, { flags: ['lover'] }, { flags: ['has_heir'] }, { flags: ['met_friend'] }] },
+    // 대가를 끝까지 치르지는 않았고, 곁에 남은 사람(반려·연인·아이·오래된 친구·함께 버틴 이들)이 있을 때
+    when: { tollMax: 80, any: [{ flags: ['partner'] }, { flags: ['lover'] }, { flags: ['has_heir'] }, { flags: ['met_friend'] }, { flags: ['feud_friend'] }, { flags: ['brand_guild'] }] },
     text:
       '정산의 날, {contractor:이} 장부를 펼쳤지만 {name:은} 그쪽을 보지 않았다. 곁에 앉은 사람들의 얼굴을 하나씩 보는 것으로 충분했다.\n\n' +
       '등불 하나가 켜져 있었다. 누군가 손을 잡았다. 계약은 끝까지 계약이었지만, 그 손만은 계약이 아니었다.',
@@ -59,7 +59,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     when: { any: [{ bond: ['mastered'] }, { affinityMin: 80, tollMin: 60 }] },
     text:
       '{name:은} 경계를 넘었다. 사람의 쪽에서 존재의 쪽으로. 혹은 그 둘 사이 어딘가로.\n\n' +
-      '처음에는 아무것도 느껴지지 않았다. 그다음엔 모든 것이 느껴졌다. 천 년 치의 계약, 천 년 치의 대가, 그리고 그 모든 것을 걷어 간 손의 무게가.',
+      '처음에는 아무것도 느껴지지 않았다. 그다음엔 모든 것이 느껴졌다. 천 년 치의 계약, 천 년 치의 대가, 그리고 그 모든 것을 가져간 손의 무게가.',
     aftermath: '재의 골목에는 그림자가 하나뿐인 무언가가 산다는 소문이 돈다. 그것은 가끔, 당신의 이름에 대답한다.',
   },
   severance: {
@@ -81,13 +81,13 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '천 년 만에, 계약체가 무릎을 꿇었다',
     rarity: 'legendary',
     art: 'end_dominion',
-    lockedHint: '고삐를 쥐고 혈서를 아꼈다면. 혹은 우물 바닥의 눈과 마주친 적이 있다면.',
+    lockedHint: '혈서 세 줄을 한 줄도 쓰지 않고 끝까지 아끼고, 고삐를 완전히 쥐었다면.',
     choiceText: '{contractor:을} 무릎 꿇린다',
-    hint: '남은 혈서로 묶는다',
-    // 전설: 계약체를 쥐고 혈서도 남겼거나, 혈서 둘을 아끼며 주도권을 크게 쥐었거나, 첫 계약자와 눈을 마주쳤을 때
-    when: { any: [{ bond: ['master'], lastWordsMin: 2 }, { lastWordsMin: 2, dominanceMin: 75 }, { flags: ['first_gaze'], lastWordsMin: 1 }] },
+    hint: '혈서 세 줄을 한꺼번에 태운다',
+    // 전설: 혈서 세 줄을 한 줄도 쓰지 않고 끝까지 아껴, 정산의 날 한꺼번에 태운다. 주도권도 완전히 쥐어야 한다
+    when: { lastWordsMin: 3, dominanceMin: 70, any: [{ bond: ['master'] }, { flags: ['first_gaze'] }, { dominanceMin: 85 }] },
     text:
-      '{name:은} 장부를 빼앗아 직접 펼쳤다. 남은 혈서가 한꺼번에 타올랐다. {contractor:은} 처음으로, 시늉이 아니라 진짜로 고개를 숙였다.\n\n' +
+      '{name:은} 장부를 빼앗아 직접 펼쳤다. 평생 아껴 온 혈서 세 줄이 한꺼번에 타올랐다. 손바닥이 통째로 불이 붙은 것 같았다. {contractor:은} 처음으로, 시늉이 아니라 진짜로 고개를 숙였다.\n\n' +
       '그날 밤 하이델의 모든 계약체가 동시에 몸을 떨었다. 우물 바닥의 무언가가 처음으로 눈을 떴다. 천 년 만에, 새로운 "첫 계약자"가 태어난 것이다.',
     aftermath: '계약소의 장부 맨 앞장에 새 이름이 적혔다. 그 이름 아래에서 계약은 다시 쓰이기 시작했다.',
   },
@@ -98,7 +98,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     art: 'end_throne',
     lockedHint: '계단의 꼭대기 가까이에서, 왕좌를 노렸다면.',
     choiceText: '왕좌에 앉는다',
-    when: { any: [{ rankMin: 8, flags: ['throne_claim'] }, { rankMin: 9, tierMin: { ambition: 3 } }] },
+    when: { any: [{ rankMin: 12, flags: ['throne_claim'] }, { rankMin: 13, tierMin: { ambition: 3 } }] },
     text:
       '회랑의 가장 높은 계단, 첫 계약자의 의자. {name:은} 그 위에 앉았다. 의자는 차가웠고, 생각보다 작았다.\n\n' +
       '발아래로 하이델 전체가 내려다보였다. 금빛 회랑도, 계약소도, 재의 골목도, 빚의 우물도. 그 모든 그림자가 지금 {name:을} 올려다보고 있었다. {contractor:이} 귓가에 속삭였다. "이제 너는 모든 장부의 첫 줄이다."',
@@ -124,7 +124,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     art: 'end_wellcrown',
     lockedHint: '가장 낮은 곳에서, 골목의 사람들이 그 이름을 불렀다면.',
     choiceText: '골목과 우물의 사람들 곁에 남는다',
-    when: { rankMax: 3, any: [{ flags: ['crime_lord'] }, { flags: ['hometown_hero'] }, { flags: ['marked_by_inspectors'], tierMin: { impulse: 2 } }] },
+    when: { rankMax: 5, any: [{ flags: ['crime_lord'] }, { flags: ['hometown_hero'] }, { flags: ['marked_by_inspectors'], tierMin: { impulse: 2 } }] },
     text:
       '정산의 날, {name}의 집 앞에는 줄이 늘어섰다. 굴뚝 아이들, 사다리꾼들, 계약을 잃은 자들. 아무도 부르지 않았는데 모두 왔다.\n\n' +
       '{contractor:이} 장부를 펼치자, 그들이 한 사람씩 앞으로 나와 {name}의 남은 대가를 나누어 짊어졌다. 회랑의 누구도 그런 정산을 본 적이 없었다.',
@@ -142,7 +142,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     choiceText: '',
     text:
       '{name:은} 우물 바닥, 갈라진 봉인 위에 섰다. 손바닥을 펼치자 남은 피가 모두 흘러내렸다. 첫 계약의 균열이 그 피를 마시고, 천천히 닫히기 시작했다.\n\n' +
-      '{contractor:은} 마지막까지 곁에 있었다. "바보 같은 거래로군." 그것이 말했다. 그리고 처음으로, 대가를 걷어 가지 않았다.',
+      '{contractor:은} 마지막까지 곁에 있었다. "바보 같은 거래로군." 그것이 말했다. 그리고 처음으로, 대가를 가져가지 않았다.',
     aftermath: '봉인은 다시 천 년을 버틸 것이다. 그 위에는 이름이 없다. 우물 사람들은 그 자리에 매일 등불 하나를 켠다.',
   },
   ruin: {

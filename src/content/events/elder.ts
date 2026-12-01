@@ -31,6 +31,8 @@ export const elder: EventDef[] = [
         effects: { traits: { ambition: -4, impulse: -4 } },
         result: '창가에 앉아 해가 지는 것을 보았다. {contractor:은} 아무 말 없이 같은 쪽을 보았다.',
       },
+      { text: '망령과 함께 내 무덤 자리를 보러 간다', when: { kind: ['wraith'] }, effects: { traits: { devotion: 4 }, affinity: 8 }, result: '망령은 오래전부터 그 자리를 골라 두었다. 자기 무덤 옆이었다. "이제 같이 쉬자." 처음 듣는 다정한 목소리였다.' },
+      { text: '신의 잔재가 머무는 무너진 신전으로 간다', when: { kind: ['godRemnant'] }, effects: { traits: { devotion: 5, suspicion: -3 }, affinity: 6 }, result: '무너진 제단 앞에서 {name:은} 평생 처음으로 진심으로 기도했다. 촛불 하나가 저절로 켜졌다.' },
     ],
   },
   {

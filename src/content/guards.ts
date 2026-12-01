@@ -10,7 +10,7 @@ export const GUARD_EVENTS: EventDef[] = [
     id: 'g_treasure',
     stage: [],
     text:
-      '{contractor:이} 마침내 손을 뻗었다. 가장 아끼는 것부터 걷힌다는 말은 거짓이 아니었다.\n\n' +
+      '{contractor:이} 마침내 손을 뻗었다. 가장 아끼는 것부터 빼앗긴다는 말은 거짓이 아니었다.\n\n' +
       '그 손끝이 {treasure}에 닿기 직전이었다.',
     choices: [
       {
@@ -44,7 +44,7 @@ export const GUARD_EVENTS: EventDef[] = [
             },
             hungry: {
               twisted: { flags: ['treasure_guarded'], lose: '이름 모를 무언가', toll: 6 },
-              twistedResult: '굶주린 것은 {treasure:을} 먹지 않았다. 그 옆에 있던 것을 먹었다. 무엇이었는지는 끝내 아무도 알아내지 못했다.',
+              twistedResult: '아귀는 {treasure:을} 먹지 않았다. 그 옆에 있던 것을 먹었다. 무엇이었는지는 끝내 아무도 알아내지 못했다.',
             },
           },
         },
@@ -88,7 +88,7 @@ export const GUARD_EVENTS: EventDef[] = [
             },
             hungry: {
               twisted: { toll: -20, lose: '그림자의 절반' },
-              twistedResult: '굶주린 것이 그림자 절반을 뜯어 먹고는, 만족스럽게 장부를 덮었다.',
+              twistedResult: '아귀가 그림자 절반을 뜯어 먹고는, 만족스럽게 장부를 덮었다.',
             },
           },
         },

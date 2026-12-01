@@ -16,7 +16,7 @@ export const youngAdult: EventDef[] = [
   {
     id: 'ya_collector',
     stage: 'youngAdult',
-    when: { rankMax: 5 },
+    when: { rankMax: 9 },
     text:
       '계약소의 징수관이 찾아왔다. 정해진 날보다 일찍.\n\n' +
       '"올해 몫입니다." 징수관은 {name}의 그림자를 한 뼘 잘라 갔다.',
@@ -50,20 +50,22 @@ export const youngAdult: EventDef[] = [
         effects: { traits: { devotion: -4, ambition: -3 } },
         result: '혼자 걷는 길은 조용했다. 조용해서, {contractor}의 숨소리가 더 잘 들렸다.',
       },
+      { text: '신전파의 손을 잡는다 (신의 잔재가 원한다)', when: { kind: ['godRemnant'] }, effects: { traits: { devotion: 5, suspicion: -3 }, affinity: 6, rank: 1 }, result: '신전은 {name:을} 반겼다. 신의 잔재와 계약한 자는 어느 파벌에서나 환영받았다. 신전에서는 특히.' },
+      { text: '포식자 길드가 먼저 찾아온다 (아귀의 냄새를 맡았다)', when: { kind: ['hungry'] }, effects: { traits: { cold: 4, ambition: 4 }, affinity: 5, flags: ['predator_guild'] }, result: '길드는 아귀의 계약자를 늘 찾고 있었다. 남의 계약체를 먹어 치울 수 있는 자는 드물었다. {name}의 첫 일은 다음 날 밤이었다.' },
     ],
   },
   {
     id: 'ya_adoption',
     stage: 'youngAdult',
     // 회랑의 양자는 아무나 되지 못한다: 재능이 눈에 띄거나 야망이 짙어야 한다
-    when: { rankMin: 3, rankMax: 6, any: [{ gradeMin: 4 }, { tierMin: { ambition: 2 } }] },
+    when: { rankMin: 4, rankMax: 10, any: [{ gradeMin: 4 }, { tierMin: { ambition: 2 } }] },
     text:
       '금빛 회랑의 한 가문이 {name:을} 양자로 들이겠다는 서신을 보냈다.\n\n' +
       '조건은 하나였다. 낳아준 이들의 이름을 다시는 입에 올리지 말 것.',
     choices: [
       {
         text: '서신에 서명한다',
-        effects: { traits: { ambition: 10, devotion: -5 }, rankAtLeast: 7, flags: ['adopted'] },
+        effects: { traits: { ambition: 10, devotion: -5 }, rankAtLeast: 11, flags: ['adopted'] },
         result: '새 이름의 첫 글자를 쓰던 날, 어머니의 얼굴이 잠깐 떠올랐다가 사라졌다.',
       },
       {
@@ -77,6 +79,7 @@ export const youngAdult: EventDef[] = [
   {
     id: 'ya_partner',
     stage: 'youngAdult',
+    when: { flags: ['met_love'] }, // 연인은 먼저 만난 뒤에 (lives.ts의 n_love_meet, y_lamplighter)
     text:
       '{love:은} 오래 {name}의 곁에 머물렀다. 그리고 어느 밤 물었다.\n\n' +
       '"네 계약체까지 함께 짊어져도 괜찮을까."',

@@ -108,10 +108,10 @@ export const hidden: EventDef[] = [
     spectacle: { art: 'void', tone: 'mystery', title: '그림자가 하나뿐인 밤', sub: '계약이 하룻밤 사라졌다' },
     text:
       '잠에서 깼을 때 무언가가 이상했다. 너무 조용했다. 등불 아래 발밑을 보니, 그림자가 하나뿐이었다.\n\n' +
-      '{contractor:이} 없었다. 대가도, 속삭임도, 걷어 갈 손도. 태어나서 처음 맛보는 가벼움이었다.',
+      '{contractor:이} 없었다. 대가도, 속삭임도, 무언가를 가져갈 손도. 태어나서 처음 맛보는 가벼움이었다.',
     choices: [
       { text: '아침까지 그대로 둔다', effects: { flags: ['tasted_freedom', 'faction_severance'], traits: { devotion: -4 } }, result: '아침이 오자 그림자는 다시 둘이었다. 하지만 {name:은} 이제 알았다. 계약이 없는 삶이 어떤 무게인지. 그리고 그것을 끊는 방법을 찾기 시작했다.' },
-      { text: '이름을 불러 돌아오게 한다', effects: { affinity: 15, traits: { devotion: 5 } }, result: '부르자마자 그림자가 다시 갈라졌다. {contractor:은} 아무 말도 하지 않았다. 다만 그날 이후, 대가를 걷어 가는 손이 조금 느려졌다.' },
+      { text: '이름을 불러 돌아오게 한다', effects: { affinity: 15, traits: { devotion: 5 } }, result: '부르자마자 그림자가 다시 갈라졌다. {contractor:은} 아무 말도 하지 않았다. 다만 그날 이후, 대가를 가져가는 손이 조금 느려졌다.' },
       { text: '그 틈에 계약소 장부를 고쳐 쓴다', effects: { rank: 1, flags: ['tasted_freedom'], traits: { ambition: 5 } }, result: '계약체가 없는 밤에는 감시하는 눈도 없었다. 장부의 한 줄이 바뀌었고, 아침이 되자 {name}의 자리가 한 계단 올라가 있었다.' },
     ],
   },

@@ -1,6 +1,8 @@
 // localStorage 저장. 키 하나에 JSON 하나.
 // 저장 형식이 바뀌면 VERSION을 올리고 migrate()에 변환을 추가한다.
 import { ACHIEVEMENTS } from '../content/achievements';
+import { OLD_RANK_MAP } from '../content/ranks';
+import { BASIC_KINDS } from '../content/contractors';
 import { bondOf } from '../engine/affinity';
 import type { BondStage, ContractorKind, EndingId, LifeState, Traits } from '../engine/types';
 
@@ -61,7 +63,7 @@ export interface SaveData {
   codex: Codex;
   history: LifeRecord[]; // 최근 생애가 앞
   /** 다회차: 도시에 누적된 상태(world_*), 지난 생, 쓴 윤회의 조각 수 */
-  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number };
+  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number };
 }
 
 const defaults = (): SaveData => ({
@@ -80,12 +82,28 @@ const defaults = (): SaveData => ({
   current: null,
   codex: { titles: [], endings: [], events: [], contractors: [], achievements: [], achievementsSeen: [], achievementsAt: {} },
   history: [],
-  meta: { world: [], fragmentsSpent: 0 },
+  meta: { world: [], fragmentsSpent: 0, ranks: 14 },
 });
+
+/** 계층이 10단계였던 저장: 기록 속 계층 번호를 14단계로 옮긴다 */
+function remapRanks(raw: Partial<SaveData>) {
+  const m = (r: number) => OLD_RANK_MAP[r] ?? r;
+  for (const h of raw.history ?? []) {
+    if (h.rank != null) h.rank = m(h.rank);
+    h.rankHistory = h.rankHistory?.map(([a, r]) => [a, m(r)]);
+  }
+  const c = raw.current;
+  if (c && typeof c.rank === 'number') {
+    c.rank = m(c.rank);
+    if (c.birthRank != null) c.birthRank = m(c.birthRank);
+    c.rankHistory = c.rankHistory?.map(([a, r]) => [a, m(r)]);
+  }
+}
 
 function migrate(raw: Partial<SaveData>): SaveData {
   const base = defaults();
   if (raw.version !== VERSION) return base; // 아직 이전 버전 없음. 생기면 여기서 변환
+  if (raw.meta?.ranks !== 14) remapRanks(raw);
   return {
     version: VERSION,
     settings: { ...base.settings, ...raw.settings },
@@ -93,7 +111,7 @@ function migrate(raw: Partial<SaveData>): SaveData {
     current: raw.current && Array.isArray(raw.current.log) && raw.current.traits && typeof raw.current.rank === 'number' ? raw.current : null,
     codex: { ...base.codex, ...raw.codex }, // M5 이전 저장에는 없음 → 빈 도감
     history: Array.isArray(raw.history) ? raw.history : [],
-    meta: { ...base.meta, ...raw.meta },
+    meta: { ...base.meta, ...raw.meta, ranks: 14 },
   };
 }
 
@@ -163,6 +181,7 @@ function backfill(data: SaveData): SaveData {
   const give = (id: string, ok: boolean) => ok && !got.includes(id) && got.push(id);
   give('first_ledger', data.history.length > 0);
   give('five_shadows', ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'].every((k) => data.codex.contractors.includes(k)));
+  give('nine_shadows', BASIC_KINDS.every((k) => data.codex.contractors.includes(k)));
   give('collector', data.codex.endings.length >= 8);
   return data;
 }

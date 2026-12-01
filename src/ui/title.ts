@@ -4,9 +4,11 @@ import { ACHIEVEMENTS } from '../content/achievements';
 import { ENDINGS } from '../content/endings';
 import { RANKS } from '../content/ranks';
 import { UI } from '../content/strings';
-import { parseFate } from './endingCard';
+import { copyText, dailyShareText, parseFate, registryNo } from './endingCard';
 import { fontButton } from './game';
 import { citySceneSvg } from './scene';
+import { dissolveLayer } from './wipe';
+import { showCityGuide } from './guide';
 import { setMood, soundControl } from './sound';
 import { dailyDate, save, type SaveData } from './storage';
 
@@ -29,20 +31,60 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 const motion = () => !document.documentElement.classList.contains('no-motion');
 
 /** 배경: 도시 그림 + 떠다니는 재 */
-export function backdrop(dim = false) {
+/** 그림 위 효과의 자리 (그림 가로·세로에 대한 %). 그림을 바꾸면 여기만 다시 잰다 */
+const ART = {
+  src: '/bg-city.webp',
+  well: [52.5, 72] as const, // 붉은 우물 한가운데
+  castle: [68, 19] as const, // 언덕 위 성 (왕좌의 금빛)
+  windows: [[98.7, 60.6], [76.5, 55.5], [56.5, 62], [35, 62], [16, 55.5], [70.6, 50], [52.5, 31], [84, 47], [27, 49]] as const,
+};
+
+/**
+ * 배경: 그림(public/bg-city.webp, Higgsfield로 생성) 위에 움직임을 얹는다.
+ *   우물의 붉은 빛이 숨 쉬고, 창 몇 곳이 깜빡이고, 안개가 흐르고, 계절 입자가 내린다.
+ *   도시 상태는 그림 위에 색을 덧입힌다(무너짐: 붉은 하늘 / 봉인: 푸른 우물 / 왕좌: 성의 금빛).
+ *   그림을 불러오기 전과 못 불러올 때는 코드로 그린 SVG 도시를 보여 준다.
+ */
+export function backdrop(dim = false, world: string[] = []) {
   const bg = el('div', dim ? 'scene-bg dim' : 'scene-bg');
-  bg.innerHTML = citySceneSvg();
-  const ash = el('div', 'scene-ash');
-  for (let i = 0; i < 26; i++) {
+  bg.innerHTML = citySceneSvg(1177, { world });
+  // 그림과 같은 비율의 상자를 화면에 꽉 차게(cover) 놓고, 효과는 그 상자 안의 %로 붙인다 → 어떻게 잘려도 제자리
+  const art = el('div', 'scene-art');
+  const pin = (cls: string, [x, y]: readonly [number, number]) => {
+    const d = el('div', cls);
+    d.style.left = `${x}%`;
+    d.style.top = `${y}%`;
+    art.append(d);
+    return d;
+  };
+  art.append(el('div', 'art-img'));
+  if (world.includes('world_ruined')) art.append(el('div', 'art-tint ruined'));
+  pin(world.includes('world_sealed') ? 'art-glow well sealed' : 'art-glow well', ART.well);
+  if (world.includes('world_throne')) pin('art-glow throne', ART.castle);
+  ART.windows.forEach((p, i) => (pin('art-win', p).style.animationDelay = `${(i * 1.7) % 9}s`));
+  bg.append(art, el('div', 'art-fog'));
+  const img = new Image();
+  img.onload = () => bg.classList.add('has-art');
+  img.src = ART.src;
+  const season = seasonNow();
+  const fx = el('div', `scene-fx scene-${season}`);
+  const n = season === 'snow' ? 60 : season === 'rain' ? 70 : 26;
+  for (let i = 0; i < n; i++) {
     const p = el('span');
     p.style.left = `${Math.random() * 100}%`;
-    p.style.animationDelay = `${(Math.random() * 12).toFixed(1)}s`;
-    p.style.animationDuration = `${(9 + Math.random() * 9).toFixed(1)}s`;
-    p.style.setProperty('--sz', `${(1.5 + Math.random() * 2.5).toFixed(1)}px`);
-    ash.append(p);
+    p.style.animationDelay = `${(Math.random() * (season === 'rain' ? 2 : 12)).toFixed(1)}s`;
+    p.style.animationDuration = `${(season === 'rain' ? 0.7 + Math.random() * 0.5 : 9 + Math.random() * 9).toFixed(2)}s`;
+    p.style.setProperty('--sz', `${(1.5 + Math.random() * (season === 'snow' ? 3.5 : 2.5)).toFixed(1)}px`);
+    fx.append(p);
   }
-  bg.append(ash);
+  bg.append(fx);
   return bg;
+}
+
+/** 한국 날짜 기준 계절: 겨울(12~2월)엔 눈, 장마(6~7월)엔 비, 그 밖엔 우물의 불씨 */
+function seasonNow(): 'snow' | 'rain' | 'ash' {
+  const m = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'numeric' }).format(new Date()));
+  return m === 12 || m <= 2 ? 'snow' : m === 6 || m === 7 ? 'rain' : 'ash';
 }
 
 function tools(data: SaveData) {
@@ -82,11 +124,15 @@ export function showLoading(root: HTMLElement, done: () => void) {
     level.setAttribute('y', String(120 - 120 * p));
     pct.textContent = `${Math.round(p * 100)}%`;
     if (p < 1) return void requestAnimationFrame(tick);
-    box.classList.add('leaving');
+    // 인장이 다 차면 잠깐 달아올랐다가 부서지고, 어둠이 인장에서부터 흩어지며 표지가 드러난다
+    box.classList.add('full');
     setTimeout(() => {
-      box.remove();
+      const r = box.querySelector('.ld-seal')!.getBoundingClientRect();
+      document.body.append(box); // 표지가 root를 비워도 로딩 막은 위에 남아 흩어진다
       done();
-    }, 450);
+      box.classList.add('breaking');
+      dissolveLayer(box, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => box.remove());
+    }, 420);
   };
   requestAnimationFrame(tick);
 }
@@ -141,7 +187,7 @@ export function showTitle(root: HTMLElement, data: SaveData, actions: TitleActio
   root.innerHTML = '';
   setMood('calm');
   const screen = el('div', 'title-screen');
-  screen.append(backdrop(), tools(data));
+  screen.append(backdrop(false, data.meta.world), tools(data));
 
   const head = el('header', 'title-head');
   const h1 = el('h1', 'title-name');
@@ -206,14 +252,16 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   const back = el('button', 'btn ghost', UI.toTitle);
   back.onclick = () => showTitle(root, data, actions);
   top.append(back, tools(data));
-  screen.append(backdrop(true), top);
+  screen.append(backdrop(true, data.meta.world), top);
 
   const col = el('main', 'home-col');
   col.append(el('h1', 'home-title', '계약의 도시'), el('p', 'home-sub', data.history.length ? UI.homeSubN(data.history.length + 1) : UI.homeSub0));
 
   // 새로운 생
   const big = el('button', 'frame home-big');
-  big.append(el('span', 'hc-label', UI.newLife), el('span', 'hb-main', `✦  ${UI.start}  ✦`), el('span', 'hc-desc', UI.registerHint));
+  const main = el('span', 'hb-main');
+  main.append(el('span', 'hb-star', '✦'), document.createTextNode(UI.start), el('span', 'hb-star', '✦'));
+  big.append(el('span', 'hc-label', UI.newLife), main, el('span', 'hc-desc', UI.registerHint));
   big.onclick = actions.begin;
   col.append(big);
 
@@ -237,6 +285,11 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   daily.append(dt, el('span', 'hr-go', '›'));
   daily.onclick = () => actions.daily(today);
   col.append(daily);
+  if (done) {
+    const share = el('button', 'btn pill daily-share', UI.copyDaily);
+    share.onclick = () => void copyText(dailyShareText(done)).then((ok) => flash(share, ok ? UI.copied : UI.copyFailed, UI.copyDaily));
+    col.append(share);
+  }
 
   // 도감 / 지난 생 / 업적
   const got = data.codex.achievements;
@@ -258,12 +311,31 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   );
   col.append(tiles);
 
+  // 최근 생애 (예전 표지에 있던 장부)
+  if (data.history.length) {
+    const recent = el('section', 'home-recent');
+    recent.append(el('h2', '', UI.recentLives));
+    const ol = el('ol');
+    for (const r of data.history.slice(0, 4)) {
+      const li = el('li');
+      const b = el('button', 'hr-life');
+      b.append(el('span', 'num reg', registryNo(Number(r.id))), el('span', 'nm', r.erased ? UI.erasedName : r.name), el('span', 'num', UI.age(r.deathAge)), el('span', 'end', ENDINGS[r.ending].name));
+      b.onclick = () => actions.codex('lives');
+      li.append(b);
+      ol.append(li);
+    }
+    recent.append(ol);
+    col.append(recent);
+  }
+
   // 운명 번호 · 이야기와 규칙
   const pills = el('div', 'home-pills');
   const fateBtn = el('button', 'btn pill', UI.fatePill);
   const rules = el('button', 'btn pill', UI.introLink);
   rules.onclick = () => showIntro(() => {});
-  pills.append(fateBtn, rules);
+  const guide = el('button', 'btn pill', UI.guideTitle);
+  guide.onclick = () => showCityGuide(data.current?.district);
+  pills.append(fateBtn, guide, rules);
   const fate = el('form', 'fate-form');
   fate.hidden = true;
   const input = el('input');
@@ -293,6 +365,12 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   screen.append(col);
   root.append(screen);
   (cur ? (col.querySelector('.home-row') as HTMLElement) : big).focus();
+}
+
+/** 버튼 글자를 잠깐 바꿨다가 되돌린다 (복사했다 등) */
+function flash(b: HTMLButtonElement, msg: string, back: string) {
+  b.textContent = msg;
+  setTimeout(() => (b.textContent = back), 1600);
 }
 
 // 홈 타일 아이콘 (선화)

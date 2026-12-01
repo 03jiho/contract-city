@@ -85,7 +85,7 @@ export const more: EventDef[] = [
     stage: 'youth',
     text:
       '아버지가 {name}의 이름을 잘못 불렀다. 처음에는 웃어넘겼다.\n\n' +
-      '세 번째부터는 웃지 않았다. 아버지의 계약체가 기억을 걷어 가고 있었다.',
+      '세 번째부터는 웃지 않았다. 아버지의 계약체가 기억을 대가로 가져가고 있었다.',
     choices: [
       { text: '밤마다 곁에서 옛이야기를 들려준다', hint: HINT, effects: { traits: { devotion: 7 } }, result: '아버지는 이야기를 다 듣고 나면, 매번 처음 듣는 이야기처럼 웃었다.' },
       { text: '집을 떠날 준비를 한다', effects: { traits: { ambition: 5, devotion: -5 } }, result: '짐을 싸는 손이 생각보다 빨랐다.' },
@@ -101,6 +101,8 @@ export const more: EventDef[] = [
       { text: '먼저 손을 내민다', hint: HINT, effects: { traits: { compassion: 5, ambition: -3 } }, result: '동기는 손을 잡지 않았다. 대신 다음 날 빵 반쪽을 나눠 주었다.' },
       { text: '골목 뒤에서 주먹으로 정리한다', effects: { traits: { impulse: 6 } }, result: '둘 다 코피를 흘렸다. 그날 이후 둘은 이상하게 가까워졌다.' },
       { text: '경쟁 자체를 그만둔다', effects: { traits: { ambition: -6, impulse: -2 } }, result: '등수표를 더는 보지 않았다. 가슴 한쪽이 조금 비었고, 조금 가벼워졌다.' },
+      { text: '악마에게 맞수와의 거래를 맡긴다', when: { kind: ['demon'] }, effects: { traits: { ambition: 5, cold: 3 }, affinity: 6 }, result: '{contractor:은} {rival}의 계약체와 밤새 흥정했다. 다음 날부터 {rival:은} 감정관 앞에서 이상하게 말을 더듬었다. 무엇을 내주었는지는 묻지 않았다.' },
+      { text: '정령의 바람으로 맞수의 시험지를 날려 버린다', when: { kind: ['spirit'] }, effects: { traits: { impulse: 6, compassion: -2 }, affinity: 5 }, result: '종이가 창밖으로 흩어졌다. 아무도 바람을 탓할 수 없었다. {rival:은} 그해 감정식을 다시 치렀다.' },
     ],
   },
 
@@ -108,7 +110,7 @@ export const more: EventDef[] = [
   {
     id: 'ya_grade_loan',
     stage: 'youngAdult',
-    when: { any: [{ rankMax: 5 }, { gradeMax: 2 }] }, // 귀족은 재능이 낮을 때만 손을 댄다
+    when: { any: [{ rankMax: 9 }, { gradeMax: 2 }] }, // 귀족은 재능이 낮을 때만 손을 댄다
     text:
       '재의 골목 끝에 등급을 빌려준다는 사채업자가 있었다. 한 달만 상등급처럼 보이게 해 준다는 것이다.\n\n' +
       '이자는 계약체가 직접 받아 간다고 했다.',
@@ -194,11 +196,11 @@ export const more: EventDef[] = [
   {
     id: 'm_ash_uprising',
     stage: 'midlife',
-    when: { rankMax: 5 },
+    when: { rankMax: 9 },
     text: '재의 골목이 들고일어났다. 징수관을 몰아내고 계약소 문에 불을 붙였다. 사람들이 {name}의 이름을 부르며 앞장서 달라고 했다.',
     choices: [
       { text: '앞장선다', hint: HINT, effects: { traits: { impulse: 6, compassion: 3 } }, result: '사흘 동안 골목은 자유로웠다. 나흘째에 회랑의 계약체들이 내려왔다.' },
-      { text: '감찰관에게 주동자 명단을 판다', effects: { traits: { ambition: 6, devotion: -4 }, affinity: 3 }, result: '명단 값으로 받은 것은 계단 한 칸이었다. 아래에서 올라오는 연기 냄새는 오래갔다.' },
+      { text: '감찰관에게 주동자 명단을 판다', effects: { traits: { ambition: 6, devotion: -4 }, affinity: 3, rank: 1, flags: ['informer_uprising'] }, result: '명단 값으로 감찰관은 {name}의 신분을 한 단계 올려 장부에 고쳐 적었다. 한 달 뒤 {name:은} 골목을 떠나 한 계단 위의 동네로 이사했다. 이사하던 날, 아래에서 올라오는 연기 냄새가 오래 따라왔다. 명단에 적힌 이름 열한 개는 다시 보이지 않았다.' },
       { text: '문을 걸어 잠근다', effects: { traits: { compassion: -3, impulse: -3 } }, result: '창틈으로 불빛만 보였다. 그게 무엇이 타는 불인지는 보지 않았다.' },
     ],
   },

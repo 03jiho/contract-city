@@ -43,6 +43,7 @@ export const bonds: EventDef[] = [
   {
     id: 'n_rival_returns',
     stage: ['youngAdult', 'midlife'],
+    when: { flags: ['met_rival'] }, // 어릴 적 맞수로 소개된 뒤에만
     weight: 14,
     text: '오랜 맞수 {rival:이} 다시 나타났다. 이번에는 계약소의 인장을 단 사람으로. {name}의 장부를 심사하는 자리였다.',
     choices: [
@@ -54,11 +55,11 @@ export const bonds: EventDef[] = [
   {
     id: 'n_love_last',
     stage: 'elder',
-    when: { any: [{ flags: ['lover'] }, { flags: ['partner'] }, { flags: ['eloped'] }] },
+    when: { flags: ['met_love'], any: [{ flags: ['lover'] }, { flags: ['partner'] }, { flags: ['eloped'] }] },
     weight: 30,
     text: '{love:이} 먼저 떠났다. 마지막 날 {love:은} {name}의 그림자 둘을 번갈아 쓰다듬으며 말했다. "둘 다 고마웠어."',
     choices: [
-      { text: '곁을 지킨다', hint: HINT, effects: { traits: { devotion: 6 } }, result: '등불이 꺼질 때까지 손을 놓지 않았다. {contractor:은} 그날 아무것도 걷어 가지 않았다.' },
+      { text: '곁을 지킨다', hint: HINT, effects: { traits: { devotion: 6 } }, result: '등불이 꺼질 때까지 손을 놓지 않았다. {contractor:은} 그날 아무것도 가져가지 않았다.' },
       { text: '{contractor}에게 데려가지 말라고 빈다', effects: { traits: { devotion: 4 }, affinity: 5, dominance: -10, toll: 8 }, result: '{contractor:은} 고개를 저었다. "그건 내 장부가 아니다." 처음으로 미안한 목소리였다.' },
     ],
   },
@@ -133,7 +134,7 @@ export const bonds: EventDef[] = [
   {
     id: 'r_forged_contract',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 4, rankMax: 5 },
+    when: { rankMin: 6, rankMax: 9 },
     weight: 16,
     text: '늦은 밤, 회랑의 하인이 서류 한 장을 내밀었다. 우물 사람 하나의 계약서. 대가 항목에 한 줄만 더 적어 달라고 했다. "주인님의 대가를 그쪽으로 옮기는 것뿐이오."',
     choices: [
@@ -145,11 +146,11 @@ export const bonds: EventDef[] = [
   {
     id: 'r_noble_child',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 4, rankMax: 5 },
+    when: { rankMin: 6, rankMax: 9 },
     weight: 16,
     text: '대가문의 아이 감정을 맡았다. 유리판의 핏방울은 분명 하등급이었다. 아이의 아버지가 감정실 밖에서 기다리고 있었다.',
     choices: [
-      { text: '있는 그대로 적는다', hint: HINT, effects: { traits: { suspicion: 4, cold: 3 }, toll: 4 }, result: '아버지는 아무 말도 하지 않았다. 일주일 뒤 {name}의 집 창문이 깨졌다.' },
+      { text: '있는 그대로 적는다', hint: HINT, effects: { traits: { suspicion: 4, cold: 3 }, rank: -2, toll: 6, flags: ['noble_enemy'] }, result: '아버지는 아무 말도 하지 않았다. 사흘 뒤, 회랑의 감찰관이 {name}의 장부를 모두 압수했다. 죄목은 "감정 위조". 증거는 없었지만, 필요하지도 않았다. {name:은} 계약소에서 쫓겨났고, 가족은 그날 밤 짐을 싸서 계단을 내려갔다. 그 가문의 문장은 이후 {name}의 이름이 나오는 모든 서류에 먼저 찍혀 있었다.' },
       { text: '상등급이라고 적는다', effects: { traits: { ambition: 5, devotion: -3 }, rank: 1, flags: ['owed_favor'] }, result: '아이는 웃었고, 아버지는 고개를 끄덕였다. {name}의 책상이 한 층 위로 옮겨졌다.' },
       { text: '아이에게만 진짜 등급을 알려 준다', effects: { traits: { compassion: 5 } }, result: '아이는 오래 울었다. 그리고 몇 년 뒤, 감정관이 되겠다며 계약소 문을 두드렸다.' },
     ],
@@ -157,7 +158,7 @@ export const bonds: EventDef[] = [
   {
     id: 'r_seized_auction',
     stage: ['midlife', 'elder'],
-    when: { rankMin: 4, rankMax: 5 },
+    when: { rankMin: 6, rankMax: 9 },
     weight: 14,
     text: '빚을 못 갚은 자들에게서 떼어 낸 계약체들이 경매에 나왔다. 장부를 맡은 것은 {name:이}었다. 우리 안에서 그림자들이 웅크리고 있었다.',
     choices: [
@@ -171,7 +172,7 @@ export const bonds: EventDef[] = [
   {
     id: 'u_uprising_balcony',
     stage: 'midlife',
-    when: { rankMin: 6 },
+    when: { rankMin: 10 },
     weight: 16,
     text: '발코니에서 내려다보니 재의 골목이 타고 있었다. 하층민들이 계약소 문에 불을 붙였다는 전갈이 왔다. 의회가 {family}에게 진압을 맡겼다.',
     choices: [

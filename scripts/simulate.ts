@@ -26,6 +26,11 @@ function makePolicy(spec: string, r: { rng: number }): Policy {
   const randomPick: Policy = (c) => c[Math.floor(rand(r) * c.length)].index;
   if (spec === 'random') return randomPick;
   if (spec === 'first') return (c) => c[0].index;
+  // 고삐: 혈서를 아끼고 주도권이 가장 오르는 선택 (첫 계약자를 노리는 플레이)
+  if (spec === 'reins') return (c) => {
+    const pool = c.filter((x) => !x.lastWord);
+    return (pool.length ? pool : c).reduce((a, b) => ((b.dominance ?? 0) > (a.dominance ?? 0) ? b : a)).index;
+  };
   if (spec.startsWith('seek:')) {
     const targets = spec.slice(5).split('+') as TraitId[];
     return (choices, s) => {
@@ -125,6 +130,7 @@ const policies =
         ...TRAITS.map((t) => `seek:${t}`),
         ...TITLES.filter((t) => Object.keys(t.rule.min ?? {}).length >= 2).map((t) => `seek:${Object.keys(t.rule.min!).join('+')}`),
         'seek:ambition+impulse+cold', 'seek:devotion+compassion+suspicion',
+        'reins',
       ]
     : [POLICY];
 
@@ -158,7 +164,9 @@ for (const t of TITLES) {
   if (reached((s) => s.titlesEver, t.id)) continue;
   (t.hidden ? warns : errors).push(`도달 불가 칭호: ${t.name}${t.hidden ? ' (숨김)' : ''}`);
 }
-for (const e of EVENTS) if (!reached((s) => s.events, e.id)) errors.push(`한 번도 안 나온 이벤트: ${e.id}`);
+// 종언 전용 사건(kind: calamity)도 표본이 적어 여기서 보지 않는다 (tests/engine.test.ts가 종언을 강제로 붙여 검증)
+const calamityOnly = (e: (typeof EVENTS)[number]) => e.when?.kind?.length === 1 && e.when.kind[0] === 'calamity' || e.id === 'x_dominion';
+for (const e of EVENTS) if (!calamityOnly(e) && !reached((s) => s.events, e.id)) errors.push(`한 번도 안 나온 이벤트: ${e.id}`);
 
 if (base.exhausted / (base.runs * slotsPerLife) > 0.05) warns.push(`고갈률 ${pct(base.exhausted, base.runs * slotsPerLife)} > 5%`);
 if (base.settlementOnly / base.runs > 0.6) warns.push(`엔딩 편중: 정산밖에 고를 수 없는 판 ${pct(base.settlementOnly, base.runs)} > 60%`);

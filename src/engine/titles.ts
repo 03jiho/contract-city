@@ -3,7 +3,7 @@ import { TITLES } from '../content/titles';
 import { TRAITS } from './traits';
 import type { LifeState, TitleDef, TitleRule, Traits } from './types';
 
-const GROUP_ORDER = { special: 0, single: 1, combo: 2 };
+const GROUP_ORDER = { special: 0, triple: 1, single: 2, combo: 3 };
 export const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));
 
 /** slack: 이미 가진 칭호는 기준보다 slack만큼 낮아져야 잃는다(깜빡임 방지). */
@@ -11,6 +11,7 @@ export function ruleHolds(rule: TitleRule, traits: Traits, stageIndex: number, s
   if ((rule.fromStage ?? 0) > stageIndex) return false;
   if (rule.min && Object.entries(rule.min).some(([t, v]) => traits[t as keyof Traits] < v! - slack)) return false;
   if (rule.allBelow != null && TRAITS.some((t) => traits[t] >= rule.allBelow! + slack)) return false;
+  if (rule.between && TRAITS.some((t) => traits[t] < rule.between![0] - slack || traits[t] > rule.between![1] + slack)) return false;
   if (rule.countAbove) {
     const [th, n] = rule.countAbove;
     if (TRAITS.filter((t) => traits[t] > th - slack).length < n) return false;

@@ -208,7 +208,7 @@ export const special: EventDef[] = [
   {
     id: 't_council_seat',
     stage: ['midlife', 'elder'],
-    when: { rankMin: 5, titles: ['crownless', 'flame_ambition', 'loyal_blade', 'gambler_throne'] },
+    when: { rankMin: 8, titles: ['crownless', 'flame_ambition', 'loyal_blade', 'gambler_throne'] },
     weight: 30,
     text:
       '금빛 회랑의 의회에 빈자리가 났다. 그 자리는 피와 계약으로만 얻을 수 있다고들 했다.\n\n' +
@@ -216,7 +216,7 @@ export const special: EventDef[] = [
     choices: [
       {
         text: '자리를 차지한다',
-        effects: { traits: { ambition: 8 }, rankAtLeast: 7, dominance: 8 },
+        effects: { traits: { ambition: 8 }, rankAtLeast: 11, dominance: 8 },
         result: '의자는 생각보다 차가웠다. 앉자마자, 회랑의 모든 계약체가 {name:을} 향해 고개를 돌렸다.',
       },
       {
@@ -288,7 +288,7 @@ export const special: EventDef[] = [
             wraith: { twistedResult: '망령은 이름을 돌려주었다. 그 이름을 부를 수 있는 것이 이제 망령 하나뿐이라는 것만 빼면.' },
             spirit: { twistedResult: '정령은 이름을 바람에 실어 돌려보냈다. 이름은 돌아오는 길에 흩어졌다. 정령은 미안해하지 않았다.' },
             godRemnant: { twistedResult: '이름이 돌아왔다. 신의 잔재가 새로 지어 준 이름이었다. 그 이름으로 불릴 때마다, 무릎이 저절로 굽었다.' },
-            hungry: { twistedResult: '굶주린 것은 이름을 뱉어 냈다. 반쯤 씹힌 채로. 아무도 그것을 끝까지 발음하지 못했다.' },
+            hungry: { twistedResult: '아귀는 이름을 뱉어 냈다. 반쯤 씹힌 채로. 아무도 그것을 끝까지 발음하지 못했다.' },
           },
         },
       },

@@ -1,7 +1,7 @@
 // 생애 진행 상태 머신. DOM 없음 → 브라우저와 Node(테스트·시뮬)가 공유한다.
 // 상태는 제자리에서 수정한다(mutate). UI는 매 step 뒤 state.log의 새 항목만 그리면 된다.
 import { BALANCE, STAGES } from '../content/balance';
-import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
+import { BASIC_KINDS, CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { BOND_SUMMARY, ENDINGS, FINAL_EVENT, LEGACY_LINES } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
@@ -24,12 +24,12 @@ const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id,
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'pastName', 'pastContractor'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'friendKind', 'rivalKind', 'loveKind', 'pastName', 'pastContractor'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
-  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily',
+  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline',
 ];
 
 const JOSA: Record<string, [string, string]> = {
@@ -60,6 +60,9 @@ export function fill(s: LifeState, text: string): string {
     friend: s.npcs?.friend ?? '친구',
     rival: s.npcs?.rival ?? '그 아이',
     love: s.npcs?.love ?? '그 사람',
+    friendKind: s.npcKinds ? CONTRACTORS[s.npcKinds.friend].name : '그것',
+    rivalKind: s.npcKinds ? CONTRACTORS[s.npcKinds.rival].name : '그것',
+    loveKind: s.npcKinds ? CONTRACTORS[s.npcKinds.love].name : '그것',
     pastName: s.past?.name ?? '누군가',
     pastContractor: s.past ? CONTRACTORS[s.past.contractor].name : '그것',
   };
@@ -85,21 +88,25 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
   const r = { rng: seed | 0 };
   const traits = Object.fromEntries(TRAITS.map((t) => [t, randInt(r, ...BALANCE.startTrait)])) as Traits;
   // 종언(calamity)은 추첨 대상이 아니다. 아주 드물게 따로 붙는다.
-  const rolledKind = pick(r, (Object.keys(CONTRACTORS) as ContractorKind[]).filter((k) => k !== 'calamity'));
+  const rolledKind: ContractorKind = pick(r, BASIC_KINDS);
   // 재능(등급)과 계층은 따로 정해진다. 재능은 소년기 감정식에서야 드러난다.
   const rolledGrade = 1 + (weightedPick(r, BALANCE.gradeWeights.map((_, i) => i), (i) => BALANCE.gradeWeights[i]) ?? 0);
   const calamity = rand(r) < BALANCE.calamityChance;
   const rolledRank = weightedPick(r, RANKS.map((_, i) => i), (i) => RANKS[i].weight) ?? 2;
   // 물려받은 그림자: 부모의 계약체와 계층, 가문을 그대로 잇는다
   const inh = opts.inherit;
-  const kind = inh?.kind ?? (calamity ? 'calamity' : rolledKind);
-  const grade = kind === 'calamity' ? 6 : rolledGrade;
   const rank = inh?.rank ?? rolledRank;
   const district = RANKS[rank].district;
   // 같은 계층의 가문, 없으면 같은 구역에서 계층이 가장 가까운 가문
   const near = Math.min(...FAMILIES[district].map((f) => Math.abs(f.rank - rank)));
   const rolledFamily = pick(r, FAMILIES[district].filter((f) => Math.abs(f.rank - rank) === near));
   const family = familyOf(inh?.family) ?? rolledFamily;
+  // 핏줄의 계약체: 가문마다 대대로 붙는 그림자가 있다
+  const bloodRoll = rand(r);
+  const bloodKind = family.bloodline ? pick(r, family.bloodline) : undefined;
+  const byBlood = !inh && !calamity && !!bloodKind && bloodRoll < BALANCE.bloodlineChance;
+  const kind: ContractorKind = inh?.kind ?? (calamity ? 'calamity' : byBlood ? bloodKind! : rolledKind);
+  const grade = kind === 'calamity' ? 6 : rolledGrade;
   // 타고난 기질: 무작위 바탕 + 구역 + 가문 + 계약체 (상쇄 없이 그대로 더한다)
   for (const bias of [DISTRICT_TEMPERAMENT[district], family.traits, CONTRACTORS[kind].innate]) {
     for (const [t, v] of Object.entries(bias)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
@@ -114,7 +121,9 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
     const n = pick(r, others);
     if (!npcNames.includes(n)) npcNames.push(n);
   }
+  const npcKinds = { friend: pick(r, BASIC_KINDS), rival: pick(r, BASIC_KINDS), love: pick(r, BASIC_KINDS) };
   const flags = [...omens, ...(opts.world ?? [])];
+  if (byBlood) flags.push('bloodline');
   if (inh) flags.push('inherited');
   if (opts.past) flags.push('has_past');
   const s: LifeState = {
@@ -129,6 +138,7 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
     rankHistory: [[0, rank]],
     bondHistory: [[0, BALANCE.startAffinity + (inh ? 15 : 0), 0]],
     npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
+    npcKinds,
     past: inh ? { name: inh.pastName, contractor: kind, ending: 'inheritance' } : opts.past,
     parentId: inh?.parentId,
     family: family.id,
@@ -177,8 +187,8 @@ export function epilogue(s: LifeState): string[] {
   if (s.treasure) {
     const t = TREASURES[s.treasure];
     if (s.flags.includes('treasure_guarded')) out.push(`가장 아끼던 ${t}만은 끝까지 지켰다.`);
-    else if (s.flags.includes('treasure_lost')) out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 걷혀 갔다.`);
-    else out.push(`가장 아끼던 ${josa(t, '은')} 끝내 걷히지 않았다.`);
+    else if (s.flags.includes('treasure_lost')) out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 계약체에게 빼앗겼다.`);
+    else out.push(`가장 아끼던 ${josa(t, '은')} 끝내 빼앗기지 않았다.`);
   }
   for (const [, line] of LEGACY_LINES.filter(([f]) => s.flags.includes(f)).slice(0, 2)) out.push(line);
   return out;

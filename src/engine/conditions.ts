@@ -1,4 +1,5 @@
 import { BALANCE } from '../content/balance';
+import { tieOf } from '../content/contractors';
 import { bondOf } from './affinity';
 import { tierOf } from './traits';
 import type { Condition, LifeState, Tier, TraitId } from './types';
@@ -11,6 +12,10 @@ export function matches(s: LifeState, c?: Condition): boolean {
   if (c.tierMax && entries(c.tierMax).some(([t, v]) => tierOf(s.traits[t]) > v)) return false;
   if (c.kind && !c.kind.includes(s.contractor.kind)) return false;
   if (c.district && !c.district.includes(s.district)) return false;
+  if (c.tie) {
+    const other = s.npcKinds?.[c.tie.who];
+    if (!other || tieOf(s.contractor.kind, other) !== c.tie.rel) return false;
+  }
   if (c.flags?.some((f) => !s.flags.includes(f))) return false;
   if (c.notFlags?.some((f) => s.flags.includes(f))) return false;
   if (c.titles && !c.titles.some((t) => s.titles.includes(t))) return false;

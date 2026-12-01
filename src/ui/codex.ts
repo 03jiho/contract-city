@@ -32,11 +32,26 @@ function item(name: string, desc: string, unlocked: boolean) {
   return li;
 }
 
+/** Esc로 도감을 닫는다. 탭을 바꿀 때마다 다시 그리므로, 듣는 함수는 하나만 남긴다 */
+let escKey: ((e: KeyboardEvent) => void) | null = null;
+function setEscKey(fn: ((e: KeyboardEvent) => void) | null) {
+  if (escKey) document.removeEventListener('keydown', escKey);
+  escKey = fn;
+  if (fn) document.addEventListener('keydown', fn);
+}
+
 export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number) => void, tab: CodexTab = 'codex') {
   const { codex, history } = data;
+  const leave = (then: () => void) => {
+    setEscKey(null);
+    then();
+  };
+  setEscKey((e) => {
+    if (e.key === 'Escape' && !document.querySelector('.intro-overlay')) leave(onBack);
+  });
   root.innerHTML = '';
   const page = el('div', 'codex-page');
-  page.append(backdrop(true));
+  page.append(backdrop(true, data.meta.world));
 
   // 탭 막대 + 닫기
   const bar = el('nav', 'codex-bar');
@@ -57,7 +72,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   tabRow.append(...tabBtns);
   const close = el('button', 'btn codex-close', '✕');
   close.setAttribute('aria-label', UI.back);
-  close.onclick = onBack;
+  close.onclick = () => leave(onBack);
   bar.append(tabRow, close);
 
   const body = el('div', 'codex-body');
@@ -97,10 +112,11 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
         el('span', 'codex-desc', `${CONTRACTORS[r.contractor].name} · ${ENDINGS[r.ending].name}${r.titles.length ? ' · ' + r.titles.map((id) => TITLES.find((t) => t.id === id)?.name).join(', ') : ''}`),
       );
       b.onclick = () => {
+        setEscKey(null);
         root.innerHTML = '';
         const view = el('div', 'codex');
         const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay, 'lives'), true]];
-        if (onReplay) acts.unshift([UI.replayFate, () => onReplay(Number(r.id))]);
+        if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id)))]);
         view.append(cardPanel(r, acts));
         root.append(view);
       };
@@ -124,7 +140,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     endings.append(eList);
 
     const titles = section(UI.titles, TITLES.filter((t) => codex.titles.includes(t.id)).length, TITLES.length);
-    for (const [group, label] of [['single', UI.titleSingle], ['combo', UI.titleCombo], ['special', UI.titleSpecial]] as const) {
+    for (const [group, label] of [['single', UI.titleSingle], ['combo', UI.titleCombo], ['triple', UI.titleTriple], ['special', UI.titleSpecial]] as const) {
       titles.append(el('h3', '', label));
       const list = el('ul', 'codex-list');
       for (const t of TITLES.filter((x) => x.group === group)) {
@@ -141,7 +157,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     for (const k of kinds) {
       const got = codex.contractors.includes(k);
       const c = CONTRACTORS[k];
-      cList.append(item(c.name, got ? `${c.nature}. ${josa(c.gives, '을')} 주고 ${josa(c.takes, '을')} 걷는다.` : UI.locked, got));
+      cList.append(item(c.name, got ? `${c.nature}. ${josa(c.gives, '을')} 주고 ${josa(c.takes, '을')} 대가로 가져간다.${c.about ? ` ${c.about}` : ''}` : UI.locked, got));
     }
     contractors.append(cList);
     into.append(endings, titles, contractors);

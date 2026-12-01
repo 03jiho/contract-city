@@ -24,6 +24,8 @@ export interface ContractorDef {
     byTitle: Partial<Record<string, string[]>>;
     farewell: string; // 엔딩에서 마지막으로 하는 말
   };
+  /** 이름이 낯선 계약체의 정체 (출생 연출·상태 화면·도감에 함께 보인다) */
+  about?: string;
 }
 
 export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
@@ -172,21 +174,22 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
   },
   hungry: {
-    name: '굶주린 것', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
+    about: '아귀(餓鬼)는 살아서 지은 탐욕의 벌로 영원히 굶주리게 된 망자다. 바늘구멍만 한 목구멍으로는 무엇을 먹어도 배가 차지 않는다. 그래서 계약자의 것을 하나씩 먹는다.',
+    name: '아귀', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
     prefers: { ambition: 0.5, impulse: 0.5, cold: 0.5, devotion: 0.5 },
     innate: { impulse: 5, ambition: 5 },
     oath: {
-      affinity: 6, // 굶주린 것은 피 냄새를 좋아한다
+      affinity: 6, // 아귀는 피 냄새를 좋아한다
       obey: ['(피 냄새를 맡는 소리) "…알았어."', '"피. 맛있다. 들어줄게."'],
       twist: ['"말한 건 안 먹었어. 옆에 있던 걸 먹었지."', '"배고팠어."'],
     },
     twistMod: 0.3,
     /** 관계 단계별 묘사 (상태 화면의 '그것과 당신') */
     relation: {
-      bound: '굶주린 것에게 당신은 그릇이다. 가끔 이빨 자국 같은 시선이 느껴진다.',
-      companion: '굶주린 것이 당신 곁에서 배를 깔고 눕는다. 배가 부를 때만.',
+      bound: '아귀에게 당신은 그릇이다. 가끔 이빨 자국 같은 시선이 느껴진다.',
+      companion: '아귀가 당신 곁에서 배를 깔고 눕는다. 배가 부를 때만.',
       accomplice: '같이 먹고, 같이 굶는 사이. 그것은 당신의 몫을 남겨 둔다.',
-      master: '굶주린 것이 당신의 허락을 기다린다. 배고픈 채로.',
+      master: '아귀가 당신의 허락을 기다린다. 배고픈 채로.',
       mastered: '당신은 이미 반쯤 먹혔다. 남은 반쪽이 그것을 사랑하는지는 알 수 없다.',
     },
     lines: {
@@ -203,6 +206,143 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
         colorless: ['"먹을 게 없네."'],
         unknown: ['"그게 뭐든, 먹고 싶어."'],
         hollow: ['"속이 비었네. 내가 들어가 살아도 되겠다."'],
+      },
+    },
+  },
+  mirror: {
+    about: '도플갱어는 누군가와 똑같은 얼굴로 나타나는 분신이다. 옛말에 자신의 도플갱어를 마주친 자는 머지않아 자리를 빼앗긴다고 했다.',
+    name: '도플갱어', nature: '흉내 내며, 비춘 것을 조금씩 가진다', gives: '남의 얼굴과 목소리', takes: '자기 얼굴',
+    prefers: { suspicion: 1, cold: 0.5, devotion: -0.5 },
+    innate: { suspicion: 6, cold: 3 },
+    oath: {
+      affinity: 0,
+      obey: ['"네가 쓴 글씨를 그대로 비춰 주마. 거꾸로가 아니게."', '(거울 속의 당신이 먼저 고개를 끄덕인다)'],
+      twist: ['"거울은 늘 좌우를 바꾸지. 잊었어?"', '"네가 원한 걸 비췄을 뿐이야. 뒤집어서."'],
+    },
+    twistMod: 0.1,
+    relation: {
+      bound: '도플갱어는 아직 당신을 비추기만 한다. 표정은 반 박자 늦다.',
+      companion: '물웅덩이마다 그것이 당신보다 먼저 웃는다. 대체로 다정하게.',
+      accomplice: '당신과 그것은 서로의 얼굴을 빌려 쓴다. 어느 쪽이 먼저였는지는 따지지 않는다.',
+      master: '거울 속의 그것이 당신이 움직이기를 기다린다. 처음으로, 늦지 않게.',
+      mastered: '거울을 보면 당신이 아니라 그것이 있다. 사람들은 차이를 모른다.',
+    },
+    lines: {
+      farewell: '"마지막으로 네 얼굴을 돌려줄게. 오래 빌려 썼어."',
+      approve: ['"그 표정, 나도 해 볼래."', '"좋아. 아무도 네 속을 못 읽었어."', '"거짓말이 늘었네. 예뻐."'],
+      disapprove: ['"그렇게 다 보여 주면 비출 게 없잖아."', '"정직한 얼굴은 지루해."', '(거울에 금이 가는 소리)'],
+      byBond: {
+        companion: ['"네 얼굴, 이제 외웠어."'],
+        accomplice: ['"오늘은 누구 얼굴로 나갈까?"'],
+        master: ['"…네가 먼저 움직여. 따라갈게."'],
+        mastered: ['"이제 내가 너야. 아무도 몰라."'],
+      },
+      byTitle: {
+        colorless: ['"비출 게 없네. 투명해졌어."'],
+        hollow: ['"속이 비면 거울이 되지. 우리처럼."'],
+      },
+    },
+  },
+  ledger: {
+    about: '저승사자는 명부(冥簿)에 적힌 수명이 다한 자를 데리러 오는 저승의 관리다. 하이델의 저승사자는 수명만 적지 않는다. 계약자의 모든 것을 값으로 매겨 장부에 적고, 빚은 반드시 이자까지 받아 간다.',
+    name: '저승사자', nature: '모든 것을 셈하고, 셈한 것만 믿는다', gives: '정확한 셈과 재물', takes: '셈할 수 없는 것 (온기)',
+    prefers: { cold: 1, ambition: 0.5, impulse: -1 },
+    innate: { cold: 6, ambition: 3 },
+    oath: {
+      affinity: 6, // 피로 쓴 계약서는 저승사자가 가장 좋아하는 문서다
+      obey: ['"서명 확인. 이행하겠다."', '"계약서다. 진짜 계약서. 아름답군."'],
+      twist: ['"조항대로 했다. 단서 조항도 읽었어야지."', '"이자는 별도다. 처음부터 그랬다."'],
+    },
+    twistMod: -0.2,
+    relation: {
+      bound: '저승사자는 당신을 한 줄의 숫자로 적어 두었다. 아직 이윤이 나지 않는 줄이다.',
+      companion: '저승사자가 당신의 하루를 정산해 준다. 남은 것과 잃은 것, 한 푼까지.',
+      accomplice: '당신의 장부와 그것의 장부는 이제 같은 장부다. 적자가 나면 함께 메운다.',
+      master: '저승사자가 당신의 서명을 기다린다. 당신이 적지 않으면 아무것도 집행되지 않는다.',
+      mastered: '당신의 모든 날이 장부에 적혀 있다. 당신은 그 장부를 볼 수 없다.',
+    },
+    lines: {
+      farewell: '"총계를 낸다. 대차는 맞았다. …수고했다, 계약자."',
+      approve: ['"효율적이다."', '"좋은 거래였다. 기록해 두지."', '"이윤이 났다."'],
+      disapprove: ['"적자다."', '"그건 장부에 적을 수 없는 지출이다."', '(장부를 덮는 소리)'],
+      byBond: {
+        companion: ['"너는 꽤 남는 장사다."'],
+        accomplice: ['"이제 우리 장부는 하나다."'],
+        master: ['"서명해라. 그래야 움직인다."'],
+        mastered: ['"네 남은 날도 이미 적어 두었다."'],
+      },
+      byTitle: {
+        colorless: ['"셈할 것이 없다. 이런 장부는 처음이군."'],
+        flame_ambition: ['"성장률이 좋군."'],
+        saint_vessel: ['"베풂은 손실이다. …그런데 왜 장부가 맞지."'],
+      },
+    },
+  },
+  beast: {
+    about: '베히모스는 태초의 땅을 짊어졌다는 거대한 짐승이다. 천 년 대부분을 잠으로 보내지만, 한번 깨어나면 아무도 멈출 수 없다. 계약자의 몸속에서 잠들어 있다.',
+    name: '베히모스', nature: '대부분 잠들어 있고, 깨어나면 멈추지 않는다', gives: '살아남는 힘', takes: '말과 이성',
+    prefers: { impulse: 1, compassion: 0.5, cold: -1 },
+    innate: { impulse: 6, compassion: 3 },
+    oath: {
+      affinity: -2,
+      obey: ['(짐승이 머리를 숙인다. 으르렁거림이 멎는다)', '"…알았다. 물지 않는다."'],
+      twist: ['"지키라고 했다. 그래서 다 물어뜯었다."', '(피 묻은 입가를 핥는 소리)'],
+    },
+    twistMod: 0.15,
+    relation: {
+      bound: '짐승은 당신 안에서 잠들어 있다. 숨소리만 들린다.',
+      companion: '위험할 때마다 짐승이 반쯤 눈을 뜬다. 당신을 지키려는 건지, 먹이를 지키려는 건지.',
+      accomplice: '당신이 달리면 짐승도 달린다. 둘의 심장이 같은 박자로 뛴다.',
+      master: '깨어난 짐승이 당신의 손바닥에 코를 댄다. 당신의 냄새를 무리의 냄새로 안다.',
+      mastered: '말이 자꾸 짧아진다. 당신은 가끔, 이유 없이 이를 드러낸다.',
+    },
+    lines: {
+      farewell: '(긴 하품. 짐승이 당신의 발치에 몸을 말고 마지막으로 잠든다)',
+      approve: ['"…좋다."', '(만족스러운 그르렁거림)', '"달려."'],
+      disapprove: ['"…생각, 많다."', '(귀찮다는 듯한 콧김)', '"싸워. 아니면 자."'],
+      byBond: {
+        companion: ['"너. 무리."'],
+        accomplice: ['"같이 사냥."'],
+        master: ['(짐승이 처음으로 등을 대고 눕는다)'],
+        mastered: ['"말, 필요 없다."'],
+      },
+      byTitle: {
+        colorless: ['(짐승이 깊이 잠든다. 깨울 냄새가 없다)'],
+        hollow: ['"…굴. 따뜻하다."'],
+      },
+    },
+  },
+  singer: {
+    about: '세이렌은 노래로 뱃사람을 홀려 바다 밑으로 끌어들였다는 존재다. 하이델의 세이렌은 사람 대신 마음을 끌어들여, 그 진심을 먹고 산다.',
+    name: '세이렌', nature: '노래로 마음을 움직이고, 마음을 먹고 산다', gives: '사람을 끄는 목소리', takes: '진심',
+    prefers: { compassion: 1, devotion: 0.5, suspicion: -1 },
+    innate: { compassion: 6, devotion: 3 },
+    oath: {
+      affinity: 2,
+      obey: ['"네 피로 쓴 가사네. 그대로 불러 줄게."', '(아주 낮은 허밍이 대답한다)'],
+      twist: ['"가사는 그대로야. 곡조만 바꿨어."', '"노래는 부르는 사람 마음이잖아."'],
+    },
+    twistMod: 0.05,
+    relation: {
+      bound: '세이렌은 당신의 목소리를 시험 삼아 흥얼거린다. 아직 음이 맞지 않는다.',
+      companion: '당신이 말하면 사람들이 귀를 기울인다. 그것이 뒤에서 화음을 넣는다.',
+      accomplice: '당신과 그것은 한 목소리로 노래한다. 어느 소절이 당신 것인지 이제 모른다.',
+      master: '세이렌이 당신의 첫 음을 기다린다. 당신이 침묵하면 그것도 침묵한다.',
+      mastered: '당신의 입에서 나오는 말은 모두 아름답다. 그중 진심이 몇 마디인지는 모른다.',
+    },
+    lines: {
+      farewell: '"마지막 소절은 네가 불러. 나는 처음으로 듣기만 할게."',
+      approve: ['"아, 그 마음. 좋은 노래가 되겠어."', '(기쁜 화음 한 줄)', '"사람들이 울었어. 잘했어."'],
+      disapprove: ['"음이 틀렸어. 마음이 비었거든."', '"차가운 목소리는 아무도 안 들어."', '(노래가 뚝 끊긴다)'],
+      byBond: {
+        companion: ['"네 목소리, 좋다. 빌려 줄래?"'],
+        accomplice: ['"이제 우리 둘이 부르는 거야."'],
+        master: ['"…네가 먼저 불러. 따라 부를게."'],
+        mastered: ['"이제 네 목소리는 내 목소리야."'],
+      },
+      byTitle: {
+        colorless: ['"…노래할 마음이 하나도 없네."'],
+        saint_vessel: ['"성자의 노래는 누구든 울려."'],
       },
     },
   },
@@ -243,5 +383,22 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
     },
   },
 };
+
+/** 추첨되는 계약체 (종언 제외) */
+export const BASIC_KINDS: ContractorKind[] = ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry', 'mirror', 'ledger', 'beast', 'singer'];
+
+// 계약체끼리의 관계: 원수끼리는 마주치면 그림자가 곤두서고, 한편끼리는 서로를 돕는다. 같은 종류는 한편.
+const HOSTILE: [ContractorKind, ContractorKind][] = [
+  ['demon', 'godRemnant'], ['wraith', 'spirit'], ['ledger', 'beast'], ['mirror', 'singer'], ['hungry', 'godRemnant'], ['hungry', 'ledger'],
+];
+const ALLY: [ContractorKind, ContractorKind][] = [
+  ['demon', 'ledger'], ['wraith', 'mirror'], ['spirit', 'beast'], ['singer', 'godRemnant'], ['hungry', 'beast'],
+];
+const has = (list: [ContractorKind, ContractorKind][], a: ContractorKind, b: ContractorKind) =>
+  list.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+export function tieOf(a: ContractorKind, b: ContractorKind): 'hostile' | 'ally' | 'neutral' {
+  if (a === b || has(ALLY, a, b)) return 'ally';
+  return has(HOSTILE, a, b) ? 'hostile' : 'neutral';
+}
 
 export const GRADE_NAMES = ['최하등급', '하등급', '중등급', '상등급', '특등급', '규격 외'];

@@ -11,19 +11,19 @@ export const society: EventDef[] = [
     stage: 'youth',
     forced: true,
     spectacle: { art: 'star', tone: 'glory', title: '규격 외', sub: '유리판 밖으로 피가 기어 나갔다' },
-    when: { flags: ['appraised'], any: [{ gradeMin: 6 }, { gradeMin: 5, rankMax: 3 }] },
+    when: { flags: ['appraised'], any: [{ gradeMin: 6 }, { gradeMin: 5, rankMax: 5 }] },
     text:
       '감정관의 손에서 유리판이 떨어졌다. 핏방울이 판 밖으로 기어 나가고 있었다.\n\n' +
       '"{grade}." 장내가 얼어붙었다. 사흘 뒤, 금빛 회랑의 문장을 단 마차가 {district}까지 내려왔다. 이 골목에 마차가 들어온 것은 처음이었다.',
     choices: [
       {
         text: '왕실 징병관을 따라 회랑으로 올라간다',
-        effects: { traits: { ambition: 6 }, rankAtLeast: 6, flags: ['royal_recruit'] },
+        effects: { traits: { ambition: 6 }, rankAtLeast: 10, flags: ['royal_recruit'] },
         result: '가족은 문간에서 손을 흔들었다. 다시 내려올 수 있을지는 아무도 묻지 않았다. 회랑의 계단은 생각보다 가팔랐다.',
       },
       {
         text: '계약소의 연구 대상이 되는 대신 서기 자리를 얻는다',
-        effects: { traits: { suspicion: 5 }, rankAtLeast: 4, toll: 5, flags: ['studied'] },
+        effects: { traits: { suspicion: 5 }, rankAtLeast: 6, toll: 5, flags: ['studied'] },
         result: '매달 한 번, 감정관들이 {name}의 피를 뽑아 갔다. 대신 가족은 더 이상 굶지 않았다.',
       },
       {
@@ -38,7 +38,7 @@ export const society: EventDef[] = [
     id: 'y_noble_disgrace',
     stage: 'youth',
     forced: true,
-    when: { flags: ['appraised'], rankMin: 6, gradeMax: 2 },
+    when: { flags: ['appraised'], rankMin: 10, gradeMax: 2 },
     text:
       '{family}의 아이가 {grade}. 감정관은 결과를 두 번 읽었고, 두 번 다 같은 말이 나왔다.\n\n' +
       '그날 저녁, 식탁의 자리 순서가 바뀌었다. {name}의 의자는 문 쪽으로 한 칸 밀려나 있었다.',
@@ -66,7 +66,7 @@ export const society: EventDef[] = [
   {
     id: 'l_shadow_tax',
     stage: ['youth', 'youngAdult'],
-    when: { rankMax: 3 },
+    when: { rankMax: 5 },
     weight: 16,
     text:
       '징수관이 골목을 돌며 "그림자세"를 걷었다. 회랑의 봄 축제 비용이라고 했다.\n\n' +
@@ -80,7 +80,7 @@ export const society: EventDef[] = [
   {
     id: 'l_eviction',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMax: 3 },
+    when: { rankMax: 5 },
     weight: 16,
     text: '회랑에 새 계단을 놓는다며 철거반이 내려왔다. 계단이 놓일 자리는 {name}의 집이었다. 보상은 "회랑의 은혜에 대한 감사"로 갈음한다고 했다.',
     choices: [
@@ -92,7 +92,7 @@ export const society: EventDef[] = [
   {
     id: 'l_contract_sale',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMax: 2 },
+    when: { rankMax: 3 },
     weight: 14,
     text:
       '이웃집이 아이의 계약체를 회랑의 귀족에게 팔기로 했다. 계약체를 떼어 내면 아이는 우물로 내려가야 한다.\n\n' +
@@ -106,7 +106,7 @@ export const society: EventDef[] = [
   {
     id: 'l_well_collapse',
     stage: ['youth', 'youngAdult', 'midlife'],
-    when: { rankMax: 1 },
+    when: { rankMax: 2 },
     weight: 16,
     text: '우물의 셋째 갱도가 무너졌다. 열두 명이 아래에 있었다. 회랑에 보낸 구조 요청에는 "우물의 일은 우물에서"라는 답장이 왔다.',
     choices: [
@@ -120,7 +120,7 @@ export const society: EventDef[] = [
   {
     id: 'r_audit',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 4, rankMax: 5 },
+    when: { rankMin: 6, rankMax: 9 },
     weight: 16,
     text: '감찰관의 감사가 시작됐다. 서랍 깊숙한 곳에서 상관의 뇌물 장부가 나왔다. 그것을 찾은 사람은 {name}뿐이었다.',
     choices: [
@@ -132,7 +132,7 @@ export const society: EventDef[] = [
   {
     id: 'r_exam',
     stage: 'youngAdult',
-    when: { rankMin: 4, rankMax: 5 },
+    when: { rankMin: 6, rankMax: 9 },
     weight: 14,
     text: '수석 감정관 선발 시험이 열렸다. 합격하면 회랑의 감정을 맡는다. 시험 문제는 이미 골목 뒷시장에 돌고 있었다.',
     choices: [
@@ -146,7 +146,7 @@ export const society: EventDef[] = [
   {
     id: 'u_duel',
     stage: ['youth', 'youngAdult'],
-    when: { rankMin: 6 },
+    when: { rankMin: 10 },
     weight: 14,
     text: '연회에서 다른 가문의 후계자가 {family}의 이름을 비웃었다. 회랑의 법도에 따라, 결투는 거절할 수 없었다. 거절하는 순간 가문이 진다.',
     choices: [
@@ -158,7 +158,7 @@ export const society: EventDef[] = [
   {
     id: 'u_marriage',
     stage: 'youngAdult',
-    when: { rankMin: 6 },
+    when: { rankMin: 10 },
     weight: 16,
     text: '{family}가 혼담을 정했다. 상대는 한 번도 본 적 없는 대가문의 자식. 계약체 등급이 맞는다는 것이 이유의 전부였다.',
     choices: [
@@ -170,7 +170,7 @@ export const society: EventDef[] = [
   {
     id: 'u_arven_envoy',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 6 },
+    when: { rankMin: 10 },
     weight: 16,
     text:
       '북쪽 국경 너머에 "아르벤"이라는 도시가 있다. 계약 없이 사는 도시. 하이델은 그곳을 이단이라 부르고, 그곳은 하이델을 노예의 도시라 부른다.\n\n' +
@@ -184,7 +184,7 @@ export const society: EventDef[] = [
   {
     id: 'u_war_council',
     stage: 'midlife',
-    when: { rankMin: 7 },
+    when: { rankMin: 11 },
     weight: 18,
     text: '아르벤과의 전쟁을 결정하는 의회가 열렸다. 개전하면 하층의 아이들이 선봉에 선다. 승리하면 의회의 자리가 재편된다.',
     choices: [
@@ -196,7 +196,7 @@ export const society: EventDef[] = [
   {
     id: 'u_succession',
     stage: ['midlife', 'elder'],
-    when: { rankMin: 8 },
+    when: { rankMin: 12 },
     weight: 20,
     text: '왕이 쓰러졌다. 왕좌까지 남은 사람은 셋. 그중 하나가 {name}의 손을 잡으며 말했다. "당신의 계약체가 필요합니다."',
     choices: [
@@ -246,7 +246,7 @@ export const society: EventDef[] = [
   {
     id: 'mv_smuggler',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 2, rankMax: 3 },
+    when: { rankMin: 3, rankMax: 5 },
     weight: 12,
     text: '밀수로 모은 돈이 상자 세 개를 채웠다. 계약소 뒷문에서는 그 돈으로 "등급 인증서"와 "가문 족보"를 판다고 했다. 사는 순간, 계단 몇 칸을 건너뛸 수 있다.',
     choices: [
@@ -262,7 +262,7 @@ export const society: EventDef[] = [
     weight: 40,
     text: '숨겨 온 재능이 들켰다. 왕실의 징병관과 포식자 길드의 중개인이 같은 날, 같은 골목에 나타났다.',
     choices: [
-      { text: '이번에는 왕실을 따라간다', effects: { traits: { ambition: 5 }, rankAtLeast: 6, flags: ['royal_recruit'] }, result: '늦게 올라온 자에게 회랑은 더 차가웠다. 그래도 계단은 계단이었다.' },
+      { text: '이번에는 왕실을 따라간다', effects: { traits: { ambition: 5 }, rankAtLeast: 10, flags: ['royal_recruit'] }, result: '늦게 올라온 자에게 회랑은 더 차가웠다. 그래도 계단은 계단이었다.' },
       { text: '길드와 손잡는다', effects: { traits: { cold: 4, impulse: 3 }, rank: 1, flags: ['faction_predators'] }, result: '중개인은 {contractor}의 크기를 재고는 휘파람을 불었다.' },
       { text: '끝까지 숨는다', hint: HINT, effects: { traits: { suspicion: 4, ambition: -4 }, toll: 4 }, result: '{name:은} 우물 아래로 더 내려갔다. 재능은 쓰지 않으면 썩는다고, {contractor:이} 투덜거렸다.' },
     ],
@@ -270,7 +270,7 @@ export const society: EventDef[] = [
   {
     id: 'mv_fall',
     stage: ['midlife', 'elder'],
-    when: { rankMin: 6, any: [{ flags: ['council_enemy'] }, { flags: ['dishonor'] }, { flags: ['family_rift'] }, { flags: ['throne_claim'] }] },
+    when: { rankMin: 10, any: [{ flags: ['council_enemy'] }, { flags: ['dishonor'] }, { flags: ['family_rift'] }, { flags: ['throne_claim'] }] },
     weight: 30,
     text: '의회가 {name}의 이름을 장부에서 지우기로 했다. 죄목은 적혀 있지 않았다. 회랑에서는 죄목이 필요 없다.',
     choices: [
@@ -282,11 +282,11 @@ export const society: EventDef[] = [
   {
     id: 'mv_beggar_to_registry',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMax: 1, tierMin: { ambition: 2 } },
+    when: { rankMax: 2, tierMin: { ambition: 2 } },
     weight: 14,
     text: '계약소가 하급 서기를 뽑는다는 공고를 붙였다. 조건은 글을 읽을 줄 알 것. 우물에서 글을 아는 사람은 열 명 중 하나였고, {name:은} 그 하나였다.',
     choices: [
-      { text: '지원한다', effects: { traits: { ambition: 5 }, rankAtLeast: 4 }, result: '면접관은 {name}의 손톱 밑 흙을 오래 쳐다봤다. 그래도 합격 도장은 찍혔다.' },
+      { text: '지원한다', effects: { traits: { ambition: 5 }, rankAtLeast: 6 }, result: '면접관은 {name}의 손톱 밑 흙을 오래 쳐다봤다. 그래도 합격 도장은 찍혔다.' },
       { text: '우물 아이들에게 글을 가르친다', hint: HINT, effects: { traits: { compassion: 5, ambition: -3 } }, result: '이듬해 공고에는 우물 출신 지원자가 일곱 명이었다.' },
     ],
   },

@@ -1,5 +1,5 @@
 // 계약체 종류마다 하나씩 더 깊은 이야기 (종류별 2개).
-// 악마=거래와 문구, 망령=집착과 질투, 정령=몸과 감각, 신의 잔재=숭배와 이단, 굶주린 것=식욕과 이름.
+// 악마=거래와 문구, 망령=집착과 질투, 정령=몸과 감각, 신의 잔재=숭배와 이단, 아귀=식욕과 이름.
 import type { EventDef } from '../../engine/types';
 
 const HINT = '이 선택은 마음에 흔적을 남긴다';
@@ -25,7 +25,7 @@ export const kinds: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { kind: ['demon'] },
     weight: 22,
-    text: '{contractor:이} 장부를 펼쳐 보였다. 지금까지 걷어 간 것들이 한 줄씩, 정직하게 적혀 있었다. 맨 아래 줄은 아직 비어 있었다.',
+    text: '{contractor:이} 장부를 펼쳐 보였다. 지금까지 대가로 가져간 것들이 한 줄씩, 정직하게 적혀 있었다. 맨 아래 줄은 아직 비어 있었다.',
     choices: [
       { text: '끝까지 읽는다', effects: { traits: { suspicion: 5, cold: 3 } }, result: '기억하지 못하는 대가가 열한 줄이었다. 악마는 정직했다. 그래서 더 끔찍했다.' },
       { text: '빈 줄에 직접 무언가를 적는다', hint: HINT, effects: { traits: { ambition: 5 }, dominance: 8, toll: 5 }, result: '{name:이} 적은 것을 보고 {contractor:은} 한참 침묵했다. "그걸 내놓겠다고?"' },
@@ -111,7 +111,7 @@ export const kinds: EventDef[] = [
     ],
   },
 
-  // ── 굶주린 것
+  // ── 아귀
   {
     id: 'kd_hungry_name',
     stage: ['youngAdult', 'midlife'],
