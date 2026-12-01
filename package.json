@@ -11,7 +11,8 @@
     "check": "tsx scripts/check-content.ts",
     "sim": "tsx scripts/simulate.ts",
     "icons": "tsx scripts/make-icons.ts",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "vercel deploy --prod",
+    "deploy:cloudflare": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -3,3 +3,5 @@ dist
 sim-report.json
 
 .wrangler
+
+.vercel
