@@ -9,7 +9,7 @@ export const elder: EventDef[] = [
   {
     id: 'e_last_walk',
     stage: 'elder',
-    text: '"마지막으로 걸어보고 싶은 곳이 있나." {contractor:이} 물었다. 처음 듣는 다정한 목소리였다.',
+    text: '{say:last_walk} {contractor:이} 물었다. 처음 듣는 다정한 목소리였다.',
     choices: [
       {
         text: '태어난 골목',

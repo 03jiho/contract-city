@@ -57,7 +57,7 @@ export const youth: EventDef[] = [
       {
         text: '모른 척한다',
         effects: { traits: { cold: 5, devotion: -4 }, affinity: 8 },
-        result: '{friend:은} 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. "좋은 선택이다." 그 말이 처음으로 기쁘게 들렸다.',
+        result: '{friend:은} 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. {say:good_choice} 그 말이 처음으로 기쁘게 들렸다.',
       },
       {
         text: '친구를 감싼다',

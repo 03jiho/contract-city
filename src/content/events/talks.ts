@@ -65,7 +65,7 @@ export const talks: EventDef[] = [
       {
         text: '"…사실 네가 무서워."',
         effects: { traits: { compassion: 2 }, affinity: 5, dominance: -5 },
-        result: '{contractor:은} 처음으로 목소리를 낮췄다. "무서워해도 된다. 무서워하는 쪽이 오래 산다."',
+        result: '{contractor:은} 처음으로 목소리를 낮췄다. {say:fear_ok}',
       },
     ],
   },
@@ -74,7 +74,7 @@ export const talks: EventDef[] = [
     stage: 'youth',
     when: TALK,
     weight: 16,
-    text: '감정식이 끝난 밤, {contractor:이} 먼저 말을 걸었다. 드문 일이었다.\n\n"너는 무엇을 원하지? 정말로."',
+    text: '감정식이 끝난 밤, {contractor:이} 먼저 말을 걸었다. 드문 일이었다.\n\n{say:want}',
     choices: [
       {
         text: '숨김없이 털어놓는다',
@@ -98,12 +98,12 @@ export const talks: EventDef[] = [
     stage: 'youngAdult',
     when: TALK,
     weight: 16,
-    text: '잃은 것을 세던 밤이었다. {contractor:이} 물었다.\n\n"나를 미워하나?"',
+    text: '잃은 것을 세던 밤이었다. {contractor:이} 물었다.\n\n{say:hate}',
     choices: [
       {
         text: '"미워해. 그래도 같이 간다."',
         effects: { traits: { cold: 2 }, affinity: 5, dominance: 5 },
-        result: '{contractor:은} 그 대답이 마음에 드는 모양이었다. "정직하군. 정직한 계약자는 드물다."',
+        result: '{contractor:은} 그 대답이 마음에 드는 모양이었다. {say:honest}',
       },
       {
         text: '"아니. 너 때문이 아니야."',
@@ -122,7 +122,7 @@ export const talks: EventDef[] = [
     stage: 'midlife',
     when: TALK,
     weight: 16,
-    text: '흰머리를 처음 발견한 날, {name:이} 먼저 물었다. "우리가 끝나면, 너는 어디로 가지?"\n\n{contractor:은} 한참 뒤에 답했다. "다음 아이에게. 늘 그랬다."',
+    text: '흰머리를 처음 발견한 날, {name:이} 먼저 물었다. "우리가 끝나면, 너는 어디로 가지?"\n\n{contractor:은} 한참 뒤에 답했다. {say:after}',
     choices: [
       {
         text: '"이번엔 그러지 마. 나랑 같이 가."',
@@ -146,7 +146,7 @@ export const talks: EventDef[] = [
     stage: 'elder',
     when: TALK,
     weight: 18,
-    text: '창밖으로 정산일의 종이 멀리서 울렸다. {contractor:이} {name}의 침상 곁에 앉았다.\n\n"후회하나?"',
+    text: '창밖으로 정산일의 종이 멀리서 울렸다. {contractor:이} {name}의 침상 곁에 앉았다.\n\n{say:regret}',
     choices: [
       {
         text: '"너를 만난 것만은 아니야."',

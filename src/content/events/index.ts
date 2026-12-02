@@ -15,7 +15,8 @@ import { calamity } from './calamity';
 import { talks } from './talks';
 import { lives } from './lives';
 import { shadows } from './shadows';
+import { toll } from './toll';
 
 export { FILLERS } from './filler';
 // calamity가 맨 앞: 같은 단계의 다른 forced 이벤트보다 먼저 일어난다
-export const EVENTS: EventDef[] = [...calamity, ...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds, ...talks, ...lives, ...shadows];
+export const EVENTS: EventDef[] = [...calamity, ...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds, ...talks, ...lives, ...shadows, ...toll];

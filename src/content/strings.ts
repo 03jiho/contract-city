@@ -76,7 +76,7 @@ export const UI = {
   noLineage: '아직 이어진 계보가 없다. 「물려준 그림자」 결말에서 아이로 이어 태어나면, 이곳에 가문의 줄기가 그려진다.',
   generations: (n: number) => `${n}대`,
   relationCard: '그것과 당신',
-  rankOf: (n: number, total: number) => `${total}개의 신분 중 아래에서 ${n}번째`,
+  rankOf: (n: number, total: number) => `${total}개의 신분 중 ${n}번째`,
   recAddress: '주소',
   recDate: '날짜',
   recLife: '이곳의 삶',

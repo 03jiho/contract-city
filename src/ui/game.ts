@@ -462,7 +462,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       toll.append(ul);
     }
 
-    side.append(toll, contract, rel, titles, el('p', 'keys', UI.hintKeys));
+    side.append(toll, titles, rel, contract, el('p', 'keys', UI.hintKeys));
   }
 
   function lastEpisode(groups: Group[]) {

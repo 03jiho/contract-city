@@ -23,6 +23,8 @@ export interface ContractorDef {
     byBond: Partial<Record<BondStage, string[]>>;
     byTitle: Partial<Record<string, string[]>>;
     farewell: string; // 엔딩에서 마지막으로 하는 말
+    /** 핏줄로 이어진 집안의 아이를 처음 볼 때 [첫인사, 가문의 예를 받았을 때] (events/shadows.ts b_bloodline) */
+    blood?: [string, string];
   };
   /** 이름이 낯선 계약체의 정체 (출생 연출·상태 화면·도감에 함께 보인다) */
   about?: string;
@@ -48,6 +50,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '무엇을 원하는지 말하기도 전에 악마가 먼저 안다. 그 욕망이 정말 당신 것인지는 모른다.',
     },
     lines: {
+      blood: ['"또 너희 집안이군. 너희 할머니는 셈이 빨랐지. 너는 얼마나 빠를지 보자."', '"절은 됐다. 거래나 하자. 너희 집안은 늘 그렇게 시작했다."'],
       farewell: '"계산은 끝났다. 공정한 거래였어. 너도 알 거다."',
       approve: ['"거래는 공정했다. 너도 알 거다."', '"좋아. 그 얼굴이 마음에 든다."', '"원하는 것을 원한다고 말하는 자가 좋다."'],
       disapprove: ['"손해 보는 장사를 하는군."', '"동정은 값이 비싸다. 청구서는 내가 쓴다."', '"실망이다. 아주 조금."'],
@@ -85,6 +88,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '망령이 당신을 놓지 않는다. 당신도 이제 놓는 법을 잊었다.',
     },
     lines: {
+      blood: ['"…돌아왔구나. 너희 집안 아이들은 다 같은 눈을 하고 태어나. 나는 그 눈을 하나도 잊지 않았어."', '"절은 필요 없어. 곁에만 있어 줘. 다들 그러겠다고 하고 떠났으니까."'],
       farewell: '"이제 어디로도 가지 마. 여기, 내 곁에."',
       approve: ['"그래. 놓지 마. 절대로."', '"너는 나를 닮아간다."', '"기억해둬. 나도 기억할 테니."'],
       disapprove: ['"왜 떠나려 하지?"', '"잊으려는 거냐. 나는 잊지 않는다."', '"그 선택은 오래 남을 거다. 내가 남길 테니."'],
@@ -121,6 +125,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '손끝까지 정령의 것이 되었다. 당신이 움직이는 건지 바람이 움직이는 건지.',
     },
     lines: {
+      blood: ['"어, 또 이 집이야? 지난번 아이는 내 바람을 타고 지붕까지 올라갔는데. 너는 어디까지 갈래?"', '"에이, 딱딱하게 굴지 마. 이 집 사람들은 늘 너무 진지하다니까."'],
       farewell: '"바람이 멎었다. 다음 바람을 기다린다."',
       approve: ['"바람이 분다. 좋다."', '"움직여라. 멈추면 썩는다."', '"그래, 그렇게 달려."'],
       disapprove: ['"지루하다."', '"무거운 것은 싫다."', '"……."'],
@@ -156,6 +161,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '당신의 뜻과 신의 뜻을 더는 구분할 수 없다. 기도는 이제 혼잣말이다.',
     },
     lines: {
+      blood: ['"피가 기억하는구나. 너의 조상들은 나를 위해 제단을 쌓았다. 너도 그리하겠느냐."', '"좋다. 너희 가문의 기도는 늘 정성스러웠다. 축복은 이어질 것이다."'],
       farewell: '"너의 마지막 기도는 들었다. 답은, 다음 생에 주마."',
       approve: ['"너의 무릎이 바닥에 닿는 소리가 좋다."', '"믿어라. 그러면 기적이 온다."', '"선하다. 그 선함을 내게 바쳐라."'],
       disapprove: ['"의심은 신성모독이다."', '"무엄하다."', '"너의 기도가 들리지 않는다."'],
@@ -175,7 +181,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
   },
   hungry: {
     about: '아귀(餓鬼)는 살아서 지은 탐욕의 벌로 영원히 굶주리게 된 망자다. 바늘구멍만 한 목구멍으로는 무엇을 먹어도 배가 차지 않는다. 그래서 계약자의 것을 하나씩 먹는다.',
-    name: '아귀', nature: '이름도 모양도 없다', gives: '알 수 없음', takes: '알 수 없음',
+    name: '아귀', nature: '영원히 배고프고, 배고픈 만큼 강하다', gives: '무엇이든 삼켜 버리는 힘', takes: '손에 닿는 모든 것',
     prefers: { ambition: 0.5, impulse: 0.5, cold: 0.5, devotion: 0.5 },
     innate: { impulse: 5, ambition: 5 },
     oath: {
@@ -193,6 +199,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '당신은 이미 반쯤 먹혔다. 남은 반쪽이 그것을 사랑하는지는 알 수 없다.',
     },
     lines: {
+      blood: ['(킁, 킁) "너희 집 냄새야. 할머니가 준 것들은 다 맛있었어. 너는 뭘 줄 거야?"', '"착하네. 너희 집안은 늘 먹을 걸 챙겨 줘. 그래서 좋아."'],
       farewell: '"…배불러. 처음이야, 이런 거."',
       approve: ['"…맛있다."', '"더."', '(무언가를 삼키는 소리)'],
       disapprove: ['"배고파."', '"그건 못 먹어."', '(낮게 으르렁거리는 소리)'],
@@ -228,6 +235,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '거울을 보면 당신이 아니라 그것이 있다. 사람들은 차이를 모른다.',
     },
     lines: {
+      blood: ['"봐, 초상화 속 얼굴들. 전부 내가 한 번씩 빌려 쓴 얼굴이야. 이번엔 네 얼굴 차례네."', '"고개 숙이는 모습까지 할머니랑 똑같네. 나도 따라 해 볼까?"'],
       farewell: '"마지막으로 네 얼굴을 돌려줄게. 오래 빌려 썼어."',
       approve: ['"그 표정, 나도 해 볼래."', '"좋아. 아무도 네 속을 못 읽었어."', '"거짓말이 늘었네. 예뻐."'],
       disapprove: ['"그렇게 다 보여 주면 비출 게 없잖아."', '"정직한 얼굴은 지루해."', '(거울에 금이 가는 소리)'],
@@ -262,6 +270,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '당신의 모든 날이 장부에 적혀 있다. 당신은 그 장부를 볼 수 없다.',
     },
     lines: {
+      blood: ['"명부를 보니 너희 집안 이름이 일곱 줄이군. 여덟 번째 줄을 적으러 왔다."', '"예를 갖추는군. 명부에 적어 두지. 너희 집안은 늘 셈이 정확했다."'],
       farewell: '"총계를 낸다. 대차는 맞았다. …수고했다, 계약자."',
       approve: ['"효율적이다."', '"좋은 거래였다. 기록해 두지."', '"이윤이 났다."'],
       disapprove: ['"적자다."', '"그건 장부에 적을 수 없는 지출이다."', '(장부를 덮는 소리)'],
@@ -297,6 +306,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '말이 자꾸 짧아진다. 당신은 가끔, 이유 없이 이를 드러낸다.',
     },
     lines: {
+      blood: ['(커다란 그림자가 코를 킁킁거린다) "…같은 냄새. 무리."', '(짐승이 꼬리를 한 번 크게 흔들고, 아이의 발치에 다시 몸을 말았다)'],
       farewell: '(긴 하품. 짐승이 당신의 발치에 몸을 말고 마지막으로 잠든다)',
       approve: ['"…좋다."', '(만족스러운 그르렁거림)', '"달려."'],
       disapprove: ['"…생각, 많다."', '(귀찮다는 듯한 콧김)', '"싸워. 아니면 자."'],
@@ -331,6 +341,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       mastered: '당신의 입에서 나오는 말은 모두 아름답다. 그중 진심이 몇 마디인지는 모른다.',
     },
     lines: {
+      blood: ['(낮은 자장가 한 소절) "너희 할머니가 가장 좋아하던 노래야. 너도 곧 이 노래를 좋아하게 될 거야."', '"고마워. 너희 집안 사람들은 늘 내 노래를 끝까지 들어 줬어."'],
       farewell: '"마지막 소절은 네가 불러. 나는 처음으로 듣기만 할게."',
       approve: ['"아, 그 마음. 좋은 노래가 되겠어."', '(기쁜 화음 한 줄)', '"사람들이 울었어. 잘했어."'],
       disapprove: ['"음이 틀렸어. 마음이 비었거든."', '"차가운 목소리는 아무도 안 들어."', '(노래가 뚝 끊긴다)'],

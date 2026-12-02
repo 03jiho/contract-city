@@ -38,7 +38,7 @@ export function showCityGuide(here?: District) {
     RANKS.map((r, i) => ({ r, i }))
       .filter(({ r }) => r.district === d)
       .reverse()
-      .forEach(({ r, i }) => ranks.append(el('span', 'gd-rank', `${i + 1}. ${r.name}`)));
+      .forEach(({ r, i }) => ranks.append(el('span', 'gd-rank', `${RANKS.length - i}. ${r.name}`)));
     const dl = el('dl', 'gd-facts');
     for (const [k, v] of [[UI.guideWork, g.work], [UI.guideTemper, g.temper], [UI.guideDanger, g.danger]] as const) {
       dl.append(el('dt', '', k), el('dd', '', v));

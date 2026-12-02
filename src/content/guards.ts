@@ -65,7 +65,7 @@ export const GUARD_EVENTS: EventDef[] = [
       {
         text: '명령한다. "아직은 아니다."',
         effects: { toll: -30, dominance: 10 },
-        result: '{contractor:은} 장부를 덮었다. "빌려주지. 이자는 나중에 받겠다."',
+        result: '{contractor:은} 장부를 덮었다. {say:lend}',
         lastWord: {
           twisted: { toll: -20, lose: '거울 속 자기 얼굴' },
           twistedResult: '장부는 덮였다. 다음 날 아침, 거울 속에는 {contractor}의 얼굴이 있었다. 살아 있는 것은 맞았다.',

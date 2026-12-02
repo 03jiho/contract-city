@@ -8,6 +8,7 @@ import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { GUARD_EVENTS } from '../content/guards';
 import { NAMES } from '../content/names';
 import { MAX_RANK, RANKS } from '../content/ranks';
+import { voiceOf } from '../content/voices';
 import { BOND_NAMES, DISTRICTS, TREASURES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { affinityFromTraits, bondOf } from './affinity';
@@ -24,7 +25,7 @@ const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id,
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'friendKind', 'rivalKind', 'loveKind', 'pastName', 'pastContractor'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'friendKind', 'rivalKind', 'loveKind', 'bloodGreet', 'bloodBow', 'say', 'pastName', 'pastContractor'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
@@ -60,6 +61,8 @@ export function fill(s: LifeState, text: string): string {
     friend: s.npcs?.friend ?? '친구',
     rival: s.npcs?.rival ?? '그 아이',
     love: s.npcs?.love ?? '그 사람',
+    bloodGreet: CONTRACTORS[s.contractor.kind].lines.blood?.[0] ?? '"또 너희 집안이군. 얼굴이 닮았어."',
+    bloodBow: CONTRACTORS[s.contractor.kind].lines.blood?.[1] ?? '"너희 집안은 예의를 안다."',
     friendKind: s.npcKinds ? CONTRACTORS[s.npcKinds.friend].name : '그것',
     rivalKind: s.npcKinds ? CONTRACTORS[s.npcKinds.rival].name : '그것',
     loveKind: s.npcKinds ? CONTRACTORS[s.npcKinds.love].name : '그것',
@@ -67,6 +70,7 @@ export function fill(s: LifeState, text: string): string {
     pastContractor: s.past ? CONTRACTORS[s.past.contractor].name : '그것',
   };
   return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
+    if (key === 'say') return (j && voiceOf(j, s.contractor.kind)) || m; // {say:키} = 계약체마다 다른 대사 (content/voices.ts)
     const v = values[key];
     if (v === undefined) return m;
     return j ? josa(v, j) : v;

@@ -97,7 +97,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       stage.dataset.d = s.district; // 구역마다 다른 빛깔
       const g = DISTRICT_GUIDE[s.district];
       level.textContent = `${g.level} · ${g.tagline}`;
-      sub.textContent = `${RANKS[s.rank].name} · ${UI.rankOf(s.rank + 1, RANKS.length)}`;
+      sub.textContent = `${RANKS[s.rank].name} · ${UI.rankOf(RANKS.length - s.rank, RANKS.length)}`;
       desc.textContent = RANKS[s.rank].desc;
       // 출생 기록: 주소·날짜·이곳의 삶·사람들의 기질
       record.innerHTML = '';
@@ -138,14 +138,14 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     busy = true;
     hint.hidden = true;
     const target = ORDER.indexOf(s.district);
-    const total = 13 + target; // 마지막 칸(12 + target)이 target 층이 되도록
+    const total = 9 + target; // 두 바퀴 돌고, 마지막 칸(8 + target)이 target 층이 되도록
     let t = 0;
-    let delay = 55;
+    let delay = 120;
     for (let k = 0; k < total; k++) {
       const d = ORDER[k % 4];
       later(() => highlight(d), t);
       t += delay;
-      delay *= 1.13;
+      delay *= 1.14;
     }
     later(land, t);
   }

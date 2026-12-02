@@ -60,7 +60,7 @@ export const bonds: EventDef[] = [
     text: '{love:이} 먼저 떠났다. 마지막 날 {love:은} {name}의 그림자 둘을 번갈아 쓰다듬으며 말했다. "둘 다 고마웠어."',
     choices: [
       { text: '곁을 지킨다', hint: HINT, effects: { traits: { devotion: 6 } }, result: '등불이 꺼질 때까지 손을 놓지 않았다. {contractor:은} 그날 아무것도 가져가지 않았다.' },
-      { text: '{contractor}에게 데려가지 말라고 빈다', effects: { traits: { devotion: 4 }, affinity: 5, dominance: -10, toll: 8 }, result: '{contractor:은} 고개를 저었다. "그건 내 장부가 아니다." 처음으로 미안한 목소리였다.' },
+      { text: '{contractor}에게 데려가지 말라고 빈다', effects: { traits: { devotion: 4 }, affinity: 5, dominance: -10, toll: 8 }, result: '{contractor:은} 고개를 저었다. {say:not_mine} 처음으로 미안한 목소리였다.' },
     ],
   },
 

@@ -4,6 +4,7 @@ import { ENDINGS, FINAL_EVENT } from '../src/content/endings';
 import { GUARD_EVENTS } from '../src/content/guards';
 import { EVENTS, FILLERS } from '../src/content/events';
 import { ENGINE_FLAGS, PLACEHOLDERS } from '../src/engine/life';
+import { VOICES } from '../src/content/voices';
 import { inStage } from '../src/engine/select';
 import type { Condition, Effects } from '../src/engine/types';
 
@@ -50,6 +51,8 @@ FILLERS.forEach((f, i) => {
 for (const [where, t] of texts) {
   for (const m of t.matchAll(/\{(\w+)(?::[^}]*)?\}/g)) {
     if (!PLACEHOLDERS.includes(m[1])) errors.push(`${where}: 알 수 없는 치환 {${m[1]}}`);
+    const say = m[0].match(/^\{say:(\w+)\}$/);
+    if (say && !VOICES[say[1]]) errors.push(`${where}: voices.ts에 없는 대사 {say:${say[1]}}`);
   }
 }
 
