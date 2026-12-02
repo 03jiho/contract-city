@@ -159,7 +159,7 @@ export const more: EventDef[] = [
   {
     id: 'm_old_friend_severance',
     stage: 'midlife',
-    when: { notFlags: ['faction_severance'] },
+    when: { flags: ['met_friend'], notFlags: ['faction_severance'] },
     text:
       '이십 년 만에 {friend:이} 찾아왔다. 해방회가 되어 있었다.\n\n' +
       '"계약은 끊을 수 있어. 대신 정산의 날까지, 거역할 수 없는 말 하나를 아껴 둬야 해."',

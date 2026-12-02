@@ -394,6 +394,12 @@ export function lifespanOf(s: LifeState): number {
   return clamp(v, L.floor, L.base);
 }
 
+/** 세월이 흐를 때 정산 예정 나이를 넘겨 건너뛰지 않게 한다 (종언의 생은 제외) */
+function capAge(s: LifeState, before: number) {
+  if (s.contractor.kind === 'calamity') return;
+  s.age = Math.min(s.age, Math.max(lifespanOf(s), before));
+}
+
 /** 한 걸음 진행: filler 한 줄, 단계 전환, 이벤트 하나, 또는 엔딩. */
 export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
@@ -419,7 +425,9 @@ export function step(s: LifeState): StepResult {
     if (f) {
       // 사건 사이의 시간을 한 줄들에 고르게 나눈다. 다음 사건의 예정 나이는 넘지 않는다.
       const gap = Math.min(stage.ageMax, plannedAge(stage, s.slot) - 1) - s.age;
+      const before = s.age;
       if (gap > 0) s.age += Math.max(1, Math.round(gap / (s.fillerDue + 1)));
+      capAge(s, before);
       log(s, 'filler', fill(s, f.text));
       return 'continue';
     }
@@ -441,7 +449,9 @@ export function step(s: LifeState): StepResult {
   }
 
   // 슬롯 순서대로 나이가 흐른다. 첫 슬롯은 단계 시작 나이.
+  const before = s.age;
   s.age = Math.min(stage.ageMax, Math.max(s.age, plannedAge(stage, s.slot) + (s.slot ? randInt(s, 0, 1) : 0)));
+  capAge(s, before);
   s.slot++;
 
   const ev = selectEvent(s, EVENTS, byId);

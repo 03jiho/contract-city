@@ -1057,3 +1057,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gd-families b { display: block; margin-bottom: 0.3rem; color: var(--faint); font-weight: 400; }
 .gd-family { margin: 0 0 0.25rem; color: var(--dim); line-height: 1.6; }
 .gd-fname { color: var(--ink); font-family: var(--serif); margin-right: 0.3rem; }
+
+/* 엔딩 카드: 이 생에서 일어난 일 */
+.life-summary { margin: 0 0 1rem; padding: 0.9rem 1.1rem; border: 1px solid var(--rule-2); border-left: 2px solid var(--seal); background: rgba(14, 11, 10, 0.6); }
+.ls-head { margin: 0 0 0.6rem; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--seal-ink); }
+.life-summary dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0; font-size: 0.88rem; }
+.life-summary dt { color: var(--faint); white-space: nowrap; }
+.life-summary dd { margin: 0; color: var(--ink); line-height: 1.6; font-family: var(--serif); }

@@ -2,6 +2,7 @@
 // 저장 형식이 바뀌면 VERSION을 올리고 migrate()에 변환을 추가한다.
 import { ACHIEVEMENTS } from '../content/achievements';
 import { OLD_RANK_MAP } from '../content/ranks';
+import { lifeSummary } from '../content/summary';
 import { BASIC_KINDS } from '../content/contractors';
 import { bondOf } from '../engine/affinity';
 import type { BondStage, ContractorKind, EndingId, LifeState, Traits } from '../engine/types';
@@ -31,6 +32,7 @@ export interface LifeRecord {
   bondHistory?: [number, number, number][]; // 관계 그래프 (나이, 친밀, 주도권)
   achievements?: string[]; // 이 생에서 처음 얻은 업적
   daily?: string; // 오늘의 운명으로 산 생이면 그 날짜 (YYYY-MM-DD)
+  summary?: [string, string][]; // 이 생에서 일어난 일 (content/summary.ts, 이전 기록에는 없음)
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -138,6 +140,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     rankHistory: s.rankHistory ? [...s.rankHistory, [s.age, s.rank]] : undefined,
     parentId: s.parentId,
     daily: s.daily,
+    summary: lifeSummary(s),
     bondHistory: s.bondHistory ? [...s.bondHistory, [s.age, Math.round(s.affinity), Math.round(s.dominance)]] : undefined,
   };
   const add = (arr: string[], items: string[]) => {

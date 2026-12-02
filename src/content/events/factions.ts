@@ -152,13 +152,26 @@ export const factions: EventDef[] = [
   {
     id: 'fi_2',
     stage: ['youngAdult', 'midlife'],
-    when: { flags: ['faction_inspectors', 'insp_1'], notFlags: ['insp_2'] },
+    when: { flags: ['faction_inspectors', 'insp_1', 'met_friend'], notFlags: ['insp_2'] },
     weight: 60,
     text: '해방회 소탕 명령이 내려왔다. 명단 맨 위에 익숙한 이름이 있었다. {friend}. 어린 시절 함께 골목을 뛰어다니던 그 이름이었다.\n\n"자네가 그를 안다지. 직접 데려오게." 상관이 말했다.',
     choices: [
       { text: '{friend:을} 체포한다', effects: { traits: { cold: 7, ambition: 4, devotion: -4 }, rank: 2, flags: ['insp_2'], lose: '어린 시절 친구와의 우정' }, result: '{friend:은} 저항하지 않았다. 수갑을 차며 한 마디만 했다. "너는 끝까지 장부 편이구나." {name:은} 대답하지 못했다.' },
       { text: '{friend}에게 미리 알려 준다', hint: HINT, effects: { traits: { devotion: 6, compassion: 3 }, toll: 6, flags: ['insp_2', 'insp_traitor'] }, result: '{friend:은} 그날 밤 성벽 쪽으로 사라졌다. 소탕은 실패했다. 상관은 {name:을} 오래 쳐다보았다. 의심의 눈빛이었다.' },
       { text: '명단에서 그 이름을 지운다', effects: { traits: { suspicion: 5, cold: 3 }, flags: ['insp_2'] }, result: '펜 한 번에 이름 하나가 사라졌다. 감찰관의 펜은 그렇게 무거웠다. {friend:은} 끝내 그 사실을 몰랐다.' },
+    ],
+  },
+  {
+    // 친구를 만난 적이 없는 생: 명단 맨 위에는 옛 스승이 있다
+    id: 'fi_2b',
+    stage: ['youngAdult', 'midlife'],
+    when: { flags: ['faction_inspectors', 'insp_1'], notFlags: ['insp_2', 'met_friend'] },
+    weight: 60,
+    text: '해방회 소탕 명령이 내려왔다. 명단 맨 위에 익숙한 이름이 있었다. {name}에게 글을 가르쳐 준 골목의 늙은 필경사였다. 그가 해방회의 전단을 베껴 쓰고 있었다.\n\n"자네가 그를 안다지. 직접 데려오게." 상관이 말했다.',
+    choices: [
+      { text: '스승을 체포한다', effects: { traits: { cold: 7, ambition: 4, devotion: -4 }, rank: 2, flags: ['insp_2'], lose: '옛 스승의 마지막 수업' }, result: '노인은 저항하지 않았다. 수갑을 차며 웃었다. "글을 가르쳐 줬더니, 그 글로 나를 잡는구나. 잘 배웠다." {name:은} 대답하지 못했다.' },
+      { text: '스승에게 미리 알려 준다', hint: HINT, effects: { traits: { devotion: 6, compassion: 3 }, toll: 6, flags: ['insp_2', 'insp_traitor'] }, result: '노인은 그날 밤 우물 쪽으로 사라졌다. 소탕은 실패했다. 상관은 {name:을} 오래 쳐다보았다. 의심의 눈빛이었다.' },
+      { text: '명단에서 그 이름을 지운다', effects: { traits: { suspicion: 5, cold: 3 }, flags: ['insp_2'] }, result: '펜 한 번에 이름 하나가 사라졌다. 노인은 끝내 그 사실을 몰랐다. 감찰관의 펜은 그렇게 무거웠다.' },
     ],
   },
   {

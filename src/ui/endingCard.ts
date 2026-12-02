@@ -259,6 +259,24 @@ export async function shareCard(canvas: HTMLCanvasElement, r: LifeRecord) {
 export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void, primary?: boolean][]): HTMLElement {
   const wrapEl = document.createElement('div');
   wrapEl.className = 'card-panel';
+  // 이 생에서 일어난 일: 긴 기록을 거슬러 읽지 않아도 한눈에
+  if (r.summary?.length) {
+    const box = document.createElement('section');
+    box.className = 'life-summary';
+    const head = document.createElement('p');
+    head.className = 'ls-head';
+    head.textContent = UI.lifeSummary;
+    const dl = document.createElement('dl');
+    for (const [k, v] of r.summary) {
+      const dt = document.createElement('dt');
+      dt.textContent = k;
+      const dd = document.createElement('dd');
+      dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    box.append(head, dl);
+    wrapEl.append(box);
+  }
   if (r.achievements?.length) {
     const got = document.createElement('div');
     got.className = 'new-achievements';

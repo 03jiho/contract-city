@@ -64,7 +64,7 @@ export const shadows: EventDef[] = [
   {
     id: 'k_ledger_debt',
     stage: ['youngAdult', 'midlife'],
-    when: { kind: ['ledger'] },
+    when: { kind: ['ledger'], flags: ['met_friend'] },
     weight: 14,
     text: '{contractor:이} 두툼한 장부를 펼쳤다. "네게 빚진 자들의 목록이다. 밥 한 끼, 거짓말 하나, 지키지 않은 약속 하나까지. 원하면 전부 받아 주마. 이자까지."\n\n목록에는 {friend}의 이름도 있었다.',
     choices: [
