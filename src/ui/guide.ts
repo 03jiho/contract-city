@@ -112,5 +112,5 @@ export function showCityGuide(here?: District) {
   panel.append(close);
   overlay.append(panel);
   document.body.append(overlay);
-  close.focus();
+  close.focus({ preventScroll: true }); // 닫기 버튼은 맨 아래: 포커스 때문에 끝으로 내려가 열리지 않게
 }

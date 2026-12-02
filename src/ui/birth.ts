@@ -30,6 +30,7 @@ export interface BirthOpts {
   life?: NewLifeOpts;
   seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
+  onCancel?: () => void; // 이름 짓기 창의 ✕: 태어나지 않고 홈으로
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
@@ -144,6 +145,17 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     hint.hidden = true;
     stage.classList.add('dimmed');
     const panel = el('form', 'birth-panel name-panel');
+    if (bo.onCancel) {
+      const close = el('button', 'panel-close', '✕');
+      close.type = 'button';
+      close.setAttribute('aria-label', UI.guideClose);
+      close.onclick = () => {
+        timers.splice(0).forEach(clearTimeout);
+        document.removeEventListener('keydown', onKey);
+        bo.onCancel!();
+      };
+      panel.append(close);
+    }
     panel.append(el('p', 'panel-lead', `${DISTRICTS[s.district]}, ${address}. ${UI.childBorn}`));
     const field = el('label', 'register-field');
     field.append(el('span', '', UI.nameLabel));

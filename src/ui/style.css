@@ -293,7 +293,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .place-name { margin: 0; font-family: var(--serif); font-weight: 700; font-size: clamp(3.2rem, 13vw, 8.5rem); line-height: 1; letter-spacing: -0.04em; color: var(--dim); }
 .place-name.landed { color: var(--ink); }
 .place-sub { margin: 0.8rem 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--dim); }
-.skyline { position: absolute; left: 0; right: 0; bottom: 3.2rem; color: var(--dim); }
+.skyline { position: absolute; left: 0; right: 0; bottom: 3.2rem; color: var(--dim); pointer-events: none; }
 .skyline svg { display: block; width: 100%; height: clamp(150px, 30vh, 280px); }
 .skyline .win { fill: var(--seal-ink); stroke: none; opacity: 0; animation: lamp 0.8s ease forwards; }
 .skyline .smoke { stroke: var(--faint); }
@@ -307,6 +307,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .birth-stage.dimmed > :not(.birth-panel) { opacity: 0.3; transition: opacity 0.3s; }
 .birth-panel { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 28rem);
   display: grid; gap: 0.9rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule-2); border-top: 2px solid var(--seal); cursor: auto; animation: ink 0.3s ease both; }
+.panel-close { position: absolute; top: 0.4rem; right: 0.5rem; width: 2rem; height: 2rem; border: 0; background: none; color: var(--faint); font-size: 1rem; cursor: pointer; transition: color 0.15s; }
+.panel-close:hover { color: var(--seal-ink); }
+.name-panel .panel-lead { padding-right: 1.6rem; }
 .panel-lead { margin: 0; font-family: var(--serif); color: var(--dim); }
 .name-preview { margin: 0; font-family: var(--serif); font-size: 0.9rem; color: var(--faint); }
 .panel-row { display: flex; justify-content: flex-end; gap: 0.5rem; }
