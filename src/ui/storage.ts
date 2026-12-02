@@ -150,7 +150,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   // 업적: 이번 생으로 처음 얻은 것만 기록에 붙인다 (엔딩 카드에 "새 업적"으로 보인다)
   let depth = 1;
   for (let p = rec.parentId; p && depth < 99; depth++) p = data.history.find((h) => h.id === p)?.parentId;
-  const ctx = { s, endingsSeen: data.codex.endings, contractorsMet: data.codex.contractors, lineageDepth: depth };
+  const ctx = { s, endingsSeen: data.codex.endings, contractorsMet: data.codex.contractors, lineageDepth: depth, eventsSeen: data.codex.events };
   const fresh = ACHIEVEMENTS.filter((a) => !data.codex.achievements.includes(a.id) && a.test(ctx)).map((a) => a.id);
   if (fresh.length) {
     rec.achievements = fresh;

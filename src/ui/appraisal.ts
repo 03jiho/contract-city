@@ -2,7 +2,7 @@
 // 등급마다 무게가 다르다. 최하는 잿빛으로 금이 가고, 상등급은 금빛, 특등급은 빛줄기와 금가루가 쏟아지고,
 // 규격 외는 눈금이 넘쳐 깨지며 붉은 섬광과 함께 화면이 흔들린다.
 // 처음 클릭은 연출을 끝 장면으로 건너뛰고, 그다음 클릭(또는 Space/Enter)으로 닫는다.
-import { GRADE_NAMES } from '../content/contractors';
+import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { UI } from '../content/strings';
 import { voiceOf } from '../content/voices';
 import type { ContractorKind } from '../engine/types';
@@ -45,7 +45,16 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
   const stamp = el('div', 'ap-stamp');
   stamp.append(el('span', 'ap-stamp-name', GRADE_NAMES[g - 1]));
   const words = el('div', 'ap-words');
-  words.append(el('p', 'ap-judge', UI.apJudge[g - 1]), el('p', 'ap-voice', voiceOf(reactionKey(g), kind) ?? ''));
+  // 누가 하는 말인지 이름표를 붙인다: 감정관 / 내 계약체
+  const line = (cls: string, who: string, text: string) => {
+    const p = el('p', cls);
+    p.append(el('span', 'ap-who', who), document.createTextNode(text));
+    return p;
+  };
+  words.append(line('ap-judge', UI.apJudgeWho, UI.apJudge[g - 1]), line('ap-voice', CONTRACTORS[kind].name, voiceOf(reactionKey(g), kind) ?? ''));
+  // 여는 장면: 무슨 날인지 먼저 알려 준다
+  const intro = el('div', 'ap-intro');
+  intro.append(el('h2', 'ap-intro-title', UI.apLabel), el('p', 'ap-intro-sub', UI.apIntro));
 
   const fx = el('div', 'ap-fx'); // 상·특등급 금가루, 규격 외 붉은 재
   if (g >= 4) {
@@ -61,7 +70,7 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
 
   const stage = el('div', 'ap-stage');
   stage.append(plate, gauge);
-  overlay.append(fx, el('p', 'ap-label num', UI.apLabel), stage, stamp, words, el('p', 'birth-hint', UI.birthHint));
+  overlay.append(fx, intro, el('p', 'ap-label num', UI.apLabel), stage, stamp, words, el('p', 'birth-hint', UI.birthHint));
   document.body.append(overlay);
 
   // ── 순서: 핏방울(0.5s) → 문장(0.9s) → 눈금(2.1s~) → 도장 → 말
@@ -74,42 +83,44 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
     timers.forEach(clearTimeout);
     cells.forEach((c, i) => c.classList.toggle('on', i < g));
     cells[g - 1].classList.add('hit');
-    overlay.classList.add('dropped', 'drawn', 'stamped', 'spoken');
+    overlay.classList.add('begun', 'dropped', 'drawn', 'stamped', 'spoken');
     if (g === 6) overlay.classList.add('broken');
   };
 
   const motion = !document.documentElement.classList.contains('no-motion');
   if (!motion) finish();
   else {
-    at(500, () => {
+    // 여는 장면(무슨 날인지) → 유리판이 드러나고 → 핏방울 → 문장 → 눈금 → 도장. 긴장되도록 천천히
+    at(2400, () => overlay.classList.add('begun'));
+    at(3600, () => {
       overlay.classList.add('dropped');
       play('drip');
     });
-    at(900, () => overlay.classList.add('drawn'));
-    // 눈금: 아래부터 한 칸씩, 점점 느리게. 특등급은 마지막 칸 앞에서 숨을 고르고, 규격 외는 다 차고 넘친다
-    let t = 2100;
-    let delay = 260;
+    at(4300, () => overlay.classList.add('drawn'));
+    let t = 7200;
+    let delay = 420;
     for (let i = 0; i < g; i++) {
-      if (i === g - 1 && g >= 5) t += g === 5 ? 700 : 500;
+      if (i === g - 1 && g >= 4) t += g === 4 ? 500 : g === 5 ? 1300 : 900; // 높은 등급일수록 마지막 칸 앞에서 숨을 고른다
       const idx = i;
       at(t, () => {
         cells[idx].classList.add('on');
         play('tick');
       });
       t += delay;
-      delay *= 1.28;
+      delay *= 1.3;
     }
     if (g === 6) {
       at(t, () => overlay.classList.add('broken'));
-      t += 500;
+      t += 700;
     }
+    t += 500;
     at(t, () => {
       cells[g - 1].classList.add('hit');
       overlay.classList.add('stamped');
       play('stamp');
       if (g >= 4) play(g === 6 ? 'dread' : 'glory');
     });
-    at(t + 900, () => {
+    at(t + 1400, () => {
       overlay.classList.add('spoken');
       finished = true;
     });

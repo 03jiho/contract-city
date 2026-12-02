@@ -288,6 +288,6 @@ const ART: Record<string, string[]> = {
 
 /** 전면 연출용 그림. key는 이벤트 spectacle.art / 엔딩 art */
 export function artSvg(key: string): string {
-  const parts = ART[key] ?? ART.star;
+  const parts = ART[key] ?? SIGILS[key as ContractorKind] ?? ART.star;
   return svg('0 0 200 200', parts.map((d, i) => line(d, i, 'class="motif"')).join(''), `spectacle-art art-${key}`);
 }

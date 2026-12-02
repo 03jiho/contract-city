@@ -36,6 +36,8 @@ export const BALANCE = {
   /** 혈서는 피로 쓴다: n번째로 쓸 때 치르는 대가 */
   oathToll: [6, 10, 16],
   lastWordDominance: 15, // 쓸 때마다 주도권 +
+  /** 수명: 이 나이가 되면 정산의 날이 온다. 사는 구역 + 가문 - 쓴 혈서 × oathCut (floor ~ base) */
+  lifespan: { base: 80, district: { gilded: 0, registry: -2, ash: -6, well: -14 } as Record<string, number>, oathCut: 8, floor: 28 },
   twistBase: 0.35, // 뒤틀릴 확률 = base - 친화도 × perAffinity + 계약체 보정
   twistPerAffinity: 0.003,
 

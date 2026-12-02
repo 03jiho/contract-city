@@ -62,9 +62,9 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       },
       byTitle: {
         colorless: ['"아무것도 원하지 않는 자와는 거래할 수 없다."'],
-        crownless: ['"그래. 왕관 따위 없어도 된다."'],
+        crownless: ['"자리 따위 없어도, 너는 이미 사람을 부리는구나."'],
         hollow: ['"텅 빈 자리는 내가 채워주마."'],
-        saint_vessel: ['"성자라. 성자의 값은 언제나 제일 비싸지."'],
+        saint_vessel: ['"남을 위해 피 흘리는 얼굴이군. 그런 자의 값이 제일 비싸지."'],
         flame_ambition: ['"타올라라. 재는 내가 치우마."'],
       },
     },
@@ -137,7 +137,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       },
       byTitle: {
         colorless: ['"바람 없는 날 같다."'],
-        calamity_spark: ['"불이다! 더, 더."'],
+        calamity_spark: ['"너한테서 불 냄새가 나! 좋아, 바람을 불어 줄게. 더, 더 크게."'],
         gambler_throne: ['"던져. 굴러가는 건 다 좋다."'],
       },
     },
@@ -173,8 +173,8 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       },
       byTitle: {
         colorless: ['"기도 없는 자에게 줄 기적은 없다."'],
-        saint_vessel: ['"성자여. 드디어."'],
-        blind_watch: ['"눈먼 자여. 너는 끝내 나를 보지 못하는구나."'],
+        saint_vessel: ['"드디어. 남을 위해 무릎 꿇는 손이 나를 부르는구나."'],
+        blind_watch: ['"모두를 의심하는 눈이, 정작 나는 보지 못하는구나."'],
         well_guardian: ['"우물의 바닥까지 너의 기도가 닿는다."'],
       },
     },
@@ -353,7 +353,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       },
       byTitle: {
         colorless: ['"…노래할 마음이 하나도 없네."'],
-        saint_vessel: ['"성자의 노래는 누구든 울려."'],
+        saint_vessel: ['"남을 위해 우는 목소리는 누구든 울려."'],
       },
     },
   },
@@ -389,7 +389,7 @@ export const CONTRACTORS: Record<ContractorKind, ContractorDef> = {
       byTitle: {
         colorless: ['"텅 빈 그릇. 깨뜨리기도 아깝다."'],
         flame_ambition: ['"좋다. 그 불로 세계를 태워라."'],
-        saint_vessel: ['"성자의 피는 달다. 마지막에 마시마."'],
+        saint_vessel: ['"남을 위해 흘리는 피는 달다. 마지막에 마시마."'],
       },
     },
   },

@@ -12,7 +12,7 @@ import { ENDINGS, FINAL_EVENT, RARITY_NAMES } from '../content/endings';
 import { matches } from '../engine/conditions';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
-import { choose, step, visibleChoices } from '../engine/life';
+import { choose, step, visibleChoices, lifespanOf } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { ContractorKind, LifeState, LogEntry, StepResult } from '../engine/types';
@@ -397,7 +397,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     oaths.classList.add('oaths');
     const marks = oaths.querySelector('.v')!;
     for (let i = 0; i < BALANCE.lastWords; i++) marks.append(el('span', i < s.lastWords ? 'oath-mark live' : 'oath-mark spent'));
-    contract.append(oaths);
+    contract.append(oaths, kv(UI.lifespanLabel, UI.lifespanAt(lifespanOf(s))));
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
     if (c.about) contract.append(el('p', 'note about', c.about));

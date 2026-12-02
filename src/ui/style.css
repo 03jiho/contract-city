@@ -1041,3 +1041,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 520px) { .ap-gauge li { font-size: 0.74rem; padding: 0.35rem 0.4rem; } }
 .guide-factions li { grid-template-columns: 6rem 1fr; }
 @media (max-width: 640px) { .guide-factions li { grid-template-columns: 1fr; } }
+
+/* 감정식: 여는 장면과 말하는 이 이름표 */
+.ap-intro { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 2rem; background: #0a0807; transition: opacity 0.9s ease; pointer-events: none; }
+.ap-intro-title { margin: 0; font-family: var(--serif); font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: 0.08em; color: var(--ink); animation: ink 1.2s ease both; }
+.ap-intro-sub { margin: 0; max-width: 30rem; font-family: var(--serif); line-height: 1.8; color: var(--dim); animation: ink 1.2s ease 0.6s both; }
+.appraisal.begun .ap-intro { opacity: 0; }
+.ap-who { display: inline-block; margin-right: 0.6rem; padding: 0.05rem 0.5rem; border: 1px solid currentColor; border-radius: 999px; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.06em; vertical-align: 0.1em; opacity: 0.85; }
+.appraisal .ap-sigil.slow path, .appraisal.drawn .ap-sigil path { animation-duration: 2.2s; }

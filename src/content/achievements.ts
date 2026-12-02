@@ -2,6 +2,8 @@
 // hidden: 얻기 전까지 이름과 설명이 "???"로 보인다.
 import { bondOf } from '../engine/affinity';
 import { BASIC_KINDS } from './contractors';
+import { SECRET_IDS } from './events/secrets';
+import { lifespanOf } from '../engine/life';
 import type { LifeState } from '../engine/types';
 import { ENDINGS } from './endings';
 
@@ -10,6 +12,7 @@ export interface AchievementCtx {
   endingsSeen: string[]; // 이번 생까지 본 엔딩
   contractorsMet: string[]; // 이번 생까지 만난 계약체
   lineageDepth: number; // 이번 생까지 이어진 계보의 대 수 (물려받지 않았으면 1)
+  eventsSeen: string[]; // 이번 생까지 도감에 기록된 사건
 }
 
 export type AchievementCat = 'life' | 'blood' | 'rank' | 'bond' | 'record' | 'hidden';
@@ -39,7 +42,7 @@ const FIRST_FIVE = ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'];
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first_ledger', cat: 'life', name: '첫 장부', desc: '첫 생애를 마친다.', hint: '어떤 결말이든 좋다. 한 생을 끝까지 살아 보라.', test: () => true },
-  { id: 'no_blood', cat: 'blood', name: '피 한 방울 없이', desc: '혈서를 한 줄도 쓰지 않고 정산의 날까지 산다.', hint: '혈서 선택지(붉은 테두리)를 끝까지 고르지 말고, 대가가 100에 닿지 않게 80세까지 버텨라.', test: ({ s }) => s.lastWords === 3 && s.age >= 80 },
+  { id: 'no_blood', cat: 'blood', name: '피 한 방울 없이', desc: '혈서를 한 줄도 쓰지 않고 정산의 날까지 산다.', hint: '혈서 선택지(붉은 테두리)를 끝까지 고르지 말고, 대가가 100에 닿지 않게 제 수명이 다할 때까지 버텨라.', test: ({ s }) => s.lastWords === 3 && s.age >= lifespanOf(s) },
   { id: 'three_lines', cat: 'blood', name: '세 줄의 피', desc: '혈서 세 줄을 모두 쓴다.', hint: '혈서 선택지를 세 번 고르라. 쓸 때마다 피의 대가가 커지니 대가가 쌓이기 전에.', test: ({ s }) => s.lastWords === 0 },
   { id: 'fine_print', cat: 'blood', name: '문구를 읽지 않은 자', desc: '혈서가 두 번 이상 뒤틀린다.', hint: '혈서를 여러 번 쓰라. 친밀이 낮을수록, 아귀·종언처럼 변덕스러운 계약체일수록 잘 뒤틀린다.', test: ({ s }) => s.twists >= 2 },
   { id: 'well_to_crown', cat: 'rank', name: '우물에서 왕관까지', desc: '이름 없는 우물에서 태어나 왕가의 계단에 오른다.', hint: '이름 없는 우물에서 태어나, 규격 외 재능·왕실 징병·혼란을 틈탄 출세 같은 기회를 잡아라.', test: ({ s }) => (s.birthRank ?? s.rank) <= 2 && peakRank(s) >= 12 },
@@ -53,6 +56,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'early', cat: 'life', name: '너무 이른 장부', desc: '노년기를 보지 못하고 정산된다.', hint: '대가를 쌓아 노년기 전에 정산되어 보라. 혈서로 죽음을 막지 않으면 된다.', test: ({ s }) => s.ending === 'settlement' && s.age < 55 },
   { id: 'legend', cat: 'life', name: '전설', desc: '전설의 결말에 닿는다.', hint: '첫 계약자는 혈서 세 줄을 끝까지 아끼고 고삐를 완전히 쥐어야, 왕좌는 계단의 꼭대기에 올라야 열린다.', test: ({ s }) => ENDINGS[s.ending!].rarity === 'legendary' },
   { id: 'five_shadows', cat: 'record', name: '다섯 그림자', desc: '악마·망령·정령·신의 잔재·아귀를 모두 만난다.', hint: '계약체는 무작위로 붙는다. 여러 번 태어나 다섯을 모두 만나라.', test: ({ contractorsMet }) => FIRST_FIVE.every((k) => contractorsMet.includes(k)) },
+  { id: 'nine_secrets', cat: 'record', name: '아홉 개의 비밀', desc: '아홉 계약체의 특수 사건을 모두 본다.', hint: '계약체와 깊어지면 한 생에 한 번, 그 계약체만의 일이 일어난다. 큰일일수록 먼저 조짐이 오고, 친밀과 그 계약체가 좋아하는 성향이 아주 깊어야 한다.', test: ({ eventsSeen }) => SECRET_IDS.every((id) => eventsSeen.includes(id)) },
   { id: 'nine_shadows', cat: 'record', name: '아홉 그림자', desc: '추첨되는 아홉 계약체를 모두 만난다.', hint: '도플갱어, 저승사자, 베히모스, 세이렌은 핏줄을 따라 붙기도 한다. 가문을 바꿔 태어나 보라.', test: ({ contractorsMet }) => BASIC_KINDS.every((k) => contractorsMet.includes(k)) },
   { id: 'collector', cat: 'record', name: '장부 수집가', desc: '엔딩 여덟 가지를 본다.', hint: '정산의 날에 고를 수 있는 결말이 여럿이면, 매번 다른 것을 골라 보라.', test: ({ endingsSeen }) => endingsSeen.length >= 8 },
   { id: 'three_gen', cat: 'record', name: '삼대', desc: '한 가문이 3대째 그림자를 물려받는다.', hint: '「물려준 그림자」로 끝낸 뒤 "아이로 이어 태어나기"를 두 번 이어 가라.', test: ({ lineageDepth }) => lineageDepth >= 3 },

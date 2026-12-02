@@ -385,6 +385,14 @@ function present(s: LifeState, ev: EventDef): StepResult {
   return applyEffects(s, ev.effects);
 }
 
+/** 정산의 날이 오는 나이: 사는 구역 + 가문 - 쓴 혈서마다 oathCut년 */
+export function lifespanOf(s: LifeState): number {
+  const L = BALANCE.lifespan;
+  const used = BALANCE.lastWords - s.lastWords;
+  const v = L.base + (L.district[s.district] ?? 0) + (familyOf(s.family)?.lifespanMod ?? 0) - used * L.oathCut;
+  return clamp(v, L.floor, L.base);
+}
+
 /** 한 걸음 진행: filler 한 줄, 단계 전환, 이벤트 하나, 또는 엔딩. */
 export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
@@ -394,6 +402,13 @@ export function step(s: LifeState): StepResult {
     const g = byId.get(s.guard)!;
     s.guard = null;
     return present(s, g);
+  }
+
+  // 수명이 다하면 노년기를 기다리지 않고 정산의 날이 온다
+  if (s.contractor.kind !== 'calamity' && s.age >= lifespanOf(s) && s.age < STAGES[STAGES.length - 1].ageMax) { // 종언의 생은 제 재앙으로 끝난다
+    log(s, 'stage', UI.finalStage);
+    log(s, 'event', fill(s, UI.reckoningEarly));
+    return present(s, FINAL_EVENT);
   }
 
   const stage = STAGES[s.stageIndex];
@@ -477,7 +492,7 @@ export function choose(s: LifeState, index: number): StepResult {
   if (result) log(s, 'result', fill(s, result));
   if (oath) {
     speak(s, oath.twisted ? CONTRACTORS[s.contractor.kind].oath.twist : CONTRACTORS[s.contractor.kind].oath.obey);
-    log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid}`);
+    log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid(BALANCE.lifespan.oathCut, lifespanOf(s))}`);
   }
   const r = applyEffects(s, effects);
   if (r !== 'continue' || !oath) return r;

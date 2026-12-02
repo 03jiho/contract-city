@@ -9,8 +9,8 @@ export const youngAdult: EventDef[] = [
     when: { tierMin: { impulse: 2 }, lastWordsMin: 1, ageMin: 17 },
     weight: 25,
     text:
-      '취한 밤이었다. {name:은} 웃으며 허공에 대고 무언가를 명령했다.\n\n' +
-      '다음 날 아침, 골목의 등불이 모두 꺼져 있었다. {contractor:은} 마지막 한마디 하나를 정성스럽게 접어 품에 넣었다.',
+      '취한 밤이었다. {name:은} 웃으며 허공에 대고 무언가를 명령했다. 손바닥의 붉은 줄 하나가 터지며, 핏방울이 허공에 글씨가 되었다. 혈서였다.\n\n' +
+      '다음 날 아침, 골목의 등불이 모두 꺼져 있었다. 술김에 무엇을 명령했는지는 기억나지 않았다. 손바닥의 혈서는 한 줄이 줄어 있었고, 정산의 날도 그만큼 가까워져 있었다. {contractor:은} 그 혈서가 타고 남은 재를 소중하게 모아 품에 넣었다.',
     effects: { lastWords: -1, dominance: -5, traits: { impulse: 4 } },
   },
   {
@@ -50,7 +50,7 @@ export const youngAdult: EventDef[] = [
         effects: { traits: { devotion: -4, ambition: -3 } },
         result: '혼자 걷는 길은 조용했다. 조용해서, {contractor}의 숨소리가 더 잘 들렸다.',
       },
-      { text: '신전파의 손을 잡는다 (신의 잔재가 원한다)', when: { kind: ['godRemnant'] }, effects: { traits: { devotion: 5, suspicion: -3 }, affinity: 6, rank: 1 }, result: '신전은 {name:을} 반겼다. 신의 잔재와 계약한 자는 어느 파벌에서나 환영받았다. 신전에서는 특히.' },
+      { text: '신전파의 손을 잡는다 (신의 잔재가 원한다)', when: { kind: ['godRemnant'] }, effects: { traits: { devotion: 5, suspicion: -3 }, affinity: 6, rank: 1, flags: ['faction_temple'] }, result: '신전은 {name:을} 반겼다. 신의 잔재와 계약한 자는 어느 파벌에서나 환영받았다. 신전에서는 특히.' },
       { text: '포식자 길드가 먼저 찾아온다 (아귀의 냄새를 맡았다)', when: { kind: ['hungry'] }, effects: { traits: { cold: 4, ambition: 4 }, affinity: 5, flags: ['predator_guild'] }, result: '길드는 아귀의 계약자를 늘 찾고 있었다. 남의 계약체를 먹어 치울 수 있는 자는 드물었다. {name}의 첫 일은 다음 날 밤이었다.' },
     ],
   },

@@ -14,6 +14,8 @@ export interface FamilyDef {
   rank: number; // content/ranks.ts
   /** 핏줄을 따라 붙는 계약체. 이 가문의 아이는 BALANCE.bloodlineChance 확률로 이 중 하나와 계약한다 */
   bloodline?: ContractorKind[];
+  /** 이 가문의 수명 보정 (드로우즈 가: 마흔을 넘긴 이가 드물다) */
+  lifespanMod?: number;
 }
 
 export const FAMILIES: Record<District, FamilyDef[]> = {
@@ -37,7 +39,7 @@ export const FAMILIES: Record<District, FamilyDef[]> = {
   ],
   well: [
     { id: 'numbered', name: '번호의 집', rank: 0, bloodline: ['wraith', 'godRemnant'], crest: 'hand', traits: { devotion: 13, compassion: 5 }, desc: '계약을 잃은 자들이 모여 이룬 집. 가문의 이름 대신 숫자로 서로를 부른다.' },
-    { id: 'drowse', name: '드로우즈 가', rank: 1, bloodline: ['spirit', 'hungry'], crest: 'spiral', traits: { suspicion: 10, devotion: 8 }, desc: '우물 바닥의 목소리를 받아 적는 집안. 마흔을 넘긴 이가 드물다.' },
+    { id: 'drowse', name: '드로우즈 가', rank: 1, lifespanMod: -20, bloodline: ['spirit', 'hungry'], crest: 'spiral', traits: { suspicion: 10, devotion: 8 }, desc: '우물 바닥의 목소리를 받아 적는 집안. 마흔을 넘긴 이가 드물다.' },
     { id: 'gorrin', name: '고린 가', rank: 2, bloodline: ['hungry', 'beast'], crest: 'thorn', traits: { ambition: 10, cold: 8 }, desc: '포식자 길드에 계약체를 빼앗긴 집안. 아이들은 그림자 숨기는 법부터 배운다.' },
   ],
 };
