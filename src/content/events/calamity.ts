@@ -76,13 +76,13 @@ export const calamity: EventDef[] = [
     when: K,
     text:
       '도시가 {name:을} 알게 되었다. 거리의 그림자들이 {name:이} 지나가면 고개를 숙였다. 회랑은 사냥꾼을 보냈고, 해약파는 숭배자를 보냈다.\n\n' +
-      '어느 밤, {contractor:이} 처음으로 거래를 제안했다. "빚의 우물 하나만 다오. 그 아래 사는 것들을 전부. 대신 너를 이 도시의 꼭대기에 앉혀 주마."',
+      '어느 밤, {contractor:이} 처음으로 거래를 제안했다. "이름 없는 우물 하나만 다오. 그 아래 사는 것들을 전부. 대신 너를 이 도시의 꼭대기에 앉혀 주마."',
     choices: [
       {
         text: '우물을 내어 준다',
         hint: '돌이킬 수 없다',
         effects: { traits: { cold: 6, ambition: 6, compassion: -6 }, affinity: 15, dominance: -15, rankAtLeast: 12, flags: ['calamity_awake', 'fed_district', 'blood_on_hands'] },
-        result: '그날 밤 빚의 우물에서 아무 소리도 나지 않았다. 다음 날도, 그다음 날도. 회랑의 문이 {name}에게 열렸다. 아무도 이유를 묻지 않았다.',
+        result: '그날 밤 이름 없는 우물에서 아무 소리도 나지 않았다. 다음 날도, 그다음 날도. 회랑의 문이 {name}에게 열렸다. 아무도 이유를 묻지 않았다.',
       },
       {
         text: '거절하고, 제 피로 그것을 다시 묶는다',

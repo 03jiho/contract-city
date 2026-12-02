@@ -13,9 +13,9 @@ export const hidden: EventDef[] = [
     stage: ['youngAdult', 'midlife'],
     forced: true,
     when: { flags: ['omen_seal'], notFlags: ['crisis'] },
-    spectacle: { art: 'seal', tone: 'dread', title: '봉인이 갈라졌다', sub: '빚의 우물 바닥, 첫 계약의 균열' },
+    spectacle: { art: 'seal', tone: 'dread', title: '봉인이 갈라졌다', sub: '이름 없는 우물 바닥, 첫 계약의 균열' },
     text:
-      '자정에 도시 전체의 그림자가 동시에 일어섰다. 빚의 우물 바닥에서, 천 년 동안 닫혀 있던 첫 계약의 봉인이 갈라지는 소리가 났다.\n\n' +
+      '자정에 도시 전체의 그림자가 동시에 일어섰다. 이름 없는 우물 바닥에서, 천 년 동안 닫혀 있던 첫 계약의 봉인이 갈라지는 소리가 났다.\n\n' +
       '하늘이 붉게 물들었다. 회랑의 종이 제멋대로 울리고, 계약체들이 하나둘 주인의 말을 듣지 않기 시작했다. {contractor:은} {name}의 발밑에서 떨고 있었다. 처음 보는 모습이었다.',
     effects: { flags: ['crisis'], traits: { suspicion: 4 } },
     next: 'h_seal_choice',

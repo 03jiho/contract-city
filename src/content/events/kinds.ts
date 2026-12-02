@@ -51,7 +51,7 @@ export const kinds: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { kind: ['wraith'] },
     weight: 22,
-    text: '{contractor:이} 처음으로 어딘가로 데려가 달라고 했다. 빚의 우물 가장자리, 이름 없는 무덤. 앞서 이 계약을 짊어졌던 사람의 무덤이었다.',
+    text: '{contractor:이} 처음으로 어딘가로 데려가 달라고 했다. 이름 없는 우물 가장자리, 이름 없는 무덤. 앞서 이 계약을 짊어졌던 사람의 무덤이었다.',
     choices: [
       { text: '무덤을 손질해 준다', hint: HINT, effects: { traits: { compassion: 5, devotion: 4 }, affinity: 8 }, result: '{contractor:은} 무덤 앞에서 아무 말도 하지 않았다. 돌아오는 길, 그림자가 처음으로 {name:과} 같은 속도로 걸었다.' },
       { text: '무덤에 그 사람의 이름을 새긴다', effects: { traits: { suspicion: 4 }, flags: ['saw_predecessor'] }, result: '이름을 새기자 {contractor:이} 비명을 질렀다. 그것이 기쁨인지 고통인지는 알 수 없었다.' },

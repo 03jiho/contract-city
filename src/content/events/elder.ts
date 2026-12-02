@@ -22,7 +22,7 @@ export const elder: EventDef[] = [
         result: '꼭대기에서 내려다본 하이델은 작았다. 그 위에 얹힌 계약들은 하나도 작지 않았다.',
       },
       {
-        text: '빚의 우물 가장자리',
+        text: '이름 없는 우물 가장자리',
         effects: { traits: { suspicion: 4 }, flags: ['well_edge'], affinity: 4 },
         result: '우물 바닥에서 누군가 {name}의 이름을 불렀다. 아주 오래된 목소리였다.',
       },

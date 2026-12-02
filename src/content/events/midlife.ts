@@ -50,7 +50,7 @@ export const midlife: EventDef[] = [
     stage: 'midlife',
     weightMods: [{ when: { tierMin: { compassion: 2 } }, x: 3 }],
     text:
-      '빚의 우물 근처에서, 계약체에게 버림받기 직전의 아이를 만났다. 아이의 그림자가 둘로 갈라지며 떨고 있었다.',
+      '이름 없는 우물 근처에서, 계약체에게 버림받기 직전의 아이를 만났다. 아이의 그림자가 둘로 갈라지며 떨고 있었다.',
     choices: [
       {
         text: '그 아이의 계약을 대신 떠안는다',
@@ -99,7 +99,7 @@ export const midlife: EventDef[] = [
     id: 'm_plague',
     stage: 'midlife',
     text:
-      '빚의 우물에서 시작된 열병이 골목을 타고 올라왔다.\n\n' +
+      '이름 없는 우물에서 시작된 열병이 골목을 타고 올라왔다.\n\n' +
       '사람들은 계약체를 가진 자들의 문을 두드렸다. {name}의 문도.',
     choices: [
       {

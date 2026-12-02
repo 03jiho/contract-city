@@ -139,7 +139,7 @@ export const more: EventDef[] = [
       '오래전 그 등불지기가 돌아왔다. 다른 사람의 그림자를 하나 더 달고서.\n\n' +
       '"내 계약체가 너를 원해." 그 사람이 떨리는 목소리로 말했다.',
     choices: [
-      { text: '함께 도망친다', hint: HINT, effects: { traits: { impulse: 7, devotion: 4 }, flags: ['eloped'] }, result: '빚의 우물 아래로, 그 아래로. 둘의 그림자는 넷이 되어 엉켰다.' },
+      { text: '함께 도망친다', hint: HINT, effects: { traits: { impulse: 7, devotion: 4 }, flags: ['eloped'] }, result: '이름 없는 우물 아래로, 그 아래로. 둘의 그림자는 넷이 되어 엉켰다.' },
       { text: '돌려보낸다', effects: { traits: { cold: 4, devotion: -4 } }, result: '등불이 하나 꺼졌다. {name:은} 그 골목을 다시 지나지 않았다.' },
       { text: '두 계약체 사이에 거래를 붙인다', effects: { traits: { ambition: 5 }, affinity: 5 }, result: '{contractor:은} 흥정을 즐겼다. 결과적으로 그 사람은 살았다. 무엇을 내주었는지는 묻지 않았다.' },
     ],
@@ -185,7 +185,7 @@ export const more: EventDef[] = [
     id: 'm_debt_ledger',
     stage: 'midlife',
     text:
-      '빚의 우물에서 오래된 장부 한 권이 떠올랐다. 마지막 장에 {name}의 이름이 적혀 있었다.\n\n' +
+      '이름 없는 우물에서 오래된 장부 한 권이 떠올랐다. 마지막 장에 {name}의 이름이 적혀 있었다.\n\n' +
       '태어나기도 전의 날짜로.',
     choices: [
       { text: '장부를 찢어 버린다', effects: { traits: { impulse: 7 }, toll: 5 }, result: '찢긴 종이가 손등에 달라붙었다. 떼어 낸 자리에 글씨가 남았다.' },

@@ -42,7 +42,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'no_blood', cat: 'blood', name: '피 한 방울 없이', desc: '혈서를 한 줄도 쓰지 않고 정산의 날까지 산다.', hint: '혈서 선택지(붉은 테두리)를 끝까지 고르지 말고, 대가가 100에 닿지 않게 80세까지 버텨라.', test: ({ s }) => s.lastWords === 3 && s.age >= 80 },
   { id: 'three_lines', cat: 'blood', name: '세 줄의 피', desc: '혈서 세 줄을 모두 쓴다.', hint: '혈서 선택지를 세 번 고르라. 쓸 때마다 피의 대가가 커지니 대가가 쌓이기 전에.', test: ({ s }) => s.lastWords === 0 },
   { id: 'fine_print', cat: 'blood', name: '문구를 읽지 않은 자', desc: '혈서가 두 번 이상 뒤틀린다.', hint: '혈서를 여러 번 쓰라. 친밀이 낮을수록, 아귀·종언처럼 변덕스러운 계약체일수록 잘 뒤틀린다.', test: ({ s }) => s.twists >= 2 },
-  { id: 'well_to_crown', cat: 'rank', name: '우물에서 왕관까지', desc: '빚의 우물에서 태어나 왕가의 계단에 오른다.', hint: '빚의 우물에서 태어나, 규격 외 재능·왕실 징병·혼란을 틈탄 출세 같은 기회를 잡아라.', test: ({ s }) => (s.birthRank ?? s.rank) <= 2 && peakRank(s) >= 12 },
+  { id: 'well_to_crown', cat: 'rank', name: '우물에서 왕관까지', desc: '이름 없는 우물에서 태어나 왕가의 계단에 오른다.', hint: '이름 없는 우물에서 태어나, 규격 외 재능·왕실 징병·혼란을 틈탄 출세 같은 기회를 잡아라.', test: ({ s }) => (s.birthRank ?? s.rank) <= 2 && peakRank(s) >= 12 },
   { id: 'fall', cat: 'rank', name: '추락', desc: '왕가의 계단에서 태어나 재의 골목 아래로 떨어진다.', hint: '왕가에서 태어나 몰락·추문·후계 다툼에서 지거나, 회랑을 스스로 떠나라.', test: ({ s }) => (s.birthRank ?? s.rank) >= 12 && lowRank(s) <= 5 },
   { id: 'reins', cat: 'bond', name: '고삐를 쥔 자', desc: '계약체를 지배한 채 생을 마친다.', hint: '친밀을 85 이상으로 올리면서, 혈서·명령조의 대답으로 주도권을 당신 쪽(+)에 두어라.', test: ({ s }) => bondOf(s) === 'master' },
   { id: 'voice', cat: 'bond', name: '그림자의 목소리', desc: '계약체에게 지배당한 채 생을 마친다.', hint: '친밀을 85 이상으로 올리되, 계약체에게 몸을 맡기는 선택으로 주도권을 그것 쪽(−)에 넘겨라.', test: ({ s }) => bondOf(s) === 'mastered' },
