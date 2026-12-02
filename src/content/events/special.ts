@@ -128,7 +128,7 @@ export const special: EventDef[] = [
     when: { flags: ['faction_severance'] },
     weight: 30,
     text:
-      '해약파의 지하실, 촛불 아래에서 늙은 사제가 실 한 타래를 내밀었다.\n\n' +
+      '해방회의 지하실, 촛불 아래에서 늙은 사제가 실 한 타래를 내밀었다.\n\n' +
       '"계약은 실로 엮여 있다. 한 가닥만 끊어보아라. 마지막 한마디로."',
     choices: [
       {
@@ -182,7 +182,7 @@ export const special: EventDef[] = [
     when: { flags: ['faction_inspectors'] },
     weight: 30,
     text:
-      '감찰관 명령서가 내려왔다. 해약파의 집회에 드나든 아이 하나를 잡아들일 것.\n\n' +
+      '감찰관 명령서가 내려왔다. 해방회의 집회에 드나든 아이 하나를 잡아들일 것.\n\n' +
       '아이는 열두 살이었다.',
     choices: [
       {

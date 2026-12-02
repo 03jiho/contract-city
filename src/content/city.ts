@@ -51,6 +51,14 @@ export const DISTRICT_GUIDE: Record<District, DistrictGuide> = {
   },
 };
 
+/** 하이델의 세력 (하이델 안내에 나온다) */
+export const FACTIONS: { name: string; note: string }[] = [
+  { name: '계약소', note: '모든 계약을 등록하고 감정하는 곳. 감찰관이 계약 위반을 캐고, 도시의 질서는 이곳의 장부에서 나온다.' },
+  { name: '해방회', note: '계약을 끊어야 사람이 자유로워진다고 믿는 금지된 결사. 백 년 전, 계약체를 스스로 끊어 내고도 살아남은 리세트가 처음 세웠다고 전해진다. 지하에서 리세트가 남긴 "끊는 실"을 나눠 주며, 들키면 목이 매달린다.' },
+  { name: '포식자 길드', note: '남의 계약체를 빼앗아 사고파는 자들. 우물 아래에서 사냥하고, 회랑의 뒷돈으로 움직인다.' },
+  { name: '신전파', note: '신의 잔재를 모시는 자들. 축복받은 아이를 데려가 사제로 키우고, 회랑의 표결에도 목소리를 낸다.' },
+];
+
 /** 하이델 사람들이 계약체를 대하는 법 (사건 s_*_favored/shunned와 맞춘다) */
 export const CONTRACTOR_REGARD: Partial<Record<ContractorKind, { regard: 'favored' | 'shunned' | 'mixed'; note: string }>> = {
   godRemnant: { regard: 'favored', note: '"축복받은 아이". 혼담이 줄을 잇고 신전이 데려가려 한다.' },

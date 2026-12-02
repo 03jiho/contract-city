@@ -27,7 +27,7 @@ export const youngAdult: EventDef[] = [
     stage: 'youngAdult',
     text:
       '스무 살이 넘자, 서로 다른 사람들이 {name}의 문을 두드렸다.\n\n' +
-      '계약소의 감찰관은 질서를, 해약파의 전도사는 자유를, 포식자 길드의 중개인은 남의 계약체를 약속했다.',
+      '계약소의 감찰관은 질서를, 계약을 끊자는 해방회의 전도사는 자유를, 남의 계약체를 빼앗아 파는 포식자 길드의 중개인은 더 큰 힘을 약속했다.',
     choices: [
       {
         text: '감찰관의 손을 잡는다',
@@ -35,7 +35,7 @@ export const youngAdult: EventDef[] = [
         result: '은빛 휘장을 받던 날, {contractor:은} 처음으로 고개를 숙이는 시늉을 했다.',
       },
       {
-        text: '해약파의 집회에 나간다',
+        text: '해방회의 집회에 나간다',
         hint: HINT,
         effects: { traits: { suspicion: 6, impulse: 3 }, flags: ['faction_severance'] },
         result: '집회가 열리는 지하실에서는 아무도 자기 그림자를 보지 않았다.',

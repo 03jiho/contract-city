@@ -161,7 +161,7 @@ export const more: EventDef[] = [
     stage: 'midlife',
     when: { notFlags: ['faction_severance'] },
     text:
-      '이십 년 만에 {friend:이} 찾아왔다. 해약파가 되어 있었다.\n\n' +
+      '이십 년 만에 {friend:이} 찾아왔다. 해방회가 되어 있었다.\n\n' +
       '"계약은 끊을 수 있어. 대신 정산의 날까지, 거역할 수 없는 말 하나를 아껴 둬야 해."',
     choices: [
       { text: '그 길에 함께한다', hint: HINT, effects: { traits: { suspicion: 5, compassion: 3 }, flags: ['faction_severance'] }, result: '친구는 {name}의 손바닥에 실 한 가닥을 감아 주었다. 잊지 말라는 뜻이었다.' },

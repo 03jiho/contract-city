@@ -115,7 +115,7 @@ export const bonds: EventDef[] = [
     stage: ['youngAdult', 'midlife'],
     when: { flags: ['world_severance'], notFlags: ['faction_severance'] },
     weight: 16,
-    text: '언젠가 계약 하나가 끊어진 뒤로, 해약파는 더 이상 지하에 숨지 않았다. 광장에서 공공연히 실을 나눠 주고 있었다.',
+    text: '언젠가 계약 하나가 끊어진 뒤로, 해방회는 더 이상 지하에 숨지 않았다. 광장에서 공공연히 실을 나눠 주고 있었다.',
     choices: [
       { text: '실 한 가닥을 받는다', effects: { traits: { suspicion: 4 }, flags: ['faction_severance'] }, result: '실은 생각보다 질겼다. 끊으려면, 정산의 날까지 혈서 한 줄은 남겨 둬야 한다고 했다.' },
       { text: '감찰관에게 알린다', effects: { traits: { ambition: 4, compassion: -3 } }, result: '광장은 하루 만에 비었다. 다음 날 다른 광장이 찼다.' },

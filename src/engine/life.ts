@@ -375,6 +375,7 @@ export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
 function present(s: LifeState, ev: EventDef): StepResult {
   // 전면 연출 표식: UI가 'omen' 항목을 보면 연출을 띄운다 (그림|제목|부제|분위기)
   if (ev.spectacle) log(s, 'omen', [ev.spectacle.art, fill(s, ev.spectacle.title), fill(s, ev.spectacle.sub ?? ''), ev.spectacle.tone].join('|'));
+  if (ev.id === 'y_appraisal') log(s, 'omen', ['appraisal', s.contractor.grade, s.contractor.kind, 'glory'].join('|')); // ui/appraisal.ts
   log(s, 'event', fill(s, ev.text));
   if (visibleChoices(s, ev).length) {
     s.awaiting = ev.id;

@@ -946,3 +946,98 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .hb-star { font-size: 0.6em; margin: 0 0.6em; vertical-align: 0.2em; opacity: 0.85; }
 @media (min-width: 1500px) { .body { grid-template-columns: minmax(0, 1fr) 23rem; } }
+
+/* ════════ 계약 감정식 (ui/appraisal.ts) ════════ */
+.appraisal {
+  --stamp-c: #e8dccb; --hit-bg: rgba(232, 220, 203, 0.12);
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer; user-select: none;
+  display: grid; align-content: center; justify-items: center; gap: 1.6rem; padding: 2rem 1.2rem 4rem; text-align: center;
+  background: radial-gradient(ellipse at 50% 42%, #1c1513, #0a0807 70%); color: var(--ink);
+  animation: sp-in 0.5s ease both; transition: background 1.2s ease;
+}
+.appraisal.leaving { animation: sp-out 0.28s ease forwards; }
+.ap-label { margin: 0; font-size: 0.78rem; letter-spacing: 0.24em; color: var(--seal-ink); }
+.ap-stage { position: relative; z-index: 1; display: grid; grid-template-columns: min(52vw, 15rem) min(34vw, 9rem); gap: clamp(1.2rem, 5vw, 3rem); align-items: center; }
+
+/* 유리판과 은침, 핏방울 */
+.ap-plate { position: relative; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, rgba(220, 230, 240, 0.1), rgba(160, 170, 180, 0.03) 60%); border: 1px solid rgba(200, 205, 215, 0.25); box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 0, 0, 0.5); }
+.ap-needle { position: absolute; left: 50%; top: -3.2rem; width: 2px; height: 3rem; translate: -50% 0; background: linear-gradient(#0000, #c9ced6 30%, #f2f4f7); clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%); }
+.ap-drop { position: absolute; left: 50%; top: 0; width: 10px; height: 13px; translate: -50% -0.4rem; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #b8321f; opacity: 0; }
+.appraisal.dropped .ap-drop { animation: ap-drop 0.55s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+.ap-ripple { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(196, 67, 47, 0.7); opacity: 0; }
+.appraisal.dropped .ap-ripple { animation: ap-ripple 1s ease-out 0.5s forwards; }
+@keyframes ap-drop { 0% { opacity: 1; top: 0; } 90% { opacity: 1; top: 50%; } 100% { opacity: 0; top: 50%; transform: scale(2.2, 0.4); } }
+@keyframes ap-ripple { from { opacity: 0.9; width: 12px; height: 12px; } to { opacity: 0; width: 90%; height: 90%; } }
+
+/* 피로 그려지는 계약체의 문장 */
+.ap-sigil { position: absolute; inset: 14%; }
+.ap-sigil svg { width: 100%; height: 100%; overflow: visible; }
+.ap-sigil path { fill: none; stroke: #c4432f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px rgba(196, 67, 47, 0.6)); }
+.ap-sigil .shadow-own, .ap-sigil .shadow-other { stroke: rgba(196, 67, 47, 0.35); }
+.appraisal.drawn .ap-sigil path { animation: draw 1.4s ease forwards; }
+
+/* 여섯 칸 등급 눈금 */
+.ap-gauge { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.ap-gauge li { padding: 0.45rem 0.6rem; border: 1px solid var(--rule-2); color: var(--faint); font-family: var(--serif); font-size: 0.86rem; transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.3s; }
+.ap-gauge li.on { color: var(--ink); border-color: var(--seal-dim); background: rgba(196, 67, 47, 0.1); }
+.ap-gauge li.hit { color: var(--stamp-c); border-color: var(--stamp-c); background: var(--hit-bg); box-shadow: 0 0 18px var(--hit-bg); font-weight: 700; }
+
+/* 도장 */
+.ap-stamp { position: relative; z-index: 2; opacity: 0; transform: scale(2.6) rotate(-16deg); }
+.ap-stamp-name { display: inline-block; padding: 0.25em 0.7em; border: 0.12em solid var(--stamp-c); color: var(--stamp-c); font-family: var(--serif); font-weight: 700; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: 0.06em; }
+.appraisal.stamped .ap-stamp { animation: ap-slam 0.36s cubic-bezier(0.25, 1.5, 0.45, 1) forwards; }
+@keyframes ap-slam { to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+.ap-words { position: relative; z-index: 1; max-width: 32rem; opacity: 0; transform: translateY(6px); transition: opacity 0.6s, transform 0.6s; }
+.appraisal.spoken .ap-words { opacity: 1; transform: none; }
+.ap-judge { margin: 0 0 0.6rem; font-family: var(--serif); color: var(--dim); line-height: 1.7; }
+.ap-voice { margin: 0; font-family: var(--serif); color: var(--seal-ink); line-height: 1.7; }
+
+/* 금가루·붉은 재 */
+.ap-fx { position: absolute; inset: 0; pointer-events: none; }
+.ap-fx span { position: absolute; bottom: -10px; width: var(--sz); height: var(--sz); border-radius: 50%; background: #f3d48a; box-shadow: 0 0 8px rgba(255, 210, 120, 0.9); opacity: 0; }
+.appraisal.stamped .ap-fx span { animation: ap-rise 5s linear infinite; }
+@keyframes ap-rise { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 0.9; } 100% { opacity: 0; transform: translate(30px, -100vh); } }
+
+/* ── 등급마다 다른 무게 */
+/* 최하등급: 잿빛 도장에 금이 간다 */
+.appraisal.g1 { --stamp-c: #8f877c; --hit-bg: rgba(143, 135, 124, 0.12); }
+.appraisal.g1 .ap-stamp-name { position: relative; }
+.appraisal.g1 .ap-stamp-name::after { content: ''; position: absolute; left: 8%; right: 8%; top: 52%; height: 2px; background: #0a0807; transform: rotate(-9deg); }
+.appraisal.g1.stamped { background: radial-gradient(ellipse at 50% 42%, #151413, #080808 70%); }
+/* 하등급: 흐릿한 회갈색, 잉크가 덜 묻은 듯 얇은 도장 */
+.appraisal.g2 { --stamp-c: #b8ab98; --hit-bg: rgba(184, 171, 152, 0.12); }
+.appraisal.g2 .ap-stamp-name { border-width: 0.08em; opacity: 0.85; letter-spacing: 0.1em; }
+/* 중등급: 또렷한 상아색, 도장 둘레로 잉크가 살짝 번진다 */
+.appraisal.g3 { --stamp-c: #f0e6d6; --hit-bg: rgba(240, 230, 214, 0.16); }
+.appraisal.g3 .ap-stamp-name { border-width: 0.14em; text-shadow: 0 0 10px rgba(240, 230, 214, 0.35); box-shadow: 0 0 22px rgba(240, 230, 214, 0.18); }
+.appraisal.g3.stamped { background: radial-gradient(ellipse at 50% 48%, rgba(120, 110, 95, 0.22), #0a0807 70%), #0a0807; }
+/* 상등급: 금빛 도장과 은은한 금빛 */
+.appraisal.g4 { --stamp-c: #e3bf73; --hit-bg: rgba(227, 191, 115, 0.16); }
+.appraisal.g4.stamped { background: radial-gradient(ellipse at 50% 46%, rgba(160, 120, 50, 0.32), #0c0905 70%), #0c0905; }
+.appraisal.g4 .ap-stamp-name { text-shadow: 0 0 14px rgba(255, 200, 100, 0.5); }
+.appraisal.g4.stamped .ap-fx span { animation-duration: 7s; }
+/* 특등급: 빛줄기가 돌고, 금가루가 쏟아지고, 도장이 겹테두리로 빛난다 */
+.appraisal.g5 { --stamp-c: #ffe6a6; --hit-bg: rgba(255, 220, 140, 0.28); }
+.appraisal.g5.stamped { background: radial-gradient(ellipse at 50% 50%, rgba(230, 180, 80, 0.55), rgba(70, 48, 12, 0.95) 55%, #0c0905 85%), #0c0905; animation: ap-quake-soft 0.45s ease; }
+.appraisal.g5 .ap-stamp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 30rem; height: 30rem; translate: -50% -50%; z-index: -1; opacity: 0; background: repeating-conic-gradient(from 0deg, rgba(255, 225, 150, 0.22) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%); mask: radial-gradient(circle, #000 20%, transparent 65%); }
+.appraisal.g5.stamped .ap-stamp::before { opacity: 1; transition: opacity 0.8s; animation: ap-rays 14s linear infinite; }
+.appraisal.g5 .ap-stamp-name { border-style: double; border-width: 0.2em; text-shadow: 0 0 18px rgba(255, 210, 120, 0.9), 0 0 48px rgba(255, 180, 60, 0.5); box-shadow: 0 0 30px rgba(255, 210, 120, 0.45); }
+.appraisal.g5 .ap-gauge li.hit { animation: ap-flare 1.6s ease-in-out infinite; }
+.appraisal.g5.stamped .ap-fx span { animation-duration: 3.6s; }
+/* 규격 외: 눈금이 넘쳐 깨지고, 붉은 섬광과 함께 화면이 흔들린다 */
+.appraisal.g6 { --stamp-c: #ff5a40; --hit-bg: rgba(255, 90, 64, 0.3); }
+.appraisal.g6.broken { animation: ap-quake 0.6s ease; background: radial-gradient(ellipse at 50% 45%, rgba(140, 20, 10, 0.55), #0a0302 70%), #0a0302; }
+.appraisal.g6.broken .ap-gauge li { color: #ffd0c6; border-color: #ff5a40; background: rgba(255, 60, 30, 0.18); }
+.appraisal.g6.broken .ap-plate { border-color: #ff5a40; box-shadow: inset 0 0 40px rgba(255, 40, 20, 0.5), 0 0 50px rgba(255, 40, 20, 0.4); }
+.appraisal.g6.broken .ap-plate::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 47%, rgba(255, 200, 190, 0.8) 48%, transparent 50%), linear-gradient(35deg, transparent 58%, rgba(255, 200, 190, 0.6) 59%, transparent 60.5%); }
+.appraisal.g6 .ap-stamp-name { text-shadow: 0 0 18px rgba(255, 60, 30, 0.9); box-shadow: 0 0 34px rgba(255, 60, 30, 0.5); }
+.appraisal.g6 .ap-fx span { background: #ff5a40; box-shadow: 0 0 8px rgba(255, 60, 30, 0.9); }
+.appraisal.g6.stamped .ap-fx span { animation-duration: 3s; }
+@keyframes ap-rays { to { rotate: 360deg; } }
+@keyframes ap-flare { 0%, 100% { box-shadow: 0 0 18px rgba(255, 220, 140, 0.4); } 50% { box-shadow: 0 0 34px rgba(255, 220, 140, 0.9); } }
+@keyframes ap-quake-soft { 0%, 100% { translate: 0 0; } 25% { translate: -3px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px 1px; } }
+@keyframes ap-quake { 0%, 100% { translate: 0 0; } 15% { translate: -9px 5px; } 30% { translate: 8px -6px; } 45% { translate: -6px 4px; } 60% { translate: 5px -3px; } 80% { translate: -2px 2px; } }
+.no-motion .appraisal, .no-motion .appraisal * { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+@media (max-width: 520px) { .ap-gauge li { font-size: 0.74rem; padding: 0.35rem 0.4rem; } }
+.guide-factions li { grid-template-columns: 6rem 1fr; }
+@media (max-width: 640px) { .guide-factions li { grid-template-columns: 1fr; } }

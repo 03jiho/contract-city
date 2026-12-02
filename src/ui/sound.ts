@@ -4,7 +4,7 @@
 // 배경음·효과음은 각각 볼륨을 따로 가진다. 브라우저 정책상 첫 클릭 이후에만 소리가 난다.
 import { UI } from '../content/strings';
 
-type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end';
+type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end' | 'drip' | 'tick' | 'stamp';
 export type Mood = 'calm' | 'crisis';
 
 export interface SoundSettings {
@@ -130,6 +130,16 @@ export function play(cue: Cue) {
       tone(a, out, 392, 0, 2.2, 'sine', 0.06);
       tone(a, out, 466, 0.4, 2.0, 'sine', 0.05);
       tone(a, out, 587, 0.8, 1.8, 'triangle', 0.04);
+      break;
+    case 'drip': // 유리판에 떨어지는 핏방울
+      tone(a, out, 1400, 0, 0.18, 'sine', 0.06, 500);
+      break;
+    case 'tick': // 등급 눈금에 불이 들어옴
+      tone(a, out, 880, 0, 0.06, 'triangle', 0.035);
+      break;
+    case 'stamp': // 도장이 찍힘
+      tone(a, out, 90, 0, 0.5, 'sine', 0.3, 45);
+      noise(a, out, 0, 0.12, 0.25, 900);
       break;
     case 'end':
       tone(a, out, 196, 0, 3, 'sine', 0.1);

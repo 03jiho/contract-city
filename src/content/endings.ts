@@ -67,14 +67,14 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '천 년 만에 계약 하나가 끊어졌다',
     rarity: 'rare',
     art: 'end_thread',
-    lockedHint: '해약파의 실을 쥐고, 끝까지 의심했으며, 혈서 한 줄이 남아 있다면.',
+    lockedHint: '해방회의 실을 쥐고, 끝까지 의심했으며, 혈서 한 줄이 남아 있다면.',
     choiceText: '계약을 끊는다',
     hint: '남은 혈서 한 줄로 끊는다',
     when: { flags: ['faction_severance'], tierMin: { suspicion: 2 }, lastWordsMin: 1 },
     text:
       '마지막 혈서는 명령이 아니었다. 계약서의 단서 조항, 그 한 줄을 거꾸로 읽는 일이었다. 손바닥의 붉은 줄이 타오르고, 그림자 사이를 잇던 실이 소리 없이 끊어졌다.\n\n' +
       '{contractor:은} 비명을 지르지 않았다. 다만 오래 웃었다. "끊어진 자리로 무엇이 흘러들어올지, 너는 모르지."',
-    aftermath: '그날 밤, 하이델의 모든 그림자가 한 번씩 떨렸다. 해약파는 그것을 첫 번째 균열이라 부른다.',
+    aftermath: '그날 밤, 하이델의 모든 그림자가 한 번씩 떨렸다. 해방회는 그것을 첫 번째 균열이라 부른다.',
   },
   dominion: {
     name: '첫 계약자',

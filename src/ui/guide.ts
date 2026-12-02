@@ -1,6 +1,6 @@
 // 하이델 안내: 도시의 구조(네 구역과 열네 개의 신분), 구역별 삶, 사람들이 계약체를 대하는 법.
 // 홈과 출생지 화면에서 연다. here = 지금(혹은 막 태어난) 구역을 강조한다.
-import { CITY_INTRO, CONTRACTOR_REGARD, DISTRICT_GUIDE, DISTRICT_ORDER } from '../content/city';
+import { CITY_INTRO, CONTRACTOR_REGARD, DISTRICT_GUIDE, DISTRICT_ORDER, FACTIONS } from '../content/city';
 import { BASIC_KINDS, CONTRACTORS, tieOf } from '../content/contractors';
 import { RANKS } from '../content/ranks';
 import { DISTRICTS, UI } from '../content/strings';
@@ -65,6 +65,18 @@ export function showCityGuide(here?: District) {
   }
   regard.append(ul);
   panel.append(regard);
+
+  // 하이델의 세력: 사건에 자주 나오는 이름들
+  const factions = el('section', 'guide-regard guide-factions');
+  factions.append(el('h3', '', UI.guideFactions));
+  const fl = el('ul');
+  for (const f of FACTIONS) {
+    const li = el('li');
+    li.append(el('b', '', f.name), el('span', '', f.note));
+    fl.append(li);
+  }
+  factions.append(fl);
+  panel.append(factions);
 
   const close = el('button', 'btn primary big intro-enter', UI.guideClose);
   const done = () => {

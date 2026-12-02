@@ -15,11 +15,12 @@ import { bondOf } from '../engine/affinity';
 import { choose, step, visibleChoices } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
-import type { LifeState, LogEntry, StepResult } from '../engine/types';
+import type { ContractorKind, LifeState, LogEntry, StepResult } from '../engine/types';
 import { cardPanel, registryNo } from './endingCard';
 import { showOath } from './oath';
 import { setMood, play as sfx, soundControl } from './sound';
 import { omenToSpectacle, showSpectacle, type SpectacleOpts } from './spectacle';
+import { showAppraisal } from './appraisal';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
@@ -525,6 +526,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   function play(queue: SpectacleOpts[], then: () => void) {
     const next = queue.shift();
     if (!next) return then();
+    if (next.art === 'appraisal') return showAppraisal(Number(next.title), next.sub as ContractorKind, () => play(queue, then));
     showSpectacle(next, () => play(queue, then));
   }
 
