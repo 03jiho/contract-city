@@ -17,7 +17,7 @@ export const youth: EventDef[] = [
       {
         text: '계약소의 견습 감정관이 되겠다',
         // 골목 장인 이상이거나 재능이 상등급 이상이어야 계약소가 받아 준다. 최하등급은 문전박대
-        when: { rankMax: 9, gradeMin: 2, any: [{ rankMin: 4 }, { gradeMin: 4 }] },
+        when: { rankMax: 9, gradeMin: 2, any: [{ rankMin: 4 }, { gradeMin: 4 }, { flags: ['hask_reader'] }] },
         effects: { traits: { ambition: 5, suspicion: 4 }, rankAtLeast: 6, flags: ['path_registry', 'appraised'] },
         result: '감정관은 피 묻은 유리판을 닦으며 말했다. "여기선 남의 계약을 읽는 법을 배우게 될 거다. 네 것도 포함해서."',
       },

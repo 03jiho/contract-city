@@ -24,6 +24,8 @@ export interface Condition {
   tierMin?: Partial<Record<TraitId, Tier>>;
   tierMax?: Partial<Record<TraitId, Tier>>;
   kind?: ContractorKind[];
+  /** 이 가문 출신일 때만 (content/families.ts의 id) */
+  family?: string[];
   /** 세 사람 중 한 명의 계약체가 내 계약체와 원수(hostile)인가, 한편(ally: 같은 종류 포함)인가 */
   tie?: { who: NpcRole; rel: 'hostile' | 'ally' };
   district?: District[];

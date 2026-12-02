@@ -2,6 +2,7 @@
 // 홈과 출생지 화면에서 연다. here = 지금(혹은 막 태어난) 구역을 강조한다.
 import { CITY_INTRO, CONTRACTOR_REGARD, DISTRICT_GUIDE, DISTRICT_ORDER, FACTIONS } from '../content/city';
 import { BASIC_KINDS, CONTRACTORS, tieOf } from '../content/contractors';
+import { FAMILIES } from '../content/families';
 import { RANKS } from '../content/ranks';
 import { DISTRICTS, UI } from '../content/strings';
 import type { ContractorKind, District } from '../engine/types';
@@ -43,7 +44,14 @@ export function showCityGuide(here?: District) {
     for (const [k, v] of [[UI.guideWork, g.work], [UI.guideTemper, g.temper], [UI.guideDanger, g.danger]] as const) {
       dl.append(el('dt', '', k), el('dd', '', v));
     }
-    card.append(ranks, dl);
+    const fams = el('div', 'gd-families');
+    fams.append(el('b', '', UI.guideFamilies));
+    for (const f of FAMILIES[d]) {
+      const p = el('p', 'gd-family');
+      p.append(el('span', 'gd-fname', f.name), document.createTextNode(` ${f.role}`));
+      fams.append(p);
+    }
+    card.append(ranks, dl, fams);
     list.append(card);
   }
   body.append(map, list);

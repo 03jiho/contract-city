@@ -12,6 +12,7 @@ export function matches(s: LifeState, c?: Condition): boolean {
   if (c.tierMax && entries(c.tierMax).some(([t, v]) => tierOf(s.traits[t]) > v)) return false;
   if (c.kind && !c.kind.includes(s.contractor.kind)) return false;
   if (c.district && !c.district.includes(s.district)) return false;
+  if (c.family && (!s.family || !c.family.includes(s.family))) return false;
   if (c.tie) {
     const other = s.npcKinds?.[c.tie.who];
     if (!other || tieOf(s.contractor.kind, other) !== c.tie.rel) return false;

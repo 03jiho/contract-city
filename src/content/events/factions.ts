@@ -68,6 +68,7 @@ export const factions: EventDef[] = [
     choices: [
       { text: '장부를 맡는다', effects: { traits: { cold: 5, ambition: 5 }, rank: 2, flags: ['pred_2'] }, result: '장부에는 회랑 귀족들의 이름이 빽빽했다. 누가 몇 개의 그림자를 샀는지. {name:은} 그 장부 한 권으로 회랑 절반의 목줄을 쥐게 되었다.' },
       { text: '장부를 훔쳐 나온다', hint: HINT, effects: { traits: { suspicion: 5, impulse: 3 }, toll: 6, flags: ['pred_2', 'pred_ledger'] }, result: '장부를 품에 숨기고 나오는 동안, 병 속의 계약체들이 일제히 {name:을} 바라보았다. 그 눈빛을 잊을 수 없었다.' },
+      { text: '할아버지의 계약체가 든 병을 찾는다 (고린 가)', hint: HINT, when: { family: ['gorrin'] }, effects: { traits: { devotion: 6, compassion: 3 }, affinity: 6, toll: 8, unflags: ['faction_predators', 'predator_guild'], flags: ['pred_2', 'gorrin_reclaimed'] }, result: '맨 아래 선반, 먼지 쌓인 병 하나에 고린 가의 가시 문장이 새겨져 있었다. 병을 품에 안고 시장을 빠져나오는 동안 아무도 막지 않았다. 그날 밤 할아버지의 그림자가 서른 해 만에 둘이 되었다. 할아버지는 아무 말 없이 {name:을} 오래 안았다.' },
       { text: '병을 모두 깨뜨린다', effects: { traits: { impulse: 6, compassion: 5 }, affinity: 8, toll: 10, unflags: ['faction_predators', 'predator_guild'], flags: ['market_burned'] }, result: '유리 깨지는 소리가 우물 전체에 울렸다. 풀려난 그림자들이 우물 위로 솟구쳤다. 그날 밤 하이델 곳곳에서, 오래전 계약체를 잃은 사람들이 이유 없이 울었다.' },
     ],
   },

@@ -25,7 +25,7 @@ const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id,
 export const eventById = (id: string) => byId.get(id);
 
 // ── 텍스트 치환 ───────────────────────────────────────────────
-export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'friendKind', 'rivalKind', 'loveKind', 'bloodGreet', 'bloodBow', 'say', 'pastName', 'pastContractor'];
+export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasure', 'family', 'rank', 'friend', 'rival', 'love', 'friendKind', 'rivalKind', 'loveKind', 'bloodGreet', 'bloodBow', 'bloodWhy', 'say', 'pastName', 'pastContractor'];
 /** 콘텐츠가 아니라 엔진이 세우는 플래그 (check-content가 참고) */
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
@@ -63,6 +63,7 @@ export function fill(s: LifeState, text: string): string {
     love: s.npcs?.love ?? '그 사람',
     bloodGreet: CONTRACTORS[s.contractor.kind].lines.blood?.[0] ?? '"또 너희 집안이군. 얼굴이 닮았어."',
     bloodBow: CONTRACTORS[s.contractor.kind].lines.blood?.[1] ?? '"너희 집안은 예의를 안다."',
+    bloodWhy: familyOf(s.family)?.bloodWhy ?? '',
     friendKind: s.npcKinds ? CONTRACTORS[s.npcKinds.friend].name : '그것',
     rivalKind: s.npcKinds ? CONTRACTORS[s.npcKinds.rival].name : '그것',
     loveKind: s.npcKinds ? CONTRACTORS[s.npcKinds.love].name : '그것',

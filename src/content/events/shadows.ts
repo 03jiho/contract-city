@@ -14,7 +14,7 @@ export const shadows: EventDef[] = [
     stage: 'childhood',
     forced: true,
     when: { flags: ['bloodline'], ageMin: 2 },
-    text: '{family}의 아이들은 대대로 {contractor:과} 계약했다. 할머니도, 그 할머니의 아버지도. 그래서 {contractor:은} {name:을} 처음 본 날 이렇게 말했다.\n\n{bloodGreet}\n\n복도에 걸린 초상화들 발치마다, 같은 모양의 그림자가 그려져 있었다.',
+    text: '{family}의 아이들은 대대로 {contractor:과} 계약했다. 할머니도, 그 할머니의 아버지도. {bloodWhy} 그래서 {contractor:은} {name:을} 처음 본 날 이렇게 말했다.\n\n{bloodGreet}\n\n복도에 걸린 초상화들 발치마다, 같은 모양의 그림자가 그려져 있었다.',
     choices: [
       { text: '가문의 방식대로 그것을 받든다', effects: { traits: { devotion: 5, impulse: -3 }, affinity: 8, flags: ['blood_heir'] }, result: '할머니가 가르쳐 준 대로 그림자에게 절을 했다. {contractor:은} 만족한 듯 몸을 낮췄다.\n\n{bloodBow}' },
       { text: '"나는 할머니가 아니야"라고 말한다', hint: HINT, effects: { traits: { ambition: 4, impulse: 3 }, dominance: 8 }, result: '{contractor:은} 한참 {name:을} 내려다보았다. 그리고 처음으로, 초상화가 아니라 {name:을} 보았다.' },

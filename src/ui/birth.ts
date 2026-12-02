@@ -203,6 +203,8 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       el('h1', '', family.name),
       el('p', 'emblem-name', s.name),
       el('p', 'emblem-desc', family.desc),
+      el('p', 'emblem-role', `${UI.familyRole} · ${family.role}`),
+      ...(family.bloodline ? [el('p', 'emblem-blood', `${UI.familyBlood(family.bloodline.map((k) => CONTRACTORS[k].name).join('·'))}. ${family.bloodWhy}`)] : []),
     );
     stage.append(art, text);
   }

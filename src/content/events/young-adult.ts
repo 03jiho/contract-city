@@ -51,6 +51,7 @@ export const youngAdult: EventDef[] = [
         result: '혼자 걷는 길은 조용했다. 조용해서, {contractor}의 숨소리가 더 잘 들렸다.',
       },
       { text: '신전파의 손을 잡는다 (신의 잔재가 원한다)', when: { kind: ['godRemnant'] }, effects: { traits: { devotion: 5, suspicion: -3 }, affinity: 6, rank: 1, flags: ['faction_temple'] }, result: '신전은 {name:을} 반겼다. 신의 잔재와 계약한 자는 어느 파벌에서나 환영받았다. 신전에서는 특히.' },
+      { text: '할아버지의 계약체를 찾으러 길드에 숨어든다 (고린 가)', hint: HINT, when: { family: ['gorrin'] }, effects: { traits: { suspicion: 5, ambition: 3 }, flags: ['faction_predators', 'gorrin_infiltrate'] }, result: '고린 가의 아이가 길드의 문을 두드렸다. 중개인은 그 성씨를 듣고도 웃었다. 원수의 자식을 부리는 것이 길드의 오랜 취미였다. {name:은} 그 웃음을 기억해 두었다.' },
       { text: '포식자 길드가 먼저 찾아온다 (아귀의 냄새를 맡았다)', when: { kind: ['hungry'] }, effects: { traits: { cold: 4, ambition: 4 }, affinity: 5, flags: ['predator_guild'] }, result: '길드는 아귀의 계약자를 늘 찾고 있었다. 남의 계약체를 먹어 치울 수 있는 자는 드물었다. {name}의 첫 일은 다음 날 밤이었다.' },
     ],
   },
