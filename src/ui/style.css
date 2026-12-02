@@ -278,8 +278,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 1. 출생지: 단면도 + 이름 + 거리 */
 .birth-stage[data-step='place'] { grid-template-rows: auto auto 1fr; justify-items: start; padding: clamp(1.2rem, 5vw, 4rem); gap: 1rem; }
-.strata { width: min(56vw, 15rem); color: var(--faint); }
-.strata text { fill: var(--faint); stroke: none; font-family: var(--sans); font-size: 15px; transition: fill 0.15s; }
+.strata { width: min(62vw, 20rem); color: var(--faint); }
+.strata text { fill: var(--faint); stroke: none; font-family: var(--sans); transition: fill 0.15s; }
+.strata text.name { font-size: 27px; font-family: var(--serif); }
+.strata text.lvl { font-size: 16px; letter-spacing: 0.06em; opacity: 0.8; }
+.strata .glow { fill: rgba(196, 50, 30, 0.35); stroke: none; }
 .strata .tick { stroke: var(--rule-2); }
 .strata .band .shape { transition: fill 0.12s, stroke 0.12s; }
 .strata .band[data-active] { color: var(--seal-ink); }
@@ -296,7 +299,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skyline .smoke { stroke: var(--faint); }
 @media (min-width: 900px) {
   .birth-stage[data-step='place'] { grid-template-columns: 17rem 1fr; grid-template-rows: auto 1fr; align-items: start; column-gap: 4rem; }
-  .strata { grid-row: 1 / 3; width: 100%; }
+  .strata { grid-row: 1 / 3; width: 100%; max-width: 26rem; }
   .place-head { padding-top: 3rem; }
 }
 
@@ -485,7 +488,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .mini { grid-column: 1 / -1; grid-row: 2; }
 }
 
-/* 생애 그래프 · 윤회의 조각 */
+/* 생애 그래프 */
 .life-graph { margin: 0; padding: 0.6rem 0.8rem; border: 1px solid var(--rule-2); background: var(--paper); }
 .life-graph figcaption { font-family: var(--mono); font-size: 0.7rem; color: var(--faint); margin-bottom: 0.3rem; }
 .life-graph svg { display: block; width: 100%; height: auto; }
@@ -500,7 +503,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bond-graph .lg { margin-left: 0.4rem; }
 .bond-graph .lg.aff { color: #d7b06a; }
 .bond-graph .lg.dom { color: var(--seal-ink); }
-.btn.reroll-birth { margin-top: 1rem; border-color: var(--seal-dim); color: var(--seal-ink); }
 
 /* ── 도시 위기: 인터페이스가 붉게 물든다 */
 .game { background: var(--bg); transition: background 1.2s; }
@@ -1064,3 +1066,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .life-summary dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0; font-size: 0.88rem; }
 .life-summary dt { color: var(--faint); white-space: nowrap; }
 .life-summary dd { margin: 0; color: var(--ink); line-height: 1.6; font-family: var(--serif); }
+
+/* 단면도: 지금 구역은 그 구역의 빛깔로 */
+.strata .band[data-active][data-d='gilded'] { color: #e3bf73; }
+.strata .band[data-active][data-d='gilded'] .shape { fill: rgba(227, 191, 115, 0.14); }
+.strata .band[data-active][data-d='gilded'] text { fill: #f0d79c; }
+.strata .band[data-active][data-d='registry'] { color: #aab4cc; }
+.strata .band[data-active][data-d='registry'] .shape { fill: rgba(150, 165, 200, 0.12); }
+.strata .band[data-active][data-d='registry'] text { fill: #c6cee0; }
+.strata .band[data-active][data-d='ash'] { color: #e08a50; }
+.strata .band[data-active][data-d='ash'] .shape { fill: rgba(224, 138, 80, 0.13); }
+.strata .band[data-active][data-d='ash'] text { fill: #f0a874; }
+.strata .band[data-active][data-d='well'] .glow { fill: rgba(220, 60, 40, 0.7); }
+@media (min-width: 900px) { .birth-stage[data-step='place'] { grid-template-columns: 26rem 1fr; } }
+.guide-map { max-width: 16rem; }
+@media (min-width: 760px) { .guide-body { grid-template-columns: 16rem 1fr; } }
+/* 하이델의 구조: 작은 글자 링크 대신 눈에 띄는 버튼 */
+.link-btn.place-guide { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.8rem; padding: 0.55rem 1.1rem; border: 1px solid var(--seal-dim); border-radius: 999px; background: rgba(14, 11, 10, 0.7); color: var(--seal-ink); font-size: 0.98rem; letter-spacing: 0.04em; transition: background 0.15s, border-color 0.15s; }
+.link-btn.place-guide:hover { background: rgba(196, 67, 47, 0.18); border-color: var(--seal-ink); }

@@ -6,6 +6,7 @@
 // 선은 pathLength=1 로 정규화해서 CSS(.draw)가 stroke-dashoffset으로 "그려지는" 애니메이션을 준다.
 import type { CrestMotif } from '../content/families';
 import { DISTRICTS } from '../content/strings';
+import { DISTRICT_GUIDE } from '../content/city';
 import { rand } from '../engine/rng';
 import type { ContractorKind, District } from '../engine/types';
 
@@ -18,40 +19,44 @@ const circ = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 
 const ell = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
 
 // ── 하이델 단면도 ───────────────────────────────────────────
-const BANDS: { d: District; shape: string; texture: string[]; labelY: number }[] = [
+// 세로로 긴 단면: 꼭대기의 금빛 회랑부터 땅속의 이름 없는 우물까지. 띠마다 그 구역다운 그림과 층 이름.
+const BANDS: { d: District; shape: string; texture: string[]; glow?: string; labelY: number }[] = [
   {
     d: 'gilded',
-    shape: 'M30 110L30 72L46 72L54 26L62 72L84 72L84 56L98 42L112 56L112 72L132 72L140 18L148 72L170 72L170 52L186 52L186 72L204 72L214 34L224 72L230 72L230 110Z',
-    texture: ['M46 90H214', 'M98 72V110', 'M170 72V110'],
-    labelY: 80,
+    shape: 'M20 140V96H34L42 50L50 96H64V76L78 60L92 76V96H104V62H112L120 18L128 62H136V96H148V76L162 60L176 76V96H190L198 44L206 96H220V80H232V96H240V140Z',
+    texture: ['M104 96Q120 72 136 96', 'M120 18V8L134 13L120 18', 'M20 120H240', 'M40 104V112', 'M58 104V112', 'M84 104V112', 'M156 104V112', 'M182 104V112', 'M212 104V112', 'M110 140V128Q120 116 130 128V140'],
+    labelY: 88,
   },
   {
     d: 'registry',
-    shape: 'M30 110H230V200H30Z',
-    texture: ['M50 124V188', 'M72 124V188', 'M94 124V188', 'M166 124V188', 'M188 124V188', 'M210 124V188', circ(130, 150, 16), 'M130 150V140M130 150L138 154'],
-    labelY: 160,
+    shape: 'M20 140H240V270H20Z',
+    texture: ['M108 270V158H152V270', 'M108 158L130 148L152 158', 'M116 186Q130 168 144 186V204H116Z', 'M125 201Q130 188 135 201Z', 'M34 162V250', 'M54 162V250', 'M76 162V250', 'M184 162V250', 'M204 162V250', 'M226 162V250', 'M28 260H96', 'M164 260H232'],
+    labelY: 205,
   },
   {
     d: 'ash',
-    shape: 'M30 200H230V300H30Z',
-    texture: ['M44 300V244L60 230L76 244V300', 'M96 300V256L118 238L140 256V300', 'M160 300V250L176 236L196 250V300', 'M70 236V214', 'M184 240V218', 'M70 212Q78 204 70 196', 'M184 216Q192 208 184 200'],
-    labelY: 255,
+    shape: 'M20 270H240V400H20Z',
+    texture: ['M30 400V336L50 316L70 336V400', 'M84 400V344L108 322L132 344V400', 'M148 400V330L170 310L192 330V400', 'M200 400V348L218 332L236 348V400', 'M58 320V294', 'M178 314V290', 'M58 290Q67 281 58 272', 'M178 286Q187 277 178 268', 'M30 362Q130 382 236 362', circ(76, 369, 2.5), circ(130, 373, 2.5), circ(184, 369, 2.5)],
+    labelY: 335,
   },
   {
     d: 'well',
-    shape: 'M30 300H230L190 420H70Z',
-    texture: [ell(130, 330, 46, 10), 'M84 330L100 410', 'M176 330L160 410', 'M108 340V400M152 340V400', 'M108 356H152M108 374H152M108 392H152'],
-    labelY: 360,
+    shape: 'M20 400H240L194 556H66Z',
+    texture: [ell(130, 424, 60, 11), 'M78 432L104 546', 'M182 432L156 546', 'M114 444V536M146 444V536', 'M114 466H146M114 490H146M114 514H146', 'M86 462Q130 478 174 462'],
+    glow: ell(130, 547, 26, 6),
+    labelY: 470,
   },
 ];
 
 export function strataSvg(): string {
   const body = BANDS.map(
     (b, bi) =>
-      `<g class="band" data-d="${b.d}">${line(b.shape, bi * 2, 'class="shape"')}${b.texture.map((t, i) => line(t, bi * 2 + i * 0.4, 'class="tex"')).join('')}` +
-      `<line class="tick" x1="236" x2="252" y1="${b.labelY}" y2="${b.labelY}"/><text x="258" y="${b.labelY + 5}">${DISTRICTS[b.d]}</text></g>`,
+      `<g class="band" data-d="${b.d}">${b.glow ? `<path class="glow" d="${b.glow}"/>` : ''}${line(b.shape, bi * 2, 'class="shape"')}${b.texture.map((t, i) => line(t, bi * 2 + i * 0.3, 'class="tex"')).join('')}` +
+      `<line class="tick" x1="248" x2="264" y1="${b.labelY}" y2="${b.labelY}"/>` +
+      `<text class="name" x="272" y="${b.labelY + 6}">${DISTRICTS[b.d]}</text>` +
+      `<text class="lvl" x="272" y="${b.labelY + 30}">${DISTRICT_GUIDE[b.d].level}</text></g>`,
   ).join('');
-  return svg('0 0 360 440', body, 'strata-art');
+  return svg('0 0 470 572', body, 'strata-art');
 }
 
 // ── 거리 실루엣 ─────────────────────────────────────────────

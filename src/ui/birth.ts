@@ -28,10 +28,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 export interface BirthOpts {
   life?: NewLifeOpts;
-  seed?: number; // 운명 번호로 태어날 때 (윤회의 조각은 쓸 수 없다)
+  seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
-  rerolls?: number; // 남은 윤회의 조각
-  onReroll?: () => void; // 조각을 쓰고 다시 태어나기
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
@@ -117,20 +115,10 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
         e.stopPropagation();
         showCityGuide(s.district);
       };
-      head.append(guideBtn);
+      strata.append(guideBtn); // 단면도 바로 아래: 오른쪽 기록이 길어도 화면 밖으로 밀리지 않는다
       sky.innerHTML = skylineSvg(s.district, seed);
       busy = false;
       hint.hidden = false;
-      // 윤회의 조각: 엔딩을 처음 볼 때마다 하나씩 생긴다. 쓰면 다시 태어난다 (물려받은 생에서는 불가)
-      if ((bo.rerolls ?? 0) > 0 && bo.onReroll && !bo.life?.inherit && bo.seed == null) {
-        const btn = el('button', 'btn reroll-birth', UI.rerollBirth(bo.rerolls!));
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          finishSilently();
-          bo.onReroll!();
-        };
-        head.append(btn);
-      }
     };
 
     if (!motion) return land();
@@ -295,11 +283,6 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     timers.splice(0).forEach(clearTimeout);
     if (step >= steps.length) return finish();
     steps[step++]();
-  }
-
-  function finishSilently() {
-    timers.splice(0).forEach(clearTimeout);
-    document.removeEventListener('keydown', onKey);
   }
 
   function finish() {

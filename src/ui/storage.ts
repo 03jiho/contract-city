@@ -64,7 +64,7 @@ export interface SaveData {
   current: LifeState | null; // 진행 중인 생애 (이벤트마다 자동 저장)
   codex: Codex;
   history: LifeRecord[]; // 최근 생애가 앞
-  /** 다회차: 도시에 누적된 상태(world_*), 지난 생, 쓴 윤회의 조각 수 */
+  /** 다회차: 도시에 누적된 상태(world_*), 지난 생 (fragmentsSpent는 옛 저장 호환용, 더는 쓰지 않음) */
   meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number };
 }
 

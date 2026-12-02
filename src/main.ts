@@ -3,7 +3,7 @@ import { startBirth } from './ui/birth';
 import { showCodex } from './ui/codex';
 import { applyFontScale, applyMotion, startGame } from './ui/game';
 import { setVolumes, startMusic } from './ui/sound';
-import { dailySeed, load, save } from './ui/storage';
+import { dailySeed, load } from './ui/storage';
 import { showHome, showLoading, showTitle, type CodexTab, type TitleActions } from './ui/title';
 
 const app = document.getElementById('app')!;
@@ -22,17 +22,10 @@ document.addEventListener('keydown', kick);
 
 /** 다회차 정보를 담아 출생 연출을 시작한다 */
 function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string) {
-  const fragments = data.codex.endings.length - data.meta.fragmentsSpent;
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
     seed,
     daily,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
-    rerolls: fragments,
-    onReroll: () => {
-      data.meta.fragmentsSpent++;
-      save(data);
-      beginBirth();
-    },
   });
 }
 
