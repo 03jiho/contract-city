@@ -97,7 +97,8 @@ export const more: EventDef[] = [
     stage: 'youth',
     text: '감정식 동기 {rival:이} 사사건건 {name:을} 앞질렀다. 등급도, 성적도, 감정관의 눈길도.',
     choices: [
-      { text: '어떻게든 이긴다', effects: { traits: { ambition: 6, cold: 3 } }, result: '이겼다. 동기의 눈에서 무언가가 꺼지는 것을 보았다.' },
+      { text: '등급으로는 못 이긴다. 밤을 새워 다른 것으로 이긴다', when: { gradeMax: 3 }, effects: { traits: { ambition: 6, devotion: 3 }, toll: 2 }, result: '등급은 바꿀 수 없었다. 대신 셈과 글씨와 장부 읽는 법으로 이겼다. 감정관이 처음으로 {name}의 이름을 기억했다. 잠이 모자란 눈 밑이 한동안 검었다.' },
+      { text: '어떻게든 이긴다', when: { gradeMin: 4 }, effects: { traits: { ambition: 6, cold: 3 } }, result: '이겼다. 동기의 눈에서 무언가가 꺼지는 것을 보았다.' },
       { text: '먼저 손을 내민다', hint: HINT, effects: { traits: { compassion: 5, ambition: -3 } }, result: '동기는 손을 잡지 않았다. 대신 다음 날 빵 반쪽을 나눠 주었다.' },
       { text: '골목 뒤에서 주먹으로 정리한다', effects: { traits: { impulse: 6 } }, result: '둘 다 코피를 흘렸다. 그날 이후 둘은 이상하게 가까워졌다.' },
       { text: '경쟁 자체를 그만둔다', effects: { traits: { ambition: -6, impulse: -2 } }, result: '등수표를 더는 보지 않았다. 가슴 한쪽이 조금 비었고, 조금 가벼워졌다.' },

@@ -20,8 +20,10 @@ import { secrets } from './secrets';
 import { everyday } from './everyday';
 import { factions } from './factions';
 import { houses } from './houses';
+import { journey } from './journey';
+import { journey2 } from './journey2';
 
 export { FILLERS } from './filler';
 // houses는 lives보다 앞: 가문의 강제 사건이 핏줄 장면보다 먼저 온다
 // calamity가 맨 앞: 같은 단계의 다른 forced 이벤트보다 먼저 일어난다
-export const EVENTS: EventDef[] = [...calamity, ...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds, ...talks, ...houses, ...lives, ...shadows, ...toll, ...secrets, ...everyday, ...factions];
+export const EVENTS: EventDef[] = [...calamity, ...childhood, ...youth, ...youngAdult, ...midlife, ...elder, ...special, ...more, ...society, ...kinds, ...hidden, ...bonds, ...talks, ...houses, ...lives, ...shadows, ...toll, ...secrets, ...everyday, ...factions, ...journey, ...journey2];

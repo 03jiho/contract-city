@@ -255,5 +255,8 @@ export const FINAL_EVENT: EventDef = {
   text:
     '정산의 날이 왔다. {contractor:이} 마지막 장부를 펼쳤다. 펜촉이 {name}의 이름 위에서 멈추었다.\n\n' +
     '남은 것은, 어떻게 끝낼 것인가뿐이었다.',
+  abandonedText:
+    '정산의 날이 왔다. 그림자는 오지 않았다. 계약소의 문이 열리고, 장부를 든 사람이 골목을 천천히 걸어왔다.\n\n' +
+    '남은 것은, 어떻게 끝낼 것인가뿐이었다.',
   choices: ORDER.map((id) => ({ text: ENDINGS[id].choiceText, hint: ENDINGS[id].hint, when: ENDINGS[id].when, effects: { ending: id } })),
 };

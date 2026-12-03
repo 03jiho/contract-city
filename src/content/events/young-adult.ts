@@ -109,6 +109,9 @@ export const youngAdult: EventDef[] = [
     text:
       '{name}의 곁에 아이가 생겼다. 피를 나눈 아이인지 거둔 아이인지는 중요하지 않았다.\n\n' +
       '{contractor:은} 아이를 처음 본 순간부터, 그 아이만 바라보았다.',
+    abandonedText:
+      '{name}의 곁에 아이가 생겼다. 피를 나눈 아이인지 거둔 아이인지는 중요하지 않았다.\n\n' +
+      '발밑에 그림자가 하나뿐인 집에서도, 아이는 잘 웃었다.',
     choices: [
       {
         text: '아이를 곁에 둔다',
@@ -119,7 +122,7 @@ export const youngAdult: EventDef[] = [
       {
         text: '아이를 멀리 보낸다',
         effects: { traits: { cold: 5, devotion: -4 } },
-        result: '{contractor:은} 아이가 떠난 길을 오래 바라보았다. 아쉬워하는 것처럼.',
+        result: '아이가 떠난 길을 오래 바라보았다. 발밑의 그림자도 같은 쪽을 보고 있었다.',
       },
     ],
   },

@@ -1,10 +1,19 @@
 import { STAGES } from '../content/balance';
+import { CONTRACTORS } from '../content/contractors';
 import { matches } from './conditions';
 import { weightedPick } from './rng';
 import type { EventDef, LifeState, Stage } from './types';
 
 export const inStage = (s: Stage | Stage[] | undefined, stage: Stage) =>
   s === undefined || (Array.isArray(s) ? s.includes(stage) : s === stage);
+
+const NAMES = Object.values(CONTRACTORS).map((c) => c.name);
+/** 계약체가 직접 나서는 사건: 특정 계약체 전용이거나, 본문에 계약체가 나온다 */
+const featuresContractor = (e: EventDef) =>
+  !!e.when?.kind || e.text.includes('{contractor') || e.text.includes('{say:') || NAMES.some((n) => e.text.includes(n));
+/** 버려진 계약(계약체가 떠남)이면 계약체가 나서는 사건은 건너뛴다. 떠난 생을 위한 사건(flags: abandoned)·떠난 생의 본문(abandonedText)이 있는 사건은 예외 */
+export const absentOk = (s: LifeState, e: EventDef) =>
+  !s.flags.includes('abandoned') || !!e.when?.flags?.includes('abandoned') || !!e.abandonedText || !featuresContractor(e);
 
 /**
  * 1) 연쇄(pendingNext)  2) 조건을 만족한 forced 이벤트  3) 가중 추첨.
@@ -14,10 +23,10 @@ export function selectEvent(s: LifeState, events: readonly EventDef[], byId: Map
   if (s.pendingNext) {
     const chained = byId.get(s.pendingNext);
     s.pendingNext = null;
-    if (chained && !s.seen.includes(chained.id)) return chained;
+    if (chained && !s.seen.includes(chained.id) && absentOk(s, chained)) return chained;
   }
   const stage = STAGES[s.stageIndex].id;
-  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && matches(s, e.when));
+  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && matches(s, e.when) && absentOk(s, e));
   const forced = pool.find((e) => e.forced);
   if (forced) return forced;
   return (

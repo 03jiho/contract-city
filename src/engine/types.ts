@@ -94,6 +94,8 @@ export interface EventDef {
   spectacle?: Spectacle; // 이 이벤트가 나올 때 전면 연출을 띄운다 (히든 이벤트 등)
   /** {name} {contractor} {district} {grade} {treasure}. 조사: {name:이} → "엘린이"/"테오가" */
   text: string;
+  /** 계약이 버려진 생(계약체가 떠남)에서 text 대신 쓴다 */
+  abandonedText?: string;
   effects?: Effects; // 선택지가 없을 때 적용
   choices?: ChoiceDef[];
   next?: string; // 연쇄

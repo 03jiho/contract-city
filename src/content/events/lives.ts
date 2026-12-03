@@ -193,7 +193,9 @@ export const lives: EventDef[] = [
     weight: 18,
     text: '회랑의 연회에서 귀족들은 계약체를 경주시켰다. 등급 높은 계약체끼리 그림자를 맞붙여, 먼저 흩어지는 쪽이 지는 놀이였다. 진 쪽 계약자는 대가를 대신 치렀다.\n\n가문의 어른이 {name:을} 앞으로 밀었다. "우리 가문의 그림자를 보여 줘라."',
     choices: [
-      { text: '경주에 나간다', effects: { traits: { ambition: 5, impulse: 3 }, toll: 4 }, result: '{contractor:은} 상대의 그림자를 찢어 놓았다. 진 쪽의 아이가 그날 밤 무엇을 잃었는지는 아무도 말하지 않았다. 가문은 기뻐했다.' },
+      { text: '경주에 나간다', when: { gradeMin: 4 }, effects: { traits: { ambition: 5, impulse: 3 }, toll: 4 }, result: '{contractor:은} 상대의 그림자를 찢어 놓았다. 진 쪽의 아이가 그날 밤 무엇을 잃었는지는 아무도 말하지 않았다. 가문은 기뻐했다.' },
+      { text: '경주에 나간다', when: { gradeMax: 3 }, effects: { traits: { ambition: 3, impulse: 3 }, toll: 10, rank: -1, flags: ['gilded_shamed'] }, result: '{contractor:은} 세 걸음도 버티지 못하고 흩어졌다. 등급표대로였다. 진 쪽의 대가는 {name:이} 치렀고, 가문 어른은 연회가 끝날 때까지 {name:을} 쳐다보지 않았다.' },
+      { text: '경주 전날 밤, 상대 가문의 하인을 매수해 약점을 캐낸다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { suspicion: 5, cold: 4 }, toll: 6, flags: ['won_by_wit'] }, result: '상대의 계약체는 종소리를 싫어했다. 경주가 시작되자 연회장 종탑이 울렸고, 그 그림자는 제풀에 흩어졌다. 등급표를 뒤집은 것은 재능이 아니라 하룻밤의 발품이었다. 그 하인이 언제까지 입을 다물지는 알 수 없었다.' },
       { text: '"그림자는 놀이 도구가 아닙니다."', hint: HINT, effects: { traits: { compassion: 5, devotion: -2 }, affinity: 4, flags: ['gilded_outcast'] }, result: '연회장이 조용해졌다. 그날 이후 연회 초대장이 오지 않았다. {contractor:은} 묘하게 만족스러워했다.' },
       { text: '져 주고, 진 쪽의 대가를 대신 치른다', effects: { traits: { devotion: 4, cold: 2 }, toll: 8, affinity: 3 }, result: '모두가 비웃었다. 상대 가문의 아이만은 웃지 않았다. 몇 년 뒤, 그 아이가 의회에서 {name}의 편에 섰다.' },
     ],
@@ -243,8 +245,10 @@ export const lives: EventDef[] = [
     weight: 22,
     text: '사관학교 졸업 시험은 계약체끼리의 실전이었다. 상대는 평민 출신 장학생이었다. 그 아이가 이기면 회랑에 남고, 지면 우물로 돌아간다고 했다.\n\n교관이 귓속말을 했다. "봐주면 네 가문 체면이 깎인다."',
     choices: [
-      { text: '전력으로 이긴다', effects: { traits: { ambition: 5, cold: 3 }, rank: 1 }, result: '상대는 그날 짐을 쌌다. 졸업식에서 {name:은} 맨 앞줄에 섰다.' },
-      { text: '지는 척한다', hint: HINT, effects: { traits: { compassion: 5, ambition: -3 }, flags: ['owed_favor'] }, result: '가문은 {name:을} 한 달 동안 집에 들이지 않았다. 그 장학생은 훗날 기사단장이 되었다. 그는 빚을 잊지 않았다.' },
+      { text: '전력으로 이긴다', when: { gradeMin: 4 }, effects: { traits: { ambition: 5, cold: 3 }, rank: 1 }, result: '상대는 그날 짐을 쌌다. 졸업식에서 {name:은} 맨 앞줄에 섰다.' },
+      { text: '전력으로 맞선다', when: { gradeMax: 3 }, effects: { traits: { ambition: 3, devotion: 2 }, rank: -1 }, result: '장학생의 계약체는 {name}의 것보다 두 계단 위였다. 한 합 만에 승부가 났다. 졸업장은 나왔지만, 회랑의 어느 부대도 {name:을} 데려가려 하지 않았다.' },
+      { text: '석 달 동안 상대의 시합 기록을 외워, 빈틈 하나만 노린다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { ambition: 5, cold: 3 }, toll: 4, rank: 1, flags: ['won_by_wit'] }, result: '상대는 늘 왼쪽으로 먼저 움직였다. 석 달 동안 그것 하나만 연습했다. 시합은 일 분도 걸리지 않았다. 교관들은 등급표를 다시 들여다보았다. 이긴 것은 {contractor:이} 아니라 {name}의 노트였다.' },
+      { text: '지는 척한다', when: { gradeMin: 4 }, hint: HINT, effects: { traits: { compassion: 5, ambition: -3 }, flags: ['owed_favor'] }, result: '가문은 {name:을} 한 달 동안 집에 들이지 않았다. 그 장학생은 훗날 기사단장이 되었다. 그는 빚을 잊지 않았다.' },
       { text: '시험 자체를 거부한다', effects: { traits: { impulse: 5, suspicion: 3 }, rank: -1 }, result: '둘 다 낙제했다. 둘은 같은 날 회랑을 떠났고, 골목 끝 술집에서 처음으로 이름을 주고받았다.' },
     ],
   },

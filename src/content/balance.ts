@@ -11,13 +11,13 @@ export const BALANCE = {
   ] as [TraitId, TraitId, number][],
   startTrait: [4, 20] as [number, number], // 무작위 바탕. 여기에 구역·가문·계약체 기질이 더해진다
   /** 모든 성향 변화량에 곱하는 배율. 이벤트 수가 늘면 낮출 것 */
-  traitGain: 2.4,
+  traitGain: 1.4, // 생애 선택지가 두 배(약 37개)로 늘어 2.4에서 낮췄다
   /** 선택지가 직접 깎는 성향의 배율. 오르는 쪽보다 약하게 (마음은 쉽게 식지 않는다) */
   traitLossGain: 1.2,
   /** 재능(계약 등급) 1~6 출현 가중치. 6 = 규격 외(이레귤러). 계층과 무관하게 정해진다 */
   gradeWeights: [28, 28, 22, 13, 7, 2],
   /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
-  fillersBetween: [1, 3] as [number, number], // 한 줄마다 한 해씩 흐른다
+  fillersBetween: [0, 2] as [number, number], // 한 줄마다 한 해씩 흐른다
 
   // 칭호
   maxTitles: 2,
@@ -44,6 +44,8 @@ export const BALANCE = {
   // 대가
   /** 단계에 들어설 때 치르는 대가 (index = 단계). 등급이 높을수록 많이 걷힌다 */
   stageToll: [0, 6, 10, 14, 8],
+  /** 사건·선택지가 치르는 대가의 배율. 생애 사건 수가 늘면 낮출 것 */
+  eventTollGain: 0.55,
   gradeTollBase: 0.6,
   gradeTollStep: 0.2, // 배율 = base + step × 등급 (3등급 = 1.2배)
   treasureTakenAt: 50, // 대가가 이만큼 쌓이면 가장 아끼는 것이 걷힌다
@@ -65,9 +67,9 @@ export const BALANCE = {
 };
 
 export const STAGES: { id: Stage; name: string; ageMin: number; ageMax: number; slots: number }[] = [
-  { id: 'childhood', name: '유년기', ageMin: 0, ageMax: 12, slots: 4 },
-  { id: 'youth', name: '소년기', ageMin: 13, ageMax: 19, slots: 5 },
-  { id: 'youngAdult', name: '청년기', ageMin: 20, ageMax: 34, slots: 4 },
-  { id: 'midlife', name: '장년기', ageMin: 35, ageMax: 54, slots: 4 },
-  { id: 'elder', name: '노년기', ageMin: 55, ageMax: 80, slots: 3 },
+  { id: 'childhood', name: '유년기', ageMin: 0, ageMax: 12, slots: 7 },
+  { id: 'youth', name: '소년기', ageMin: 13, ageMax: 19, slots: 8 },
+  { id: 'youngAdult', name: '청년기', ageMin: 20, ageMax: 34, slots: 11 },
+  { id: 'midlife', name: '장년기', ageMin: 35, ageMax: 54, slots: 11 },
+  { id: 'elder', name: '노년기', ageMin: 55, ageMax: 80, slots: 8 },
 ];

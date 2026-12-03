@@ -150,7 +150,9 @@ export const society: EventDef[] = [
     weight: 14,
     text: '연회에서 다른 가문의 후계자가 {family}의 이름을 비웃었다. 회랑의 법도에 따라, 결투는 거절할 수 없었다. 거절하는 순간 가문이 진다.',
     choices: [
-      { text: '직접 칼을 든다', effects: { traits: { impulse: 6, ambition: 2 }, toll: 4 }, result: '두 사람의 계약체가 먼저 맞붙었다. {name:은} 이겼고, 상대의 그림자 한쪽은 영영 돌아오지 않았다.' },
+      { text: '직접 칼을 든다', when: { gradeMax: 3 }, effects: { traits: { impulse: 6, devotion: 3 }, toll: 10, lose: '그림자 한쪽', rank: -1 }, result: '상대의 계약체는 {name}의 것보다 두 계단 위였다. 승부는 길지 않았다. 쓰러진 것은 {name} 쪽이었고, 그림자 한쪽은 영영 돌아오지 않았다. 회랑은 그 결과를 가문의 품격으로 기록했다.' },
+      { text: '결투 시각을 고를 권리로, 상대의 계약체가 가장 약한 때를 고른다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { cold: 5, suspicion: 4 }, toll: 4, flags: ['won_by_wit'] }, result: '상대의 계약체는 해 질 녘이면 그림자가 짧아졌다. 그 시각을 고른 것은 법도 안의 일이었다. 등급 낮은 쪽이 이겼다는 소문이 회랑을 한 바퀴 돌았다. 그날부터 사람들은 {name}의 등급보다 {name}의 머리를 경계했다.' },
+      { text: '직접 칼을 든다', when: { gradeMin: 4 }, effects: { traits: { impulse: 6, ambition: 2 }, toll: 4 }, result: '두 사람의 계약체가 먼저 맞붙었다. {name:은} 이겼고, 상대의 그림자 한쪽은 영영 돌아오지 않았다.' },
       { text: '대리인을 세운다', effects: { traits: { cold: 4, impulse: -4 } }, result: '대리인은 졌다. 그리고 죽었다. 회랑은 그것을 정당한 절차라고 불렀다.' },
       { text: '공개적으로 사과한다', hint: HINT, effects: { traits: { compassion: 4, ambition: -4 }, flags: ['dishonor'] }, result: '연회장이 조용해졌다. 그날 이후 {family}의 초대장은 절반으로 줄었다.' },
     ],

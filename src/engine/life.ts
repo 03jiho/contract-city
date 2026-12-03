@@ -232,7 +232,7 @@ function payToll(s: LifeState, amount: number): StepResult | null {
   if (a > 0 && s.flags.includes('abandoned')) a *= BALANCE.abandonedTollMult;
   if (a > 0 && s.flags.includes('double_burden')) a *= 2;
   s.toll = clamp(s.toll + a, 0, 100);
-  const canGuard = s.lastWords > 0;
+  const canGuard = s.lastWords > 0 && !s.flags.includes('abandoned'); // 떠난 계약체에게는 "가져가지 마라"고 명령할 수도 없다
   if (s.toll >= 100) {
     if (canGuard) {
       s.guard = 'g_death';
@@ -244,7 +244,7 @@ function payToll(s: LifeState, amount: number): StepResult | null {
     if (canGuard) s.guard ??= 'g_treasure';
     else {
       s.flags.push('treasure_lost');
-      log(s, 'event', fill(s, UI.treasureTaken));
+      log(s, 'event', fill(s, s.flags.includes('abandoned') ? UI.treasureTakenAlone : UI.treasureTaken));
       lose(s, TREASURES[s.treasure]);
     }
   }
@@ -253,6 +253,7 @@ function payToll(s: LifeState, amount: number): StepResult | null {
 
 /** 계약체의 한마디. 이번 생에 이미 한 말은 되풀이하지 않는다. 남은 말이 없으면 침묵. */
 function speak(s: LifeState, lines?: string[]) {
+  if (s.flags.includes('abandoned')) return; // 떠난 계약체는 말이 없다
   const said = new Set(s.log.filter((l) => l.kind === 'voice').map((l) => l.text));
   const fresh = (lines ?? []).filter((l) => !said.has(fill(s, l)));
   if (fresh.length) log(s, 'voice', fill(s, pick(s, fresh)));
@@ -280,9 +281,12 @@ function refresh(s: LifeState, bondBefore = bondOf(s)): string[] | undefined {
   for (const t of gained) {
     log(s, 'title', `${UI.titleGained} · ${t.name}`);
     titleLines ??= voice.byTitle[t.id];
-    if (t.id === 'colorless' && !s.flags.includes('abandoned')) {
-      s.flags.push('abandoned');
+    if (t.id === 'colorless' && !s.flags.includes('abandoned') && s.contractor.kind !== 'calamity') { // 종언은 떠나지 않는다: 제 재앙으로 끝날 때까지 묶여 있다
       log(s, 'event', fill(s, UI.abandoned));
+      const bye = voice.byTitle.colorless; // 떠나기 전 마지막 한마디. 이후로는 speak()가 침묵한다
+      if (bye?.length) log(s, 'voice', fill(s, pick(s, bye)));
+      s.flags.push('abandoned');
+      titleLines = undefined;
     }
   }
   return titleLines ?? bondLines;
@@ -346,7 +350,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     Math.abs(moved) >= BALANCE.voiceThreshold && rand(s) < BALANCE.voiceChance ? (moved > 0 ? voice.approve : voice.disapprove) : undefined;
   speak(s, refresh(s, bondBefore) ?? affinityLines); // 한 선택에 계약체의 말은 한 줄만
   if (fx.toll) {
-    const r = payToll(s, fx.toll);
+    const r = payToll(s, fx.toll * BALANCE.eventTollGain);
     if (r) return r;
   }
   if (fx.ending) return finish(s, fx.ending);
@@ -377,7 +381,7 @@ function present(s: LifeState, ev: EventDef): StepResult {
   // 전면 연출 표식: UI가 'omen' 항목을 보면 연출을 띄운다 (그림|제목|부제|분위기)
   if (ev.spectacle) log(s, 'omen', [ev.spectacle.art, fill(s, ev.spectacle.title), fill(s, ev.spectacle.sub ?? ''), ev.spectacle.tone].join('|'));
   if (ev.id === 'y_appraisal') log(s, 'omen', ['appraisal', s.contractor.grade, s.contractor.kind, 'glory'].join('|')); // ui/appraisal.ts
-  log(s, 'event', fill(s, ev.text));
+  log(s, 'event', fill(s, (s.flags.includes('abandoned') && ev.abandonedText) || ev.text));
   if (visibleChoices(s, ev).length) {
     s.awaiting = ev.id;
     return 'choice';
@@ -414,7 +418,7 @@ export function step(s: LifeState): StepResult {
   // 수명이 다하면 노년기를 기다리지 않고 정산의 날이 온다
   if (s.contractor.kind !== 'calamity' && s.age >= lifespanOf(s) && s.age < STAGES[STAGES.length - 1].ageMax) { // 종언의 생은 제 재앙으로 끝난다
     log(s, 'stage', UI.finalStage);
-    log(s, 'event', fill(s, UI.reckoningEarly));
+    log(s, 'event', fill(s, s.flags.includes('abandoned') ? UI.reckoningEarlyAlone : UI.reckoningEarly));
     return present(s, FINAL_EVENT);
   }
 

@@ -70,10 +70,10 @@ describe('마지막 한마디: 지키기', () => {
     s.stageIndex = 2;
     s.age = 25;
     s.treasure = 'family';
-    s.toll = 45;
+    s.toll = 47;
     s.lastWords = lastWords;
     s.traits.cold = 60; // 무색(버려진 계약 → 대가 절반)이 되지 않게
-    s.pendingNext = 'ya_collector'; // 자동 효과: 대가 +8 → 50을 넘는다
+    s.pendingNext = 'ya_collector'; // 자동 효과: 대가 +8 × eventTollGain → 50을 넘는다
     step(s);
     return s;
   };

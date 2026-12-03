@@ -168,7 +168,9 @@ export const shadows: EventDef[] = [
     weight: 16,
     text: '재의 골목 지하에 투견장이 있었다. 개 대신 계약체를 싸움 붙이는 곳. 주인은 {name}의 그림자를 한눈에 알아보았다. "베히모스로군. 깨우기만 하면 큰돈이 된다."',
     choices: [
-      { text: '싸운다', effects: { traits: { impulse: 6, ambition: 3 }, affinity: 8, toll: 4, rank: 1 }, result: '일곱 판을 이겼다. 여덟 번째 판에서 상대의 계약자가 다시 일어나지 못했다. 돈은 많았고, 잠은 적었다.' },
+      { text: '싸운다', when: { gradeMax: 3 }, effects: { traits: { impulse: 6 }, affinity: 4, toll: 8 }, result: '첫 판은 이겼다. 둘째 판에서 상대는 등급이 둘 높은 짐승을 데려왔다. 베히모스는 끝까지 물러서지 않았고, {name:은} 그 대가로 사흘을 앓아누웠다. 투견장 주인은 다시 부르지 않았다.' },
+      { text: '판돈을 거꾸로 건다: 일부러 지고, 내 패배에 건다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { cold: 5, suspicion: 4 }, affinity: -6, rank: 1 }, result: '짐승은 시킨 대로 쓰러졌다. 판돈은 컸다. 그날 밤 베히모스는 등을 돌리고 잤다. 그 돈으로 한 칸 위 동네에 방을 얻었다.' },
+      { text: '싸운다', when: { gradeMin: 4 }, effects: { traits: { impulse: 6, ambition: 3 }, affinity: 8, toll: 4, rank: 1 }, result: '일곱 판을 이겼다. 여덟 번째 판에서 상대의 계약자가 다시 일어나지 못했다. 돈은 많았고, 잠은 적었다.' },
       { text: '짐승들을 풀어 준다', hint: HINT, effects: { traits: { compassion: 6, impulse: 3 }, affinity: 4, rank: -1 }, result: '그날 밤 투견장의 우리가 모두 열렸다. {name:은} 골목에서 쫓기는 신세가 되었지만, 짐승은 처음으로 노래 같은 소리를 냈다.' },
       { text: '거절한다', effects: { traits: { cold: 3, suspicion: 3 }, affinity: -4 }, result: '짐승은 며칠 동안 투견장 쪽으로 귀를 세웠다. {name:은} 그 골목을 돌아서 다녔다.' },
     ],
