@@ -39,6 +39,20 @@ export const calamity: EventDef[] = [
     ],
   },
   {
+    // 감정식 전날 밤: 규격 외의 전조
+    id: 'x_appraisal_eve',
+    stage: 'youth',
+    forced: true,
+    when: { ...K, notFlags: ['appraised'] },
+    text:
+      '계약소에서 감정식 통지서가 왔다. {name:이} 봉투를 손에 쥐자 봉랍이 검게 녹아내렸고, 통지서의 글씨가 한 줄씩 지워졌다. 마지막까지 남은 것은 {name}의 이름뿐이었다.\n\n' +
+      '그날 밤 도시의 등불이 한 구역씩 차례로 꺼졌다. {name}의 방에서부터.',
+    choices: [
+      { text: '이름만 남은 통지서를 접어 품에 넣는다', effects: { traits: { devotion: 3 } }, result: '종이는 밤새 미지근했다. 심장 소리에 맞춰 뛰는 것 같았다.' },
+      { text: '통지서를 불태운다', effects: { traits: { impulse: 3, cold: 2 } }, result: '불은 붙지 않았다. 대신 촛불이 꺼졌다. {contractor:이} 어둠 속에서 웃었다.' },
+    ],
+  },
+  {
     id: 'x_appraisal',
     stage: 'youth',
     forced: true,

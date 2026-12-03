@@ -5,6 +5,19 @@ import type { ContractorKind } from '../engine/types';
 type Voice = { base: string } & Partial<Record<ContractorKind, string>>;
 
 export const VOICES: Record<string, Voice> = {
+  // 감정식 전날 밤 (youth: y_appraisal_eve_*)
+  appraisal_eve: {
+    base: '"내일이군."',
+    demon: '"드디어 값을 매긴다는군. 저울에 올라가는 건 오랜만이야."',
+    wraith: '"내일 사람들이 너를 쳐다볼 거야. …나만 쳐다봐도 되는데."',
+    spirit: '"은침? 아프겠다. 바람이 불면 덜 아플지도 몰라."',
+    godRemnant: '"내일 그들이 나를 잰다지. 신을 재려는 자들이라니."',
+    hungry: '"피 한 방울…? 그거, 나도 맛봐도 돼?"',
+    mirror: '"내일 유리판에 비치는 건 네 피일까, 내 얼굴일까."',
+    ledger: '"감정식이다. 네 장부의 첫 줄이 내일 적힌다."',
+    beast: '"…시끄러운 날이 온다. 자고 싶다."',
+    singer: '"내일 장내가 조용해지면, 내가 첫 소절을 불러 줄게."',
+  },
   // 친구를 내준 밤 (youth: y_friend_taken)
   good_choice: {
     base: '"좋은 선택이다."',
