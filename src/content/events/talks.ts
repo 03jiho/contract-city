@@ -74,7 +74,7 @@ export const talks: EventDef[] = [
     stage: 'youth',
     when: TALK,
     weight: 16,
-    text: '감정식이 끝난 밤, {contractor:이} 먼저 말을 걸었다. 드문 일이었다.\n\n{say:want}',
+    text: '감정식 뒤의 어느 밤, {contractor:이} 먼저 말을 걸었다. 드문 일이었다.\n\n{say:want}',
     choices: [
       {
         text: '숨김없이 털어놓는다',

@@ -13,10 +13,8 @@ export const more: EventDef[] = [
     text:
       '{name}의 첫 말은 "엄마"도 "아빠"도 아니었다. 어른들이 아무도 알아듣지 못하는 낱말이었다.\n\n' +
       '{contractor}만은 알아들은 것 같았다.',
-    choices: [
-      { text: '그 낱말을 몇 번이고 되뇐다', effects: { traits: { devotion: 5 }, affinity: 5 }, result: '밤마다 그 낱말을 부르면, 방 안의 공기가 한 겹 두꺼워졌다.' },
-      { text: '어른들의 말을 따라 배운다', effects: { traits: { suspicion: 3, ambition: 3 } }, result: '낯선 낱말은 곧 잊혔다. {contractor:은} 조금 서운해 보였다.' },
-    ],
+    // 아기는 고르지 않는다: 선택지 없이 흘러간다 (선택지는 choiceAgeMin부터)
+    effects: { traits: { devotion: 3 }, affinity: 4 },
   },
   {
     id: 'c_chimney_cat',

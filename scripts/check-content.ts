@@ -36,6 +36,7 @@ for (const e of [...EVENTS, ...GUARD_EVENTS]) {
     if (c.result) texts.push([where, c.result]);
     if (c.when) conds.push([where, c.when]);
     if (c.effects) effects.push(c.effects);
+    if (c.risk) { effects.push(c.risk.effects); texts.push([where, c.risk.result]); }
     if (c.next && !ids.has(c.next)) errors.push(`${where}: next "${c.next}" 이벤트 없음`);
     if (c.hint && /\d/.test(c.hint)) errors.push(`${where}: 힌트에 숫자 금지 (선택 결과는 불투명하게)`);
   });

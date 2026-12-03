@@ -223,6 +223,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .choice-dialog.folded .cd-panel { pointer-events: auto; padding: 0.6rem 1rem; }
 .choice-dialog.folded .cd-head { padding: 0; border: 0; }
 .opt .fx.rel { color: #d7b06a; }
+.opt .fx.risk { color: var(--seal-ink); }
 
 /* 옆 패널 카드 */
 .card { margin-bottom: 1.1rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--rule); }

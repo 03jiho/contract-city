@@ -57,8 +57,10 @@ export interface Effects {
   dominance?: number;
   toll?: number; // 치른 대가. 100이면 조기 정산
   lose?: string; // 잃은 것 목록에 추가
+  regain?: string; // 잃은 것 목록에서 되찾는다 (있을 때만)
   treasure?: TreasureId; // 가장 아끼는 것 지정
   lastWords?: number; // -1 = 마지막 한마디 소모 (취중 등)
+  grade?: number; // 재능 등급 오르내림 (1~5. 규격 외는 바뀌지 않는다)
   flags?: string[];
   unflags?: string[];
   district?: District;
@@ -75,6 +77,8 @@ export interface ChoiceDef {
   effects?: Effects;
   result?: string;
   next?: string;
+  /** 어긋날 수 있는 선택. chance 확률(친화도가 높을수록 낮아진다)로 effects/result 대신 이쪽이 적용된다 */
+  risk?: { chance: number; effects: Effects; result: string };
   /** 마지막 한마디 선택지. 남은 횟수가 있을 때만 보이고, 일정 확률로 twisted가 대신 적용된다 */
   lastWord?: {
     twisted: Effects;
@@ -201,6 +205,7 @@ export interface VisibleChoice {
   text: string;
   hint?: string;
   lastWord?: boolean;
+  risky?: boolean; // 어긋날 수 있는 선택 (선택지 아래 표시)
   traits?: Partial<Traits>; // 선택지 아래 "냉정↑" 표시용 (마지막 한마디는 뒤틀리지 않았을 때의 효과)
   affinity?: number; // 친밀도 변화 (선택지 아래 표시용)
   dominance?: number; // 주도권 변화

@@ -27,7 +27,7 @@ export const houses: EventDef[] = [
     text: '아우렐 가의 저녁 식탁. 삼 대째 특등급을 낸 집안의 할아버지가 감정 결과를 물었다. 회랑의 첫 계단에 새겨진 이름이 이 집안의 것이었다. 그 이름을 이을 수 있느냐는 질문이었다.\n\n{name}의 등급은 {grade}였다.',
     choices: [
       { text: '등급을 그대로 말한다', hint: HINT, effects: { traits: { devotion: 3, suspicion: 2 }, toll: 3 }, result: '할아버지는 오래 침묵했다. 특등급이 아니라면, 기대는 실망이 되고 실망은 냉대가 된다. 그것이 아우렐 가의 방식이었다. 등급이 높았다면 그 침묵은 자랑이었을 것이다.' },
-      { text: '등급을 부풀려 말한다', effects: { traits: { ambition: 5, cold: 3 }, flags: ['forged_grade'] }, result: '할아버지가 고개를 끄덕였다. 거짓말은 식탁 위에서 조용히 자리를 잡았다. 언젠가 그 자리값을 치러야 한다는 것을, {name:은} 알았다.' },
+      { text: '등급을 부풀려 말한다', effects: { traits: { ambition: 5, cold: 3 }, flags: ['grade_boast'] }, result: '할아버지가 고개를 끄덕였다. 거짓말은 식탁 위에서 조용히 자리를 잡았다. 언젠가 그 자리값을 치러야 한다는 것을, {name:은} 알았다.' },
       { text: '"등급이 사람을 정하지는 않습니다."', effects: { traits: { impulse: 5, compassion: 3 }, rank: -1 }, result: '식탁이 얼어붙었다. 그 말은 아우렐 가에서 백 년 동안 아무도 하지 않은 말이었다. {name}의 자리는 식탁 끝으로 밀려났다.' },
     ],
   },

@@ -18,7 +18,7 @@ export const FILLERS: FillerDef[] = [
   { when: { district: ['well'] }, text: '우물 바닥에서 올라오는 바람은 언제나 따뜻했다. 그래서 더 무서웠다.' },
   { when: { district: ['gilded'] }, text: '회랑의 연회에서는 아무도 자기 계약체 이야기를 하지 않았다.' },
   // 계약체 종류별
-  { when: { kind: ['demon'] }, text: '{contractor:은} 남의 거래를 엿듣는 것을 좋아했다. 오늘도 그랬다.' },
+  { when: { kind: ['demon'] }, text: '{contractor:은} 남의 비밀을 엿듣는 것을 좋아했다. 들은 것을 언제, 누구에게 흘릴지 고르는 것은 더 좋아했다.' },
   { when: { kind: ['wraith'] }, text: '잠결에 누군가 머리를 쓰다듬었다. 손은 차가웠다.' },
   { when: { kind: ['spirit'] }, text: '바람이 {name}의 걸음보다 먼저 모퉁이를 돌았다.' },
   { when: { kind: ['godRemnant'] }, text: '촛불이 저절로 켜졌다. {contractor:은} 기도를 기다리고 있었다.' },

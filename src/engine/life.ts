@@ -365,7 +365,21 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
       if (!fx.district) s.district = RANKS[next].district;
     }
   }
+  if (fx.grade && s.contractor.grade < 6) {
+    const next = clamp(s.contractor.grade + fx.grade, 1, 5);
+    if (next !== s.contractor.grade) {
+      log(s, 'change', `${UI.grade} · ${GRADE_NAMES[s.contractor.grade - 1]} → ${GRADE_NAMES[next - 1]}`);
+      s.contractor.grade = next;
+    }
+  }
   if (fx.lose) lose(s, fx.lose);
+  if (fx.regain) {
+    const i = s.losses.indexOf(fx.regain);
+    if (i >= 0) {
+      s.losses.splice(i, 1);
+      log(s, 'change', `${UI.regained} · ${fx.regain}`);
+    }
+  }
   // 친화도가 크게 움직이면 계약체가 반응한다
   const moved = s.affinity - affinityBefore;
   const voice = CONTRACTORS[s.contractor.kind].lines;
@@ -392,6 +406,7 @@ export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
       text: fill(s, c.text),
       hint: c.hint,
       lastWord: !!c.lastWord,
+      risky: !!c.risk,
       traits: c.effects?.traits,
       affinity: c.effects?.affinity,
       dominance: c.effects?.dominance,
@@ -539,6 +554,13 @@ export function choose(s: LifeState, index: number): StepResult {
     oath = { twisted, cost: ev.id === 'g_death' ? 0 : (BALANCE.oathToll[nth] ?? 0) }; // 죽음을 물린 혈서의 값은 깎인 수명으로 치른다
   } else {
     log(s, 'choice', fill(s, c.text));
+    if (c.risk) {
+      const p = clamp(c.risk.chance - (s.affinity - 50) * BALANCE.riskPerAffinity, BALANCE.riskMin, BALANCE.riskMax);
+      if (rand(s) < p) {
+        effects = c.risk.effects;
+        result = c.risk.result;
+      }
+    }
   }
   if (result && s.flags.includes('abandoned')) result = withoutContractor(s, result);
   if (result) log(s, 'result', fill(s, result));

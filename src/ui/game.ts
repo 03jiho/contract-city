@@ -563,6 +563,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       b.append(el('span', 'key num', String(i + 1)), el('span', 'txt', c.text));
       const fx = el('span', 'hint');
       if (c.lastWord) fx.append(el('span', 'lw', UI.lastWord));
+      if (c.risky) fx.append(el('span', 'fx risk', UI.risky));
       const arrows = Object.entries(c.traits ?? {})
         .filter(([, v]) => v)
         .sort(([, a], [, b]) => Math.abs(b!) - Math.abs(a!));

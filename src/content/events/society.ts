@@ -45,7 +45,8 @@ export const society: EventDef[] = [
     choices: [
       {
         text: '감정관을 매수해 기록을 고친다',
-        effects: { traits: { ambition: 5, suspicion: 3 }, toll: 4, flags: ['forged_grade'] },
+        effects: { grade: 1, traits: { ambition: 5, suspicion: 3 }, toll: 4, flags: ['forged_grade'] },
+        risk: { chance: 0.25, effects: { rank: -1, toll: 4, traits: { suspicion: 3 } }, result: '감정관은 돈주머니를 받지 않았다. 대신 그 일을 장부에 적었다. 다음 날 저녁, {name}의 의자는 문 쪽으로 한 칸 더 밀려나 있었다.' },
         result: '다음 날 장부에는 다른 등급이 적혀 있었다. 감정관은 {name:과} 눈을 마주치지 않았다.',
       },
       {
@@ -215,7 +216,7 @@ export const society: EventDef[] = [
     text: '익명의 편지가 왔다. 감정 기록을 고친 사실을 안다고. 의회 표결 전날까지 은화 삼백 닢, 아니면 장부의 원본이 공개된다.',
     choices: [
       { text: '돈을 준다', effects: { traits: { ambition: -3, impulse: -3 }, toll: 6 }, result: '편지는 다음 해에도 왔다. 그다음 해에도.' },
-      { text: '먼저 고백한다', hint: HINT, effects: { traits: { compassion: 3, devotion: 3 }, rank: -2, unflags: ['forged_grade'] }, result: '회랑은 고백을 용서하지 않는다. 다만 비밀보다 오래 기억하지도 않는다.' },
+      { text: '먼저 고백한다', hint: HINT, effects: { grade: -1, traits: { compassion: 3, devotion: 3 }, rank: -2, unflags: ['forged_grade'] }, result: '회랑은 고백을 용서하지 않는다. 다만 비밀보다 오래 기억하지도 않는다.' },
       { text: '편지를 보낸 자를 찾아낸다', effects: { traits: { impulse: 5, cold: 5 }, flags: ['blood_on_hands'] }, result: '감정관이었다. 장부의 원본은 그 사람과 함께 우물에 가라앉았다.' },
     ],
   },

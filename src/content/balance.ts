@@ -40,6 +40,9 @@ export const BALANCE = {
   lifespan: { base: 80, district: { gilded: 0, registry: -2, ash: -6, well: -14 } as Record<string, number>, oathCut: 8, floor: 28 },
   twistBase: 0.35, // 뒤틀릴 확률 = base - 친화도 × perAffinity + 계약체 보정
   twistPerAffinity: 0.003,
+  riskPerAffinity: 0.004, // 어긋날 확률 = chance - (친화도 - 50) × 이 값. 믿는 계약체일수록 덜 실패한다
+  riskMin: 0.05,
+  riskMax: 0.9,
 
   // 대가
   /** 단계에 들어설 때 치르는 대가 (index = 단계). 등급이 높을수록 많이 걷힌다 */
