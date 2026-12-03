@@ -25,7 +25,6 @@ function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['lif
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
     seed,
     daily,
-    onCancel: home,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
   });
 }
