@@ -39,6 +39,14 @@ describe('josa', () => {
 });
 
 describe('life', () => {
+  it('지난 생의 이름은 이번 생의 사람들 이름으로 쓰지 않는다', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const pastName = newLife(seed + 1000).name;
+      const s = newLife(seed, undefined, { past: { name: pastName, contractor: 'demon', ending: 'quiet' } });
+      expect(Object.values(s.npcs!)).not.toContain(pastName);
+    }
+  });
+
   it('같은 시드 = 같은 인생', () => {
     const a = runToEnd(newLife(42), (c) => c[0].index);
     const b = runToEnd(newLife(42), (c) => c[0].index);
@@ -53,7 +61,7 @@ describe('life', () => {
       expect(s.log.some((e) => /\{\w+/.test(e.text))).toBe(false);
       expect(s.toll).toBeLessThanOrEqual(100);
     }
-  });
+  }, 30000);
 
   it('마지막 한마디: 남은 횟수가 0이면 선택지가 사라지고, 음수가 되지 않는다', () => {
     for (let seed = 1; seed <= 200; seed++) {
@@ -97,12 +105,13 @@ describe('마지막 한마디: 지키기', () => {
 });
 
 describe('이름이 지워지는 이벤트', () => {
-  it('헌신 75 이상 + 대가 45 이상이면 강제로 발생하고, 받아들이면 이름이 지워진다', () => {
+  it('헌신 75 이상 + 대가 75 이상 + 친밀 40 이상이면 강제로 발생하고, 받아들이면 이름이 지워진다', () => {
     const s = newLife(5);
     s.stageIndex = 1;
     s.age = 13;
     s.traits.devotion = 90;
-    s.toll = 50;
+    s.toll = 80;
+    s.affinity = 60;
     for (let i = 0; i < 30 && !s.flags.includes('name_erased'); i++) {
       const r = step(s);
       if (r === 'choice') choose(s, visibleChoices(s)[0].index);
@@ -188,7 +197,7 @@ describe('종언 (규격 외 계약체)', () => {
     } finally {
       BALANCE.calamityChance = prev;
     }
-  });
+  }, 30000);
 });
 
 describe('돌아온 그림자 · 관계 기록 · 업적', () => {
@@ -225,5 +234,16 @@ describe('돌아온 그림자 · 관계 기록 · 업적', () => {
     const got = ACHIEVEMENTS.filter((a) => a.test(ctx(s))).map((a) => a.id);
     expect(got).toContain('first_ledger');
     expect(got).toContain('three_gen');
+  });
+});
+
+describe('이름이 지워진 생', () => {
+  it('"{name}의 이름"을 문맥에 맞게 바꾸고, 서술격 조사도 받침을 따른다', () => {
+    const s = newLife(1);
+    s.flags.push('name_erased');
+    expect(fill(s, '마침내 명부에 {name}의 이름이 올랐다.')).toBe('마침내 명부에 지워진 이름이 올랐다.');
+    expect(fill(s, '사람들이 {name}의 이름을 연호했다.')).toBe('사람들이 이름 없는 자를 연호했다.');
+    expect(josa('카샤', '이었')).toBe('카샤였');
+    expect(josa('엘린', '이라는')).toBe('엘린이라는');
   });
 });

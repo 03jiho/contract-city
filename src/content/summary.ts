@@ -45,7 +45,7 @@ function factionLine(s: LifeState): string | null {
 /** 계약체의 비밀 (secrets.ts) */
 const SECRETS: Record<string, string> = {
   sp_demon_deal: '최초의 거래', sp_spirit_wind: '바람의 끝', sp_god_altar: '부활의 제단', sp_beast_awaken: '완전한 각성', sp_singer_song: '마지막 노래',
-  sp_hungry_full: '배부른 밤', sp_wraith_name: '망령의 이름', sp_mirror_true: '진짜는 누구인가', sp_ledger_misprint: '명부의 오기',
+  sp_hungry_full: '배부른 밤', sp_wraith_name: '망령의 이름', sp_mirror_true: '진짜는 누구인가', sp_ledger_misprint: '장부의 오기',
 };
 const OMENS: Record<string, string> = { demon_omen: 'sp_demon_deal', spirit_omen: 'sp_spirit_wind', god_omen: 'sp_god_altar', beast_omen: 'sp_beast_awaken', singer_omen: 'sp_singer_song' };
 

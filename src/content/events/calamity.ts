@@ -12,7 +12,7 @@ export const calamity: EventDef[] = [
     id: 'x_first_hunger',
     stage: 'childhood',
     forced: true,
-    when: K,
+    when: { ...K, ageMin: 5 }, // 본문이 다섯 살까지의 일을 이야기한다
     text:
       '{name:이} 태어나던 밤, 산파의 등불이 꺼졌다. 바람은 없었다. 등불의 그림자가 먼저 사라지고, 불이 그 뒤를 따랐다.\n\n' +
       '세 살이 되던 해에는 골목의 고양이들이 한 마리씩 사라졌다. 다섯 살에는 옆집의 그림자가 사라졌다. 옆집 사람은 그날부터 말을 하지 않았다. {name}의 발밑에서, 무언가가 만족스럽게 숨을 쉬었다.',

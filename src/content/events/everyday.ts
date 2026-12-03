@@ -83,9 +83,9 @@ export const everyday: EventDef[] = [
     weight: 16,
     text: '이웃 노인이 세금 고지서를 들고 한숨을 쉬고 있었다. {contractor:이} 고지서를 흘끗 보더니 말했다. "계산이 틀렸다. 저 노인은 석 달 치를 더 냈다. 징수관이 일부러 틀린 거다."',
     choices: [
-      { text: '노인과 함께 징수소에 간다', hint: HINT, effects: { traits: { compassion: 4, suspicion: 2 }, affinity: 5 }, result: '징수관은 얼굴이 붉어지며 돈을 돌려주었다. 노인은 {name}에게 절을 했다. 저승사자가 중얼거렸다. "기록이 바로잡혔군. 좋다."' },
+      { text: '노인과 함께 징수소에 간다', hint: HINT, effects: { traits: { compassion: 4, suspicion: 2 }, affinity: 5 }, result: '징수관은 얼굴이 붉어지며 돈을 돌려주었다. 노인은 {name}에게 절을 했다. 아누비스가 중얼거렸다. "기록이 바로잡혔군. 좋다."' },
       { text: '징수관에게 말없이 눈짓만 한다', effects: { traits: { cold: 4, ambition: 4 }, affinity: 4 }, result: '징수관은 그날 저녁 {name}의 집에 술 한 병을 들고 찾아왔다. 입막음 값이었다. 노인의 고지서는 그대로였다.' },
-      { text: '내 일이 아니다', effects: { traits: { cold: 3 }, affinity: -3 }, result: '"오류를 보고도 고치지 않는 자는 처음이군." 저승사자는 그 일을 장부 한쪽에 적어 두었다.' },
+      { text: '내 일이 아니다', effects: { traits: { cold: 3 }, affinity: -3 }, result: '"오류를 보고도 고치지 않는 자는 처음이군." 아누비스는 그 일을 장부 한쪽에 적어 두었다.' },
     ],
   },
   {

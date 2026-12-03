@@ -1,4 +1,4 @@
-import { STAGES } from '../content/balance';
+import { BALANCE, STAGES } from '../content/balance';
 import { CONTRACTORS } from '../content/contractors';
 import { matches } from './conditions';
 import { weightedPick } from './rng';
@@ -11,6 +11,10 @@ const NAMES = Object.values(CONTRACTORS).map((c) => c.name);
 /** 계약체가 직접 나서는 사건: 특정 계약체 전용이거나, 본문에 계약체가 나온다 */
 const featuresContractor = (e: EventDef) =>
   !!e.when?.kind || e.text.includes('{contractor') || e.text.includes('{say:') || NAMES.some((n) => e.text.includes(n));
+/** 아기는 고르지 않는다: 선택지가 있는 보통 사건은 이 나이부터 (강제 사건·최소 나이를 직접 적은 사건은 제외. 상한만 적은 사건은 제외하지 않는다) */
+const oldEnough = (s: LifeState, e: EventDef) =>
+  s.age >= BALANCE.choiceAgeMin || !e.choices || !!e.forced || e.when?.ageMin !== undefined;
+
 /** 버려진 계약(계약체가 떠남)이면 계약체가 나서는 사건은 건너뛴다. 떠난 생을 위한 사건(flags: abandoned)·떠난 생의 본문(abandonedText)이 있는 사건은 예외 */
 export const absentOk = (s: LifeState, e: EventDef) =>
   !s.flags.includes('abandoned') || !!e.when?.flags?.includes('abandoned') || !!e.abandonedText || !featuresContractor(e);
@@ -26,7 +30,7 @@ export function selectEvent(s: LifeState, events: readonly EventDef[], byId: Map
     if (chained && !s.seen.includes(chained.id) && absentOk(s, chained)) return chained;
   }
   const stage = STAGES[s.stageIndex].id;
-  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && matches(s, e.when) && absentOk(s, e));
+  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && matches(s, e.when) && absentOk(s, e) && oldEnough(s, e));
   const forced = pool.find((e) => e.forced);
   if (forced) return forced;
   return (

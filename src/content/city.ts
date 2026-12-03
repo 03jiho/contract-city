@@ -66,7 +66,7 @@ export const CONTRACTOR_REGARD: Partial<Record<ContractorKind, { regard: 'favore
   demon: { regard: 'shunned', note: '거래에 정직하지만, 악마의 계약자에게는 딸을 주지 않는다.' },
   wraith: { regard: 'shunned', note: '망령 붙은 집에는 초상이 잦다고들 한다. 집 앞에 소금이 뿌려진다.' },
   hungry: { regard: 'shunned', note: '그 집에는 개도 들이지 않는다. 문 바깥쪽에 빗장이 달린다.' },
-  ledger: { regard: 'favored', note: '계약소가 먼저 데려간다. 저승사자와 계약한 아이는 틀린 셈을 하지 않는다.' },
+  ledger: { regard: 'favored', note: '계약소가 먼저 데려간다. 아누비스와 계약한 아이는 틀린 셈을 하지 않는다.' },
   singer: { regard: 'favored', note: '회랑의 연회가 부른다. 다만 그 목소리를 믿는 사람은 없다.' },
   beast: { regard: 'mixed', note: '싸움과 노역에는 쓸모가 있다. 깨어나면 아무도 곁에 서지 않는다.' },
   mirror: { regard: 'shunned', note: '누구의 얼굴이든 될 수 있다. 그래서 계약소는 이들의 서명을 두 번 확인한다.' },

@@ -57,7 +57,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'legend', cat: 'life', name: '전설', desc: '전설의 결말에 닿는다.', hint: '첫 계약자는 혈서 세 줄을 끝까지 아끼고 고삐를 완전히 쥐어야, 왕좌는 계단의 꼭대기에 올라야 열린다.', test: ({ s }) => ENDINGS[s.ending!].rarity === 'legendary' },
   { id: 'five_shadows', cat: 'record', name: '다섯 그림자', desc: '악마·망령·정령·신의 잔재·아귀를 모두 만난다.', hint: '계약체는 무작위로 붙는다. 여러 번 태어나 다섯을 모두 만나라.', test: ({ contractorsMet }) => FIRST_FIVE.every((k) => contractorsMet.includes(k)) },
   { id: 'nine_secrets', cat: 'record', name: '아홉 개의 비밀', desc: '아홉 계약체의 특수 사건을 모두 본다.', hint: '계약체와 깊어지면 한 생에 한 번, 그 계약체만의 일이 일어난다. 큰일일수록 먼저 조짐이 오고, 친밀과 그 계약체가 좋아하는 성향이 아주 깊어야 한다.', test: ({ eventsSeen }) => SECRET_IDS.every((id) => eventsSeen.includes(id)) },
-  { id: 'nine_shadows', cat: 'record', name: '아홉 그림자', desc: '추첨되는 아홉 계약체를 모두 만난다.', hint: '도플갱어, 저승사자, 베히모스, 세이렌은 핏줄을 따라 붙기도 한다. 가문을 바꿔 태어나 보라.', test: ({ contractorsMet }) => BASIC_KINDS.every((k) => contractorsMet.includes(k)) },
+  { id: 'nine_shadows', cat: 'record', name: '아홉 그림자', desc: '추첨되는 아홉 계약체를 모두 만난다.', hint: '도플갱어, 아누비스, 베히모스, 세이렌은 핏줄을 따라 붙기도 한다. 가문을 바꿔 태어나 보라.', test: ({ contractorsMet }) => BASIC_KINDS.every((k) => contractorsMet.includes(k)) },
   { id: 'collector', cat: 'record', name: '장부 수집가', desc: '엔딩 여덟 가지를 본다.', hint: '정산의 날에 고를 수 있는 결말이 여럿이면, 매번 다른 것을 골라 보라.', test: ({ endingsSeen }) => endingsSeen.length >= 8 },
   { id: 'three_gen', cat: 'record', name: '삼대', desc: '한 가문이 3대째 그림자를 물려받는다.', hint: '「물려준 그림자」로 끝낸 뒤 "아이로 이어 태어나기"를 두 번 이어 가라.', test: ({ lineageDepth }) => lineageDepth >= 3 },
   { id: 'same_fate', cat: 'record', name: '같은 운명', desc: '운명 번호로 다시 태어나 생을 마친다.', hint: '엔딩 카드 아래의 운명 번호로 다시 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('replayed') },

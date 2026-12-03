@@ -72,7 +72,7 @@ export const houses: EventDef[] = [
     id: 'h_hask_drop',
     stage: ['childhood'],
     forced: true, // 하스크 가의 아이라면 반드시 겪는 일
-    when: { family: ['hask'], ageMin: 2 },
+    when: { family: ['hask'], ageMin: 5 },
     weight: 50,
     text: '하스크 가의 아이들은 글자보다 핏방울의 모양을 먼저 배운다. 생일날, 할머니가 {name}의 손가락을 찔러 유리판에 피 한 방울을 떨어뜨렸다. "읽어 보렴. 네 것이다."\n\n핏방울이 천천히 번졌다. {name:은} 그 모양을 읽을 수 있었다. 감정식이 몇 년이나 남았는데.',
     choices: [
@@ -182,7 +182,7 @@ export const houses: EventDef[] = [
     id: 'h_gorrin_hide',
     stage: ['childhood'],
     forced: true, // 고린 가의 아이라면 반드시 겪는 일
-    when: { family: ['gorrin'], ageMin: 2 },
+    when: { family: ['gorrin'], ageMin: 5 },
     weight: 50,
     text: '고린 가의 아이는 걷기 전에 그림자 숨기는 법부터 배운다. 할아버지의 계약체는 서른 해 전 포식자 길드의 갈고리에 끌려갔다. 그 뒤로 할아버지의 그림자는 하나였다.\n\n오늘 할아버지가 {name}에게 마지막 수업을 했다. "그림자를 발밑에 납작하게 눌러라. 길드의 사냥꾼은 그림자가 둘인 아이만 찾는다."',
     choices: [

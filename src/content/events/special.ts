@@ -265,8 +265,8 @@ export const special: EventDef[] = [
     id: 'x_name_erased',
     stage: [...LATER],
     forced: true,
-    // 헌신이 깊고, 그 헌신으로 이미 많은 것을 치렀을 때만 (헌신만으로는 너무 흔했다)
-    when: { tierMin: { devotion: 3 }, tollMin: 45, notFlags: ['name_erased'] },
+    // 헌신이 깊고, 계약체와 가까우며, 이미 대부분을 치렀을 때만 (그보다 느슨하면 네 판에 한 번꼴로 일어났다)
+    when: { tierMin: { devotion: 3 }, tollMin: 75, affinityMin: 40, notFlags: ['name_erased'] },
     text:
       '누군가를 위해 너무 많은 것을 내어준 밤, {contractor:이} 다정하게 말했다. "이제 그것도 필요 없겠지."\n\n' +
       '아침에 눈을 떴을 때, 아무도 {name}의 이름을 기억하지 못했다. {name} 자신조차.',

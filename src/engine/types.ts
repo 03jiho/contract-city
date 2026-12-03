@@ -183,6 +183,7 @@ export interface LifeState {
   lastWords: number; // 남은 횟수
   twists: number; // 뒤틀린 횟수
   toll: number; // 0~100
+  reprieve?: number; // 죽음을 혈서로 물린 생: 이 나이까지는 정산이 오지 않는다
   losses: string[];
   flags: string[];
   seen: string[];

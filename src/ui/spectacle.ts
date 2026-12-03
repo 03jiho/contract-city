@@ -3,7 +3,7 @@
 //   dread   : 붉은 섬광 · 화면 흔들림 · 노이즈 (재앙)
 //   mystery : 보랏빛 안개 (설명할 수 없는 일)
 //   doom    : 검붉은 암전 · 긴 진동 · 하늘의 균열 (종언)
-// 클릭/Space/Enter로 닫는다 (처음 0.8초는 실수로 넘기지 않게 막는다).
+// 클릭/Space/Enter로 닫는다 (처음 0.8초는 실수로 넘기지 않게 막는다). 자동 결정 중에는 잠시 뒤 스스로 닫힌다.
 import { UI } from '../content/strings';
 import { artSvg } from './art';
 import { play } from './sound';
@@ -24,7 +24,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return e;
 }
 
-export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
+/** autoMs: 자동 결정 중이면 그만큼 보여 준 뒤 스스로 닫는다. */
+export function showSpectacle(o: SpectacleOpts, onClose: () => void, autoMs?: number) {
   const overlay = el('div', `spectacle tone-${o.tone}`);
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', o.title);
@@ -55,8 +56,10 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
 
   const openedAt = Date.now();
   const guardMs = o.tone === 'doom' ? 2200 : 800; // 종언은 끝까지 보게 한다
+  let closed = false;
   const close = () => {
-    if (Date.now() - openedAt < guardMs) return;
+    if (closed || Date.now() - openedAt < guardMs) return;
+    closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.classList.add('leaving');
     window.setTimeout(() => {
@@ -73,6 +76,7 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void) {
   }
   overlay.onclick = close;
   document.addEventListener('keydown', onKey, true);
+  if (autoMs) window.setTimeout(close, Math.max(autoMs, guardMs));
 }
 
 /** 'omen' 로그 항목(그림|제목|부제|분위기)을 연출 옵션으로 */

@@ -27,8 +27,8 @@ export const GUARD_EVENTS: EventDef[] = [
           twistedResult: '{contractor:은} 명령대로 손을 거두었다. {treasure:은} 그대로 남았다. 다만 그것을 왜 그토록 아꼈는지, 더는 기억나지 않았다.',
           byKind: {
             demon: {
-              twisted: { flags: ['treasure_guarded'], lose: '{treasure:이} {name:을} 아끼던 마음' },
-              twistedResult: '악마는 {treasure:을} 건드리지 않았다. 대신 {treasure:이} {name:을} 아끼던 마음을 가져갔다. 명령에는 그쪽 이야기가 없었으니까.',
+              twisted: { flags: ['treasure_guarded'], lose: '{treasure:이} 주던 기쁨' },
+              twistedResult: '악마는 {treasure:을} 건드리지 않았다. 대신 {treasure:이} 주던 기쁨을 가져갔다. 명령에는 그쪽 이야기가 없었으니까.',
             },
             wraith: {
               twisted: { flags: ['treasure_guarded'], lose: '{treasure:과} 함께할 남은 해들', toll: 6 },

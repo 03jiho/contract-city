@@ -11,7 +11,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_bread',
     stage: 'childhood',
-    when: { rankMax: 5 },
+    when: { rankMax: 5, ageMin: 6 },
     text: '사흘째 아무것도 먹지 못했다. 잿물 시장의 빵 가게 앞, 주인이 잠깐 등을 돌렸다. 진열대 맨 끝의 빵 한 덩이가 손에 닿을 거리였다.',
     choices: [
       { text: '빵을 집어 달린다', effects: { traits: { impulse: 5, cold: 2 } }, result: '골목 셋을 지나서야 멈췄다. 빵은 아직 따뜻했다. 다음 날부터 가게 주인은 {name:을} 알아보았다.' },
@@ -23,6 +23,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_fever',
     stage: 'childhood',
+    when: { ageMin: 4 },
     text: '겨울 초입, {name:이} 열병에 걸렸다. 사흘 밤낮을 앓는 동안 부모는 약값을 구하러 집 안의 물건을 하나씩 내다 팔았다.',
     choices: [
       { text: '살아서 꼭 갚겠다고 다짐한다', effects: { traits: { devotion: 6, ambition: 2 } }, result: '열이 내린 아침, 집 안은 이상하게 넓어 보였다. 어머니의 은반지가 보이지 않았다. {name:은} 그 손가락을 오래 기억했다.' },
@@ -33,7 +34,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_letters',
     stage: 'childhood',
-    when: { rankMax: 9 },
+    when: { rankMax: 9, ageMin: 5 },
     text: '계약소 뒷마당에 자선 학교가 열렸다. 하루 두 시간, 글자를 가르쳐 준다고 했다. 그 시간이면 굴뚝을 하나 더 쑤실 수 있었다.',
     choices: [
       { text: '학교에 간다', effects: { traits: { ambition: 4, devotion: 2 }, flags: ['can_read'] }, result: '첫날 배운 글자는 자기 이름이었다. 그날 밤 {name:은} 손가락으로 벽에 이름을 백 번 썼다.' },
@@ -44,7 +45,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_stairs_lost',
     stage: 'childhood',
-    when: { rankMax: 7 },
+    when: { rankMax: 7, ageMin: 5 },
     text: '축제 날 사람 물결에 떠밀려, {name:은} 대계단 꼭대기 근처까지 올라가 버렸다. 금빛 회랑의 문 앞이었다. 하인 하나가 {name:을} 내려다보았다.',
     choices: [
       { text: '울지 않고 길을 묻는다', effects: { traits: { devotion: 3, cold: 2 } }, result: '하인은 의외로 친절했다. 계단 중간까지 데려다주며, 회랑 아이들은 이 시간에 무엇을 먹는지 이야기해 주었다. {name:은} 그 이야기를 오래 곱씹었다.' },
@@ -67,7 +68,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_fire',
     stage: ['childhood', 'youth'],
-    when: { rankMax: 6 },
+    when: { rankMax: 6, ageMin: 5 },
     text: '한밤중에 골목에 불이 났다. 재의 골목의 불은 빠르다. 연기 속에서 옆집 노인의 기침 소리가 들렸다.',
     choices: [
       { text: '연기 속으로 들어간다', hint: HINT, effects: { traits: { compassion: 6, impulse: 4 }, toll: 4, flags: ['alley_hero'] }, result: '노인을 업고 나왔을 때 {name}의 머리카락 절반이 타 있었다. 다음 날 골목 사람들이 문 앞에 빵과 소금을 놓고 갔다.' },
@@ -79,10 +80,10 @@ export const journey: EventDef[] = [
   {
     id: 'jc_well_dare',
     stage: 'childhood',
-    when: { district: ['well', 'ash'] },
+    when: { district: ['well', 'ash'], ageMin: 7 },
     text: '골목 아이들이 내기를 했다. 우물 둘째 사다리까지 내려갔다 오는 아이가 대장이다. 아무도 먼저 나서지 않았다.',
     choices: [
-      { text: '먼저 내려간다', effects: { traits: { impulse: 6, ambition: 3 } }, result: '둘째 사다리 아래에서 누군가 {name}의 발목을 잡았다. 차가운 손이었다. 비명을 지르며 올라왔지만, 그날부터 대장은 {name}이었다.' },
+      { text: '먼저 내려간다', effects: { traits: { impulse: 6, ambition: 3 } }, result: '둘째 사다리 아래에서 누군가 {name}의 발목을 잡았다. 차가운 손이었다. 비명을 지르며 올라왔지만, 그날부터 대장은 {name:이었}다.' },
       { text: '내기를 판다: 누가 내려갈지에 건다', effects: { traits: { suspicion: 4, ambition: 4 } }, result: '모두가 겁쟁이 쪽에 걸었고, {name:은} 그 반대에 걸었다. 결국 아무도 내려가지 않았고, 판돈은 {name}의 주머니로 들어갔다.' },
       { text: '"그만둬. 거긴 진짜로 사람이 죽어."', hint: HINT, effects: { traits: { compassion: 4, suspicion: 2 } }, result: '아이들이 겁쟁이라고 놀렸다. 일주일 뒤, 옆 골목 아이 하나가 그 사다리에서 돌아오지 않았다.' },
     ],
@@ -90,7 +91,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_debt_men',
     stage: 'childhood',
-    when: { rankMax: 8 },
+    when: { rankMax: 8, ageMin: 4 },
     text: '징수관 둘이 문을 두드렸다. 아버지가 계약소에 진 빚이 석 달 밀렸다고 했다. 어머니는 {name:을} 등 뒤로 숨겼다.',
     choices: [
       { text: '징수관의 장부를 훔쳐본다', effects: { traits: { suspicion: 5, ambition: 3 }, flags: ['can_read'] }, result: '숫자가 이상했다. 이자가 두 번 붙어 있었다. 어머니에게 말했더니, 어머니는 그 줄을 짚으며 오래 울었다. 빚은 절반으로 줄었다.' },
@@ -123,7 +124,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_noble_toy',
     stage: 'childhood',
-    when: { rankMax: 9 },
+    when: { rankMax: 9, ageMin: 5 },
     text: '회랑 아이가 마차에서 떨어뜨린 태엽 새가 {name}의 발치로 굴러왔다. 금으로 된 날개가 아직 파닥이고 있었다.',
     choices: [
       { text: '쫓아가서 돌려준다', effects: { traits: { devotion: 4, compassion: 2 } }, result: '마차가 멈췄다. 회랑 아이는 고맙다는 말 대신 동전 한 닢을 던졌다. 동전은 진흙에 박혔다. {name:은} 그걸 주웠다.' },
@@ -134,7 +135,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_essay',
     stage: 'childhood',
-    when: { flags: ['can_read'], rankMax: 9 },
+    when: { flags: ['can_read'], rankMax: 9, ageMin: 9 },
     weight: 16,
     text: '계약소가 글짓기 대회를 열었다. 주제는 "하이델의 계단은 왜 공정한가". 일등에게는 계약소 학당 장학금이 주어진다.',
     choices: [
@@ -157,6 +158,7 @@ export const journey: EventDef[] = [
   {
     id: 'jc_plague',
     stage: ['childhood', 'youth'],
+    when: { ageMin: 5 },
     text: '역병이 돌았다. 계약소는 우물과 골목 사이의 계단을 막았다. 위로 올라가는 길은 막혔고, 아래에서는 매일 수레가 나갔다.',
     choices: [
       { text: '시체 수레를 끄는 일을 한다', effects: { traits: { cold: 6, devotion: 2 }, toll: 4, rank: 1 }, result: '하루에 은화 한 닢. 역병이 끝났을 때 {name:은} 골목에서 가장 돈 많은 아이였고, 가장 말이 없는 아이였다.' },

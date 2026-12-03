@@ -69,7 +69,7 @@ export const bonds: EventDef[] = [
     id: 'p_inherited',
     stage: 'childhood',
     forced: true,
-    when: { flags: ['inherited'], ageMin: 3 },
+    when: { flags: ['inherited'], ageMin: 5 },
     text:
       '{contractor:은} 이 아이를 처음 보는 것이 아니었다. {pastName}의 마지막 숨과 함께 건너온 그림자였다.\n\n' +
       '밤마다 그것은 {pastName}의 이야기를 들려주었다. 듣다 보면, 그게 꼭 자기 기억 같았다.',

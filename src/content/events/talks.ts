@@ -144,7 +144,7 @@ export const talks: EventDef[] = [
   {
     id: 't_talk_last',
     stage: 'elder',
-    when: TALK,
+    when: { ...TALK, ageMin: 70 }, // 정산일의 종이 울리는 밤은 생의 끝 무렵에
     weight: 18,
     text: '창밖으로 정산일의 종이 멀리서 울렸다. {contractor:이} {name}의 침상 곁에 앉았다.\n\n{say:regret}',
     choices: [

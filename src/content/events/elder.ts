@@ -13,6 +13,7 @@ export const elder: EventDef[] = [
     choices: [
       {
         text: '태어난 골목',
+        when: { district: ['well', 'ash', 'registry'] },
         effects: { traits: { devotion: 4 }, affinity: 4 },
         result: '골목은 그대로였다. 그곳에서 태어난 아이들의 그림자가, 여전히 둘씩이었다.',
       },
@@ -38,6 +39,7 @@ export const elder: EventDef[] = [
   {
     id: 'e_eve',
     stage: 'elder',
+    when: { ageMin: 70 }, // "정산을 앞둔 밤": 노년기 칸이 늘어 너무 이르게 나오지 않도록
     text:
       '정산을 앞둔 밤, {contractor:이} 처음으로 {name}의 맞은편에 앉았다. 그림자가 아니라, 의자에.\n\n' +
       '"이제 누가 누구의 것인지 정할 때다."',

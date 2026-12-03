@@ -28,6 +28,7 @@ const SPEEDS = [1, 2, 4, 8];
 const BASE_DELAY = 2200; // ms
 const PER_CHAR = 105; // ms ≈ 초당 9~10자
 const AUTO_DECIDE_DELAY = 6000; // ms, 자동 결정까지 기다리는 시간 (배속으로 나눔)
+const AUTO_SPECTACLE_MS = 2800; // ms, 자동 결정 중 전면 연출을 보여 주는 시간 (배속과 무관: 너무 빨리 지나가면 못 본다)
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -102,7 +103,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     seg.append(b);
     return b;
   });
-  const autoBtn = el('button', 'btn', UI.autoDecide);
+  const autoBtn = el('button', 'btn btn-auto', UI.autoDecide);
   const numBtn = el('button', 'btn', UI.numbers);
   const motionBtn = el('button', 'btn', UI.motion);
   const soundBtn = soundControl(settings, () => save(data));
@@ -526,8 +527,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   function play(queue: SpectacleOpts[], then: () => void) {
     const next = queue.shift();
     if (!next) return then();
-    if (next.art === 'appraisal') return showAppraisal(Number(next.title), next.sub as ContractorKind, () => play(queue, then));
-    showSpectacle(next, () => play(queue, then));
+    // 자동 결정 중에는 연출도 잠시 보여 준 뒤 스스로 넘어간다
+    const autoMs = settings.autoDecide ? AUTO_SPECTACLE_MS : undefined;
+    if (next.art === 'appraisal') return showAppraisal(Number(next.title), next.sub as ContractorKind, () => play(queue, then), autoMs);
+    showSpectacle(next, () => play(queue, then), autoMs);
   }
 
   function after(r: StepResult) {

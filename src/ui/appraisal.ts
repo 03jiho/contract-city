@@ -1,6 +1,7 @@
 // 계약 감정식 연출: 은침의 핏방울 → 유리판에 피로 그려지는 계약체의 문장 → 여섯 칸 등급 눈금이 아래부터 차오름 → 등급 도장.
 // 등급마다 무게가 다르다. 최하는 잿빛으로 금이 가고, 상등급은 금빛, 특등급은 빛줄기와 금가루가 쏟아지고,
 // 규격 외는 눈금이 넘쳐 깨지며 붉은 섬광과 함께 화면이 흔들린다.
+// 판이 떠오르면 문자 고리가 돌고, 문장이 다 그려지면 계약체의 이름이 새겨진다. 도장 직전에는 판이 심장처럼 뛴다.
 // 여는 글은 눌러야 넘어간다. 그다음 클릭은 연출을 끝 장면으로 건너뛰고, 또 누르면(또는 Space/Enter) 닫는다.
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
 import { UI } from '../content/strings';
@@ -19,7 +20,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** 등급 → 계약체 반응 대사의 키 (content/voices.ts) */
 const reactionKey = (g: number) => (g <= 2 ? 'ap_low' : g === 3 ? 'ap_mid' : g === 4 ? 'ap_high' : g === 5 ? 'ap_top' : 'ap_out');
 
-export function showAppraisal(grade: number, kind: ContractorKind, onClose: () => void) {
+/** autoMs: 자동 결정 중이면 그 간격마다 스스로 다음 장면으로 넘어간다 (연출 도중에는 건너뛰지 않는다). */
+export function showAppraisal(grade: number, kind: ContractorKind, onClose: () => void, autoMs?: number) {
   const g = Math.max(1, Math.min(6, grade));
   const overlay = el('div', `appraisal g${g}`);
   overlay.setAttribute('role', 'dialog');
@@ -27,10 +29,11 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
 
   // 왼쪽: 은침과 유리판, 피로 그려지는 문장
   const plate = el('div', 'ap-plate');
-  plate.append(el('span', 'ap-needle'), el('span', 'ap-drop'), el('span', 'ap-ripple'));
+  // 판 둘레에서 천천히 도는 감정 문자 고리, 도장이 찍힐 때 퍼지는 충격파
+  plate.append(el('span', 'ap-runes'), el('span', 'ap-runes inner'), el('span', 'ap-needle'), el('span', 'ap-drop'), el('span', 'ap-ripple'), el('span', 'ap-shock'));
   const sigil = el('div', 'ap-sigil');
   sigil.innerHTML = sigilSvg(kind);
-  plate.append(sigil);
+  plate.append(sigil, el('p', 'ap-name', CONTRACTORS[kind].name));
 
   // 오른쪽: 여섯 칸 눈금 (위가 규격 외)
   const gauge = el('ol', 'ap-gauge');
@@ -83,16 +86,19 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
   let finished = false;
+  let doneAt = 0; // 마지막 말이 뜬 시각 (자동 진행은 그때부터 잰다)
   const finish = () => {
     if (finished) return;
     finished = true;
+    doneAt = Date.now();
     timers.forEach(clearTimeout);
     cells.forEach((c, i) => {
       c.classList.toggle('on', i < g);
       c.classList.remove('cur');
     });
     cells[g - 1].classList.add('hit');
-    overlay.classList.add('begun', 'dropped', 'drawn', 'stamped', 'spoken');
+    overlay.classList.remove('tense');
+    overlay.classList.add('begun', 'dropped', 'drawn', 'named', 'stamped', 'spoken');
     if (g === 6) overlay.classList.add('broken');
   };
 
@@ -106,12 +112,17 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
   const run = () => {
     overlay.classList.add('begun');
     if (!motion) return finish();
-    at(1200, () => {
+    // 판이 떠오르고 문자 고리가 돈다 → 핏방울 → 문장이 그려진다 → 계약체가 깨어나 이름이 새겨진다
+    at(1600, () => {
       overlay.classList.add('dropped');
       play('drip');
     });
-    at(1900, () => overlay.classList.add('drawn'));
-    let t = 4600;
+    at(2300, () => overlay.classList.add('drawn'));
+    at(5200, () => {
+      overlay.classList.add('named');
+      play('tick');
+    });
+    let t = 6800;
     const n = path.length;
     path.forEach((c, k) => {
       at(t, () => {
@@ -125,8 +136,11 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
       at(t, () => overlay.classList.add('broken'));
       t += 700;
     }
-    t += 600;
+    // 도장 직전: 숨을 죽이는 순간 (화면이 어두워지고 판이 심장처럼 두 번 뛴다)
+    at(t, () => overlay.classList.add('tense'));
+    t += 1300;
     at(t, () => {
+      overlay.classList.remove('tense');
       light(0);
       cells.forEach((c, i) => c.classList.toggle('on', i < g));
       cells[g - 1].classList.add('hit');
@@ -137,16 +151,21 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
     at(t + 1400, () => {
       overlay.classList.add('spoken');
       finished = true;
+      doneAt = Date.now();
     });
   };
 
   let started = false;
+  let closing = false;
   const close = () => {
+    if (closing) return;
     if (!started) {
       started = true; // 첫 클릭: 여는 글을 닫고 감정 시작
       return run();
     }
     if (!finished) return finish(); // 두 번째 클릭: 끝 장면으로
+    closing = true;
+    clearInterval(auto);
     document.removeEventListener('keydown', onKey, true);
     overlay.classList.add('leaving');
     window.setTimeout(() => {
@@ -163,4 +182,10 @@ export function showAppraisal(grade: number, kind: ContractorKind, onClose: () =
   }
   overlay.onclick = close;
   document.addEventListener('keydown', onKey, true);
+  const openedAt = Date.now();
+  const auto = autoMs
+    ? window.setInterval(() => {
+        if (!started ? Date.now() - openedAt >= autoMs : finished && Date.now() - doneAt >= autoMs) close();
+      }, 250)
+    : 0;
 }

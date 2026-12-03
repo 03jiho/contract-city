@@ -275,6 +275,7 @@ export const journey2: EventDef[] = [
   {
     id: 'jm_hometown',
     stage: 'midlife',
+    when: { district: ['well', 'ash', 'registry'] }, // 회랑 태생은 '내려갈' 골목이 없다
     text: '오랜만에 태어난 골목에 내려갔다. 살던 집에는 모르는 가족이 살고 있었다. 문 앞에서 아이 하나가 {name:을} 빤히 쳐다보았다.',
     choices: [
       { text: '아이에게 돈을 쥐여 준다', effects: { traits: { compassion: 4, devotion: 2 } }, result: '아이는 돈을 받아 들고 집 안으로 뛰어 들어갔다. 안에서 어머니의 목소리가 들렸다. "누가 줬니?" 아이가 대답했다. "모르는 사람."' },
@@ -382,7 +383,7 @@ export const journey2: EventDef[] = [
   {
     id: 'je_young_petitioner',
     stage: 'elder',
-    text: '우물에서 올라온 젊은이가 찾아왔다. {name}의 옛 이야기를 들었다고 했다. "당신도 거기서 시작했다면서요. 어떻게 올라왔는지 알려 주세요."',
+    text: '우물에서 올라온 젊은이가 찾아왔다. {name}의 옛 이야기를 들었다고 했다. "그 많은 계단을 어떻게 지나왔는지 알려 주세요. 저는 아직 첫 계단 앞이에요."',
     choices: [
       { text: '정직하게 이야기한다', hint: HINT, effects: { traits: { devotion: 4, compassion: 4 } }, result: '좋은 이야기만은 아니었다. 젊은이는 다 듣고 오래 말이 없다가, "그래도 가 볼게요"라고 했다. {name:은} 그 등에 대고 행운을 빌었다.' },
       { text: '추천장을 써 준다', when: { rankMin: 6 }, effects: { traits: { compassion: 5, ambition: -2 } }, result: '추천장 한 장으로 젊은이는 계약소 서기가 되었다. 계단 셋을 한 장의 종이가 대신 올라 주었다. {name}의 젊은 날에는 아무도 써 주지 않던 종이였다.' },

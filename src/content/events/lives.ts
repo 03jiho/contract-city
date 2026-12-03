@@ -133,7 +133,7 @@ export const lives: EventDef[] = [
     weight: 18,
     text: '계약소의 장부에 {name}의 이름은 없었다. 대신 숫자가 적혀 있었다. 우물에서 태어난 아이는 이름 대신 번호로 등록된다.\n\n번호를 이름으로 고쳐 달라는 청원서는 은화 세 닢이었다. 일 년 치 품삯이었다.',
     choices: [
-      { text: '일 년을 굶어서라도 이름을 산다', effects: { traits: { ambition: 5, devotion: 2 }, toll: 6, flags: ['bought_name'] }, result: '장부에 처음으로 {name}이라는 글자가 적혔다. 서기는 철자를 두 번 틀렸다.' },
+      { text: '일 년을 굶어서라도 이름을 산다', effects: { traits: { ambition: 5, devotion: 2 }, toll: 6, flags: ['bought_name'] }, result: '장부에 처음으로 {name:이라는} 글자가 적혔다. 서기는 철자를 두 번 틀렸다.' },
       { text: '번호로 산다. 이름은 우리끼리 부르면 된다', hint: HINT, effects: { traits: { devotion: 4, cold: 2 } }, result: '우물 사람들은 서로를 이름으로 불렀다. 장부가 무엇이라 적든.' },
       { text: '남의 이름을 훔쳐 등록한다', effects: { traits: { cold: 4, suspicion: 3 }, rank: 1, flags: ['stolen_name'] }, result: '죽은 사다리꾼의 이름이었다. 그 이름으로 한 칸 위 동네에 방을 얻었다. 밤마다 그 이름이 무거웠다.' },
     ],
@@ -141,7 +141,7 @@ export const lives: EventDef[] = [
   {
     id: 'd_ash_chimney',
     stage: ['childhood', 'youth'],
-    when: { district: ['ash'] },
+    when: { district: ['ash'], ageMin: 10 }, // "열 살이 되자"
     weight: 20,
     text: '열 살이 되자 굴뚝 청소 일이 주어졌다. 좁은 굴뚝을 기어오르다 보면 위쪽 동네의 굴뚝과 이어진 곳이 있었다. 거기서는 고기 굽는 냄새가 났다.\n\n작업반장은 위쪽 굴뚝에 들어가면 손을 자른다고 했다.',
     choices: [
@@ -317,7 +317,7 @@ export const lives: EventDef[] = [
   {
     id: 's_spirit_conscript',
     stage: ['youth', 'youngAdult'],
-    when: { kind: ['spirit'] },
+    when: { kind: ['spirit'], ageMin: 17 }, // 징집은 열일곱부터
     weight: 16,
     text: '회랑이 정령 계약자를 징집했다. 바람을 부리는 자는 전장에서도, 공사장에서도 쓸모가 있었다. 징병관은 명단에 {name}의 이름을 적으며 말했다. "정령 붙은 놈들은 몸이 튼튼하지. 다른 데 쓸 데도 없고."',
     choices: [

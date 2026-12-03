@@ -30,14 +30,23 @@ export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasur
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
-  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline',
+  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline', 'crowned',
 ];
 
 const JOSA: Record<string, [string, string]> = {
   이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
   을: ['을', '를'], 를: ['을', '를'], 과: ['과', '와'], 와: ['과', '와'],
   으로: ['으로', '로'], 로: ['으로', '로'],
+  이라는: ['이라는', '라는'], 이라: ['이라', '라'], 이었: ['이었', '였'],
 };
+
+/** 이름이 지워진 생: "{name}의 이름"이 문맥에 맞게. 부르거나 아는 문장이면 그 사람 자체를, 아니면(장부·명단·간판) "지워진 이름"을 */
+const CALLS = /부르|불렀|불렸|불러|연호|외쳤|알았|알아|기억/;
+const erasedNameText = (text: string) =>
+  text
+    .split(/(?<=[.!?…]["」』]?)(?=\s)/)
+    .map((sent) => sent.replace(/\{name\}의 이름(을|를|이|가|은|는|도|만)?/g, (_m, j?: string) => (j && CALLS.test(sent) ? `{name:${j}}` : `지워진 이름${j ?? ''}`)))
+    .join('');
 
 /** 받침에 맞춰 조사를 붙인다. josa('엘린','이') → '엘린이' */
 export function josa(word: string, j: string): string {
@@ -70,6 +79,7 @@ export function fill(s: LifeState, text: string): string {
     pastName: s.past?.name ?? '누군가',
     pastContractor: s.past ? CONTRACTORS[s.past.contractor].name : '그것',
   };
+  if (s.flags.includes('name_erased')) text = erasedNameText(text);
   return text.replace(/\{(\w+)(?::([^}]+))?\}/g, (m, key: string, j?: string) => {
     if (key === 'say') return (j && voiceOf(j, s.contractor.kind)) || m; // {say:키} = 계약체마다 다른 대사 (content/voices.ts)
     const v = values[key];
@@ -120,7 +130,9 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
   const omens = Object.entries(BALANCE.omens).filter(([, p]) => rand(r) < p).map(([f]) => f);
   const myName = name?.trim() || pick(r, NAMES);
   // 생애 내내 다시 등장할 세 사람: 소꿉친구, 맞수, 마음이 가는 사람
-  const others = NAMES.filter((n) => n !== myName);
+  // 지난 생의 이름은 피한다 (전생의 이름이 소꿉친구로 나오면 헷갈린다)
+  const taken = [myName, opts.past?.name, inh?.pastName];
+  const others = NAMES.filter((n) => !taken.includes(n));
   const npcNames: string[] = [];
   while (npcNames.length < 3) {
     const n = pick(r, others);
@@ -192,7 +204,7 @@ export function epilogue(s: LifeState): string[] {
   if (s.treasure) {
     const t = TREASURES[s.treasure];
     if (s.flags.includes('treasure_guarded')) out.push(`가장 아끼던 ${t}만은 끝까지 지켰다.`);
-    else if (s.flags.includes('treasure_lost')) out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 계약체에게 빼앗겼다.`);
+    else if (s.flags.includes('treasure_lost')) { if (s.treasure !== 'name') out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 계약체에게 빼앗겼다.`); }
     else out.push(`가장 아끼던 ${josa(t, '은')} 끝내 빼앗기지 않았다.`);
   }
   for (const [, line] of LEGACY_LINES.filter(([f]) => s.flags.includes(f)).slice(0, 2)) out.push(line);
@@ -244,6 +256,7 @@ function payToll(s: LifeState, amount: number): StepResult | null {
     if (canGuard) s.guard ??= 'g_treasure';
     else {
       s.flags.push('treasure_lost');
+      markNameLoss(s);
       log(s, 'event', fill(s, s.flags.includes('abandoned') ? UI.treasureTakenAlone : UI.treasureTaken));
       lose(s, TREASURES[s.treasure]);
     }
@@ -303,6 +316,11 @@ function trackBond(s: LifeState) {
   else h.push([s.age, a, d]);
 }
 
+/** 가장 아끼는 것이 '이름'이었고 빼앗겼다면, 이후 서술은 이름이 지워진 생으로 바뀐다. */
+const markNameLoss = (s: LifeState) => {
+  if (s.treasure === 'name' && s.flags.includes('treasure_lost') && !s.flags.includes('name_erased')) s.flags.push('name_erased');
+};
+
 function applyEffects(s: LifeState, fx?: Effects): StepResult {
   if (!fx) return 'continue';
   const bondBefore = bondOf(s);
@@ -328,6 +346,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
   if (fx.lastWords) s.lastWords = clamp(s.lastWords + fx.lastWords, 0, BALANCE.lastWords);
   if (fx.treasure) s.treasure = fx.treasure;
   for (const f of fx.flags ?? []) if (!s.flags.includes(f)) s.flags.push(f);
+  markNameLoss(s);
   if (fx.unflags) s.flags = s.flags.filter((f) => !fx.unflags!.includes(f));
   if (fx.district) s.district = fx.district;
   if (fx.rank || fx.rankAtLeast != null) {
@@ -335,7 +354,11 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     if (fx.rankAtLeast != null) next = Math.max(next, fx.rankAtLeast);
     next = clamp(next, 0, MAX_RANK);
     if (next !== s.rank) {
-      if (next >= BALANCE.crownRank && s.rank < BALANCE.crownRank) log(s, 'omen', `crown|${UI.crownRise}|${RANKS[next].name}|glory`);
+      // 꼭대기 연출은 한 생에 한 번 (내려갔다 다시 올라와도 반복하지 않는다)
+      if (next >= BALANCE.crownRank && s.rank < BALANCE.crownRank && !s.flags.includes('crowned')) {
+        s.flags.push('crowned');
+        log(s, 'omen', `crown|${UI.crownRise}|${RANKS[next].name}|glory`);
+      }
       log(s, 'change', `${UI.rank} · ${RANKS[s.rank].name} → ${RANKS[next].name}`);
       (s.rankHistory ??= []).push([s.age, next]);
       s.rank = next;
@@ -350,7 +373,7 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
     Math.abs(moved) >= BALANCE.voiceThreshold && rand(s) < BALANCE.voiceChance ? (moved > 0 ? voice.approve : voice.disapprove) : undefined;
   speak(s, refresh(s, bondBefore) ?? affinityLines); // 한 선택에 계약체의 말은 한 줄만
   if (fx.toll) {
-    const r = payToll(s, fx.toll * BALANCE.eventTollGain);
+    const r = payToll(s, fx.toll > 0 ? fx.toll * BALANCE.eventTollGain : fx.toll);
     if (r) return r;
   }
   if (fx.ending) return finish(s, fx.ending);
@@ -395,7 +418,18 @@ export function lifespanOf(s: LifeState): number {
   const L = BALANCE.lifespan;
   const used = BALANCE.lastWords - s.lastWords;
   const v = L.base + (L.district[s.district] ?? 0) + (familyOf(s.family)?.lifespanMod ?? 0) - used * L.oathCut;
-  return clamp(v, L.floor, L.base);
+  return Math.max(clamp(v, L.floor, L.base), s.reprieve ?? 0);
+}
+
+/** 떠난 생: 결과 문장 중 떠난 계약체가 나오는 문장만 덜어 낸다 (본문은 select.ts의 absentOk가 거른다) */
+function withoutContractor(s: LifeState, text: string): string {
+  const name = CONTRACTORS[s.contractor.kind].name;
+  const gone = (t: string) => t.includes('{contractor') || t.includes('{say:') || t.includes(name);
+  return text
+    .split('\n\n')
+    .map((p) => p.split(/(?<=[.!?…]["」』]?)\s+/).filter((t) => !gone(t)).join(' '))
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /** 세월이 흐를 때 정산 예정 나이를 넘겨 건너뛰지 않게 한다 (종언의 생은 제외) */
@@ -418,7 +452,7 @@ export function step(s: LifeState): StepResult {
   // 수명이 다하면 노년기를 기다리지 않고 정산의 날이 온다
   if (s.contractor.kind !== 'calamity' && s.age >= lifespanOf(s) && s.age < STAGES[STAGES.length - 1].ageMax) { // 종언의 생은 제 재앙으로 끝난다
     log(s, 'stage', UI.finalStage);
-    log(s, 'event', fill(s, s.flags.includes('abandoned') ? UI.reckoningEarlyAlone : UI.reckoningEarly));
+    log(s, 'event', fill(s, UI.reckoningEarly));
     return present(s, FINAL_EVENT);
   }
 
@@ -491,6 +525,8 @@ export function choose(s: LifeState, index: number): StepResult {
     log(s, 'choice', `「${UI.lastWord}」 ${fill(s, c.text)}`);
     const nth = BALANCE.lastWords - s.lastWords; // 0, 1, 2번째
     s.lastWords--;
+    // "아직은 아니다": 혈서가 수명을 깎아도 물린 죽음이 곧장 돌아오지 않게, 몇 해는 확실히 빌린다
+    if (ev.id === 'g_death') s.reprieve = s.age + BALANCE.deathReprieve;
     s.dominance = clamp(s.dominance + BALANCE.lastWordDominance, -100, 100);
     if (!s.flags.includes('abandoned')) s.affinity = clamp(s.affinity + CONTRACTORS[kind].oath.affinity, 0, 100);
     const p = BALANCE.twistBase - s.affinity * BALANCE.twistPerAffinity + CONTRACTORS[kind].twistMod;
@@ -500,10 +536,11 @@ export function choose(s: LifeState, index: number): StepResult {
       effects = byKind?.twisted ?? c.lastWord.twisted;
       result = byKind?.twistedResult ?? c.lastWord.twistedResult;
     } else if (byKind?.result) result = byKind.result;
-    oath = { twisted, cost: BALANCE.oathToll[nth] ?? 0 };
+    oath = { twisted, cost: ev.id === 'g_death' ? 0 : (BALANCE.oathToll[nth] ?? 0) }; // 죽음을 물린 혈서의 값은 깎인 수명으로 치른다
   } else {
     log(s, 'choice', fill(s, c.text));
   }
+  if (result && s.flags.includes('abandoned')) result = withoutContractor(s, result);
   if (result) log(s, 'result', fill(s, result));
   if (oath) {
     speak(s, oath.twisted ? CONTRACTORS[s.contractor.kind].oath.twist : CONTRACTORS[s.contractor.kind].oath.obey);

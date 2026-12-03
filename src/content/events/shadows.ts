@@ -1,6 +1,6 @@
 // 새 계약체와 그림자끼리의 관계.
 //   - 핏줄의 그림자: 가문을 따라 붙은 계약체 (flag bloodline)
-//   - 도플갱어 / 저승사자 / 베히모스 / 세이렌의 생
+//   - 도플갱어 / 아누비스 / 베히모스 / 세이렌의 생
 //   - 도시가 새 계약체를 대하는 법
 //   - 세 사람(친구·맞수·연인)의 계약체가 내 것과 원수인지, 한편인지 (Condition.tie)
 import type { EventDef } from '../../engine/types';
@@ -13,7 +13,7 @@ export const shadows: EventDef[] = [
     id: 'b_bloodline',
     stage: 'childhood',
     forced: true,
-    when: { flags: ['bloodline'], ageMin: 2 },
+    when: { flags: ['bloodline'], ageMin: 5 }, // 선택지에 말과 다짐이 있으니 말을 할 나이부터
     text: '{family}의 아이들은 대대로 {contractor:과} 계약했다. 할머니도, 그 할머니의 아버지도. {bloodWhy} 그래서 {contractor:은} {name:을} 처음 본 날 이렇게 말했다.\n\n{bloodGreet}\n\n복도에 걸린 초상화들 발치마다, 같은 모양의 그림자가 그려져 있었다.',
     choices: [
       { text: '가문의 방식대로 그것을 받든다', effects: { traits: { devotion: 5, impulse: -3 }, affinity: 8, flags: ['blood_heir'] }, result: '할머니가 가르쳐 준 대로 그림자에게 절을 했다. {contractor:은} 만족한 듯 몸을 낮췄다.\n\n{bloodBow}' },
@@ -48,7 +48,7 @@ export const shadows: EventDef[] = [
     ],
   },
 
-  // ══ 저승사자 ══
+  // ══ 아누비스 ══
   {
     id: 'k_ledger_count',
     stage: ['childhood', 'youth'],
@@ -132,7 +132,7 @@ export const shadows: EventDef[] = [
     stage: ['youth', 'youngAdult'],
     when: { kind: ['ledger'], rankMax: 7 },
     weight: 16,
-    text: '계약소의 서기장이 직접 찾아왔다. "저승사자와 계약했다지? 그런 아이는 틀린 셈을 하지 않는다. 계약소에 자리를 주겠다. 신분은 묻지 않는다."',
+    text: '계약소의 서기장이 직접 찾아왔다. "아누비스와 계약했다지? 그런 아이는 틀린 셈을 하지 않는다. 계약소에 자리를 주겠다. 신분은 묻지 않는다."',
     choices: [
       { text: '자리를 받는다', effects: { traits: { cold: 4, ambition: 4 }, rankAtLeast: 6, affinity: 5 }, result: '{name}의 책상은 창가에 놓였다. 첫날부터 남의 실수를 셋이나 찾아냈다. 동료들은 웃지 않았다.' },
       { text: '"남의 장부는 쓰지 않겠다"', hint: HINT, effects: { traits: { impulse: 4, devotion: 3 }, affinity: -5 }, result: '서기장은 어깨를 으쓱하고 돌아갔다. {contractor:은} 밤새 손해 본 액수를 읊었다.' },

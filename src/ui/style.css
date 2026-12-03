@@ -33,6 +33,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .btn:hover { border-color: var(--dim); }
 .btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn-auto[aria-pressed='true'] { background: var(--seal); border-color: var(--seal); color: #fff; }
+.btn-auto[aria-pressed='true']::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #fff; vertical-align: middle; animation: auto-pulse 1.2s ease-in-out infinite; }
+@keyframes auto-pulse { 50% { opacity: 0.25; } }
+.no-motion .btn-auto[aria-pressed='true']::before { animation: none; }
 .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff4ee; }
 .btn.primary:hover { background: var(--seal-ink); border-color: var(--seal-ink); }
 .btn.ghost { border-color: transparent; color: var(--dim); }
@@ -1094,3 +1098,65 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .appraisal.begun .ap-intro { pointer-events: none; }
 /* 눈금 룰렛: 빛이 오르내리는 칸 */
 .ap-gauge li.cur { color: var(--ink); border-color: var(--seal-ink); background: rgba(196, 67, 47, 0.24); box-shadow: 0 0 14px rgba(196, 67, 47, 0.35); transition: none; }
+
+/* ════════ 감정식 확장: 더 큰 판, 도는 문자 고리, 계약체의 이름, 숨죽이는 순간, 충격파 ════════ */
+.appraisal { gap: clamp(1rem, 3vh, 2rem); padding-top: clamp(3.4rem, 8vh, 5rem); }
+.ap-label { font-size: 0.95rem; letter-spacing: 0.32em; }
+.ap-stage { grid-template-columns: min(62vw, 26rem, 44vh) min(30vw, 12.5rem); gap: clamp(1.6rem, 6vw, 4.5rem); margin-bottom: 2.6rem; opacity: 0; transform: scale(0.9); }
+.appraisal.begun .ap-stage { animation: ap-stage-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes ap-stage-in { to { opacity: 1; transform: none; } }
+.ap-needle { top: -4.4rem; height: 4.2rem; width: 3px; }
+.ap-drop { width: 13px; height: 17px; }
+.ap-sigil { inset: 9%; transition: filter 1.2s ease; }
+.ap-sigil path { stroke-width: 2.3; }
+.ap-sigil .accent { stroke: #ff5a3c; stroke-width: 3.2; }
+.appraisal.named .ap-sigil { filter: drop-shadow(0 0 14px rgba(196, 67, 47, 0.55)); }
+.appraisal.named .ap-sigil .accent { stroke-dashoffset: 0; animation: ap-pulse 2.4s ease-in-out infinite; }
+@keyframes ap-pulse { 0%, 100% { stroke: #ff5a3c; filter: drop-shadow(0 0 4px rgba(255, 80, 50, 0.7)); } 50% { stroke: #ffc0a8; filter: drop-shadow(0 0 14px rgba(255, 90, 60, 1)); } }
+.ap-gauge { gap: 0.5rem; }
+.ap-gauge li { padding: clamp(0.35rem, 1.3vh, 0.75rem) 1rem; font-size: clamp(0.86rem, 2vh, 1.08rem); letter-spacing: 0.04em; }
+.ap-stamp-name { font-size: clamp(2.4rem, min(11vw, 8vh), 4.8rem); }
+.ap-words { max-width: 40rem; }
+.ap-judge, .ap-voice { font-size: 1.12rem; }
+.ap-intro-title { font-size: clamp(2.8rem, 10vw, 4.6rem); }
+.ap-intro-sub { max-width: 36rem; font-size: 1.08rem; }
+
+/* 판 둘레의 감정 문자 고리 (두 겹이 서로 반대로 돈다) */
+.ap-runes { position: absolute; inset: -8%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
+  background: repeating-conic-gradient(rgba(225, 120, 95, 0.75) 0 1.1deg, transparent 1.1deg 6deg, rgba(225, 120, 95, 0.4) 6deg 6.6deg, transparent 6.6deg 15deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 89%, #000 90%, #000 97%, transparent 98%);
+  mask: radial-gradient(circle closest-side, transparent 89%, #000 90%, #000 97%, transparent 98%); }
+.ap-runes.inner { inset: 3%; background: repeating-conic-gradient(rgba(225, 120, 95, 0.5) 0 0.8deg, transparent 0.8deg 4deg); }
+.appraisal.begun .ap-runes { opacity: 0.75; animation: ap-spin 70s linear infinite; }
+.appraisal.begun .ap-runes.inner { opacity: 0.45; animation: ap-spin 44s linear infinite reverse; }
+.appraisal.named .ap-runes { opacity: 1; animation-duration: 18s; }
+.appraisal.named .ap-runes.inner { opacity: 0.8; animation-duration: 12s; }
+@keyframes ap-spin { to { rotate: 360deg; } }
+
+/* 계약체의 이름이 판 아래에 새겨진다 */
+.ap-name { position: absolute; left: 50%; bottom: -3rem; translate: -50% 0; margin: 0; white-space: nowrap; font-family: var(--serif); font-size: 1.4rem; letter-spacing: 0.5em; padding-left: 0.5em; color: var(--seal-ink); opacity: 0; }
+.appraisal.named .ap-name { animation: ap-name 1.6s ease forwards; }
+@keyframes ap-name { from { opacity: 0; letter-spacing: 1.4em; filter: blur(6px); } to { opacity: 1; letter-spacing: 0.5em; filter: none; } }
+
+/* 도장 직전: 숨죽이는 순간 */
+.appraisal.tense { background: radial-gradient(ellipse at 50% 42%, #0f0b0a, #030202 70%); }
+.appraisal.tense .ap-plate { animation: ap-heart 0.62s ease-in-out 2; }
+.appraisal.tense .ap-gauge { opacity: 0.5; transition: opacity 0.4s; }
+@keyframes ap-heart { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.06); } 55% { transform: scale(0.99); } }
+
+/* 도장이 찍히는 순간: 판에서 퍼지는 충격파와 화면의 섬광 */
+.ap-shock { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--stamp-c); opacity: 0; pointer-events: none; }
+.appraisal.stamped .ap-shock { animation: ap-shock 1.1s ease-out forwards; }
+@keyframes ap-shock { from { opacity: 0.95; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+.appraisal::after { content: ''; position: absolute; inset: 0; background: var(--stamp-c); opacity: 0; pointer-events: none; }
+.appraisal.stamped::after { animation: ap-flash 0.55s ease-out; }
+@keyframes ap-flash { from { opacity: 0.35; } to { opacity: 0; } }
+@media (max-width: 640px) {
+  .ap-stage { grid-template-columns: min(56vw, 18rem) min(34vw, 9rem); }
+  .ap-gauge li { font-size: 0.8rem; padding: 0.45rem 0.5rem; }
+  .ap-name { font-size: 1.05rem; bottom: -2.4rem; }
+}
+
+/* 다른 화면의 계약체 인: 핵심(눈·심장)만 붉게 빛난다 */
+.sigil .accent, .oath-sigil .accent, .spectacle-art .accent { stroke: #ff5a3c; stroke-width: 2.8; filter: drop-shadow(0 0 4px rgba(255, 80, 50, 0.7)); }
+@media (max-height: 720px) { .ap-label { display: none; } .appraisal { padding-top: 3.6rem; padding-bottom: 2.4rem; } .ap-stamp-name { font-size: 2.4rem; } .ap-judge, .ap-voice { font-size: 0.98rem; } }

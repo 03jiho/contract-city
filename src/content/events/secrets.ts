@@ -1,5 +1,5 @@
 // 계약체마다 한 생에 한 번 열리는 특수 사건 (secret_*).
-//   개인의 일 (중간 난이도): 아귀·망령·도플갱어·저승사자. 장년 이후, 관계가 깊을 때.
+//   개인의 일 (중간 난이도): 아귀·망령·도플갱어·아누비스. 장년 이후, 관계가 깊을 때.
 //   도시의 일 (높은 난이도): 악마·정령·신의 잔재·베히모스·세이렌. 먼저 전조(om_*)가 와야 하고,
 //     친밀 80 이상, 그 계약체가 좋아하는 성향이 가장 깊어야 열린다.
 // 아홉 비밀을 모두 보면 업적 '아홉 개의 비밀'.
@@ -178,11 +178,11 @@ export const secrets: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { kind: ['ledger'], ageMin: 40, any: DEEP },
     weight: 30,
-    text: '저승사자가 명부를 넘기다 멈췄다. "…오기(誤記)다." 처음 듣는 당황한 목소리였다.\n\n명부에서 {name}의 이름과 다른 사람의 이름이 뒤바뀌어 적혀 있었다. 그 사람은 우물에 사는 늙은 짐꾼이었다. 명부대로라면 그는 {name}의 남은 날을, {name:은} 그의 남은 날을 살게 되어 있었다.',
+    text: '아누비스가 장부를 넘기다 멈췄다. "…오기(誤記)다." 처음 듣는 당황한 목소리였다.\n\n장부에서 {name}의 이름과 다른 사람의 이름이 뒤바뀌어 적혀 있었다. 그 사람은 우물에 사는 늙은 짐꾼이었다. 장부대로라면 그는 {name}의 남은 날을, {name:은} 그의 남은 날을 살게 되어 있었다.',
     choices: [
-      { text: '명부를 바로잡는다', hint: HINT, effects: { traits: { devotion: 5, compassion: 3 }, affinity: 10, flags: ['secret_ledger'] }, result: '"정확하군." 저승사자가 처음으로 {name}에게 고개를 숙였다. 그 주에 늙은 짐꾼은 조용히 세상을 떴다. 장례식에 간 사람은 {name} 하나뿐이었다.' },
-      { text: '그대로 둔다', effects: { traits: { cold: 6, ambition: 3 }, affinity: -5, toll: -12, flags: ['secret_ledger'] }, result: '{name}의 장부가 조금 가벼워졌다. 우물의 늙은 짐꾼은 이유도 모른 채 하루가 다르게 쇠약해졌다. 저승사자는 그 줄을 오래 쳐다보았다. "…기록은 기록이다."' },
-      { text: '그 짐꾼을 찾아간다', effects: { traits: { compassion: 6 }, affinity: 5, toll: 5, flags: ['secret_ledger'] }, result: '짐꾼은 모든 이야기를 듣고 웃었다. "그럼 우리 둘 다 덤으로 사는 셈이군." 그날부터 두 사람은 매주 같은 술집에서 만났다. 명부에서 둘의 이름은 나란히 붙어 있었다.' },
+      { text: '장부를 바로잡는다', hint: HINT, effects: { traits: { devotion: 5, compassion: 3 }, affinity: 10, flags: ['secret_ledger'] }, result: '"정확하군." 아누비스가 처음으로 {name}에게 고개를 숙였다. 그 주에 늙은 짐꾼은 조용히 세상을 떴다. 장례식에 간 사람은 {name} 하나뿐이었다.' },
+      { text: '그대로 둔다', effects: { traits: { cold: 6, ambition: 3 }, affinity: -5, toll: -12, flags: ['secret_ledger'] }, result: '{name}의 장부가 조금 가벼워졌다. 우물의 늙은 짐꾼은 이유도 모른 채 하루가 다르게 쇠약해졌다. 아누비스는 그 줄을 오래 쳐다보았다. "…기록은 기록이다."' },
+      { text: '그 짐꾼을 찾아간다', effects: { traits: { compassion: 6 }, affinity: 5, toll: 5, flags: ['secret_ledger'] }, result: '짐꾼은 모든 이야기를 듣고 웃었다. "그럼 우리 둘 다 덤으로 사는 셈이군." 그날부터 두 사람은 매주 같은 술집에서 만났다. 장부에서 둘의 이름은 나란히 붙어 있었다.' },
     ],
   },
 ];
