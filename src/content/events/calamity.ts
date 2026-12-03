@@ -20,6 +20,7 @@ export const calamity: EventDef[] = [
       {
         text: '그림자를 밟고 서서, 울면서 참는다',
         effects: { traits: { devotion: 5, impulse: -4 }, dominance: 10, toll: 4 },
+        risk: { by: 'dominance', chance: 0.3, effects: { traits: { devotion: 2 }, toll: 6, lose: '아버지의 그림자' }, result: '다섯 살의 발은 너무 가벼웠다. 그것은 {name}의 발바닥 밑에서 빠져나가 문지방을 넘었다. 아침에 아버지는 햇빛 아래 서 있었고, 바닥에는 아무것도 비치지 않았다.' },
         result: '밤새 발밑이 끓었다. 아침이 되자 그것은 잠잠해졌다. 다만 {name}의 손톱 밑이 까맣게 물들어 있었다.',
       },
       {
@@ -65,6 +66,7 @@ export const calamity: EventDef[] = [
       {
         text: '손목을 내민다. 묶이는 편이 낫다',
         effects: { traits: { devotion: 4, ambition: -4 }, dominance: 10, toll: 8, flags: ['appraised', 'calamity_chained'] },
+        risk: { by: 'dominance', chance: 0.3, effects: { traits: { suspicion: 4 }, toll: 12, rank: -1, flags: ['appraised', 'calamity_chained'] }, result: '사슬은 채워졌다. 그리고 {name}의 손목 위에서 녹슬었다. 사슬을 쥔 심문관의 손이 먼저 검게 썩어 들어갔다. 회랑은 {name:을} 지하 가장 깊은 방에 가두었고, 그것은 그 어둠 속에서 더 커졌다.' },
         result: '사슬이 채워지는 순간, 발밑의 어둠이 한 뼘 줄었다. 심문관들은 {name:을} 회랑 지하로 데려갔다. 그곳에서 {name:은} 그것을 누르는 법을 배웠다. 피를 흘리면서.',
       },
       {
@@ -101,6 +103,7 @@ export const calamity: EventDef[] = [
       {
         text: '거절하고, 제 피로 그것을 다시 묶는다',
         effects: { traits: { devotion: 5, ambition: -4 }, dominance: 20, toll: 15, flags: ['calamity_awake'] },
+        risk: { by: 'dominance', chance: 0.35, effects: { traits: { devotion: 3, suspicion: 3 }, dominance: -5, toll: 18, lose: '왼손', flags: ['calamity_awake'] }, result: '피가 모자랐다. 어둠은 피를 다 마시고도 묶이지 않았고, 대신 피를 흘린 손을 통째로 가져갔다. {contractor:이} {name}의 귀에 대고 속삭였다. "다음엔 네가 모자랄 거다."' },
         result: '손목을 그어 발밑의 어둠에 피를 먹였다. 사흘 동안 열이 났다. 나흘째 아침, 그것은 다시 {name}의 그림자 모양으로 돌아와 있었다.',
       },
       {

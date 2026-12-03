@@ -10,8 +10,9 @@ export const society: EventDef[] = [
     id: 'y_irregular',
     stage: 'youth',
     forced: true,
-    spectacle: { art: 'star', tone: 'glory', title: '규격 외', sub: '유리판 밖으로 피가 기어 나갔다' },
-    when: { flags: ['appraised'], any: [{ gradeMin: 6 }, { gradeMin: 5, rankMax: 5 }] },
+    spectacle: { art: 'star', tone: 'glory', title: '{grade}', sub: '유리판 밖으로 피가 기어 나갔다' },
+    // 규격 외(종언)는 calamity.ts의 x_appraisal이 감정식을 따로 치른다
+    when: { flags: ['appraised'], gradeMin: 5, gradeMax: 5, rankMax: 5 },
     text:
       '감정관의 손에서 유리판이 떨어졌다. 핏방울이 판 밖으로 기어 나가고 있었다.\n\n' +
       '"{grade}." 장내가 얼어붙었다. 사흘 뒤, 금빛 회랑의 문장을 단 마차가 {district}까지 내려왔다. 이 골목에 마차가 들어온 것은 처음이었다.',

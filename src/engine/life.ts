@@ -544,7 +544,9 @@ export function choose(s: LifeState, index: number): StepResult {
     if (ev.id === 'g_death') s.reprieve = s.age + BALANCE.deathReprieve;
     s.dominance = clamp(s.dominance + BALANCE.lastWordDominance, -100, 100);
     if (!s.flags.includes('abandoned')) s.affinity = clamp(s.affinity + CONTRACTORS[kind].oath.affinity, 0, 100);
-    const p = BALANCE.twistBase - s.affinity * BALANCE.twistPerAffinity + CONTRACTORS[kind].twistMod;
+    // 종언은 친해지는 상대가 아니다: 명령이 먹히는지는 고삐(주도권)가 정한다
+    const lean = kind === 'calamity' ? 50 + s.dominance / 2 : s.affinity;
+    const p = BALANCE.twistBase - lean * BALANCE.twistPerAffinity + CONTRACTORS[kind].twistMod;
     const twisted = rand(s) < p;
     if (twisted) {
       s.twists++;
@@ -555,7 +557,8 @@ export function choose(s: LifeState, index: number): StepResult {
   } else {
     log(s, 'choice', fill(s, c.text));
     if (c.risk) {
-      const p = clamp(c.risk.chance - (s.affinity - 50) * BALANCE.riskPerAffinity, BALANCE.riskMin, BALANCE.riskMax);
+      const lean = c.risk.by === 'dominance' ? s.dominance / 2 : s.affinity - 50; // 둘 다 -50 ~ 50
+      const p = clamp(c.risk.chance - lean * BALANCE.riskPerAffinity, BALANCE.riskMin, BALANCE.riskMax);
       if (rand(s) < p) {
         effects = c.risk.effects;
         result = c.risk.result;

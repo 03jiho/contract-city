@@ -77,8 +77,9 @@ export interface ChoiceDef {
   effects?: Effects;
   result?: string;
   next?: string;
-  /** 어긋날 수 있는 선택. chance 확률(친화도가 높을수록 낮아진다)로 effects/result 대신 이쪽이 적용된다 */
-  risk?: { chance: number; effects: Effects; result: string };
+  /** 어긋날 수 있는 선택. chance 확률로 effects/result 대신 이쪽이 적용된다.
+   *  친화도가 높을수록(by: 'dominance'면 주도권이 높을수록) 덜 어긋난다 */
+  risk?: { chance: number; effects: Effects; result: string; by?: 'dominance' };
   /** 마지막 한마디 선택지. 남은 횟수가 있을 때만 보이고, 일정 확률로 twisted가 대신 적용된다 */
   lastWord?: {
     twisted: Effects;
