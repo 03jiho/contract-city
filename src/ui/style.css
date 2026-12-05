@@ -1327,8 +1327,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 이름도 계약이다: 이름 짓기 창의 귀띔. 비밀 이름에 가까워지면 장부가 떨리고(stir), 다 적으면 멈춘다(known) */
 .name-lore { margin: 0.2rem 0 0; font-size: 0.78rem; line-height: 1.55; color: var(--faint); font-style: italic; transition: color 0.3s; }
 .name-panel.stir .name-lore { color: #d9a46a; animation: lore-tremble 0.22s steps(2) infinite; }
-.name-panel.known .name-lore { color: #f0d79c; text-shadow: 0 0 12px rgba(227, 191, 115, 0.5); }
-.name-panel.known .register-field input { border-color: #c9a25a; box-shadow: 0 0 14px rgba(227, 191, 115, 0.35); }
+.name-panel.known .name-lore { animation: lore-in 0.9s ease both; }
+.name-panel.known .register-field input { transition: border-color 0.4s, color 0.4s; outline-color: transparent; } /* 테두리 색이 이름의 색을 대신한다 */
+@keyframes lore-in { from { opacity: 0; translate: 0 4px; filter: blur(3px); } to { opacity: 1; translate: 0 0; filter: none; } }
+/* 하이델: 천 년 전의 불. 칸이 숨 쉬듯 붉게 달아오른다 */
+.name-panel[data-secret='ancient'].stir .name-lore { color: #d9866a; }
+.name-panel[data-secret='ancient'].known .name-lore { color: #eb9a7c; text-shadow: 0 0 12px rgba(210, 50, 25, 0.55); }
+.name-panel[data-secret='ancient'].known .register-field input { border-color: #b23a22; color: #f3dcc2; text-shadow: 0 0 10px rgba(230, 80, 40, 0.65); background-image: radial-gradient(ellipse 80% 120% at 50% 130%, rgba(196, 50, 30, 0.35), transparent 70%); animation: name-ember 1.8s ease-in-out infinite; }
+@keyframes name-ember { 0%, 100% { box-shadow: 0 0 10px rgba(196, 50, 30, 0.3), inset 0 -6px 14px rgba(196, 50, 30, 0.18); } 50% { box-shadow: 0 0 22px rgba(220, 70, 35, 0.55), inset 0 -10px 18px rgba(220, 70, 35, 0.3); } }
+/* 아델리크: 금박. 빛줄기가 이름 위를 천천히 지나간다 */
+.name-panel[data-secret='royal'].stir .name-lore { color: #d9b36a; }
+.name-panel[data-secret='royal'].known .name-lore { color: #f0d79c; text-shadow: 0 0 12px rgba(227, 191, 115, 0.5); }
+.name-panel[data-secret='royal'].known .register-field input { border-color: #c9a25a; color: #f6e2ae; box-shadow: 0 0 16px rgba(227, 191, 115, 0.4); background-image: linear-gradient(105deg, transparent 35%, rgba(255, 232, 170, 0.32) 50%, transparent 65%); background-size: 250% 100%; animation: name-gild 2.6s ease-in-out infinite; }
+@keyframes name-gild { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+/* 리세트: 거울. 같은 글씨가 반 박자 늦게 비껴서 한 번 더 적힌다 */
+.name-panel[data-secret='risette'].stir .name-lore { color: #a9bccb; }
+.name-panel[data-secret='risette'].known .name-lore { color: #c9d6df; text-shadow: 0 0 12px rgba(150, 182, 208, 0.45); }
+.name-panel[data-secret='risette'].known .register-field input { border-color: #8fa6b8; color: #e1e9ef; box-shadow: 0 0 14px rgba(150, 182, 208, 0.3); animation: name-ghost 0.5s ease 0.26s both, name-ghost-sway 3.2s ease-in-out 0.8s infinite alternate; }
+@keyframes name-ghost { from { text-shadow: 0 0 0 rgba(185, 205, 222, 0); } to { text-shadow: 7px 3px 0 rgba(185, 205, 222, 0.38); } }
+@keyframes name-ghost-sway { from { text-shadow: 7px 3px 0 rgba(185, 205, 222, 0.38); } to { text-shadow: 4px 2px 1px rgba(185, 205, 222, 0.22); } }
+.no-motion .name-panel.known .register-field input, .no-motion .name-panel.known .name-lore { animation: none; }
+@media (prefers-reduced-motion: reduce) { .name-panel.known .register-field input, .name-panel.known .name-lore { animation: none; } .name-panel[data-secret='risette'].known .register-field input { text-shadow: 7px 3px 0 rgba(185, 205, 222, 0.38); } }
+.no-motion .name-panel[data-secret='risette'].known .register-field input { text-shadow: 7px 3px 0 rgba(185, 205, 222, 0.38); }
 @keyframes lore-tremble { 0% { translate: 0 0; } 50% { translate: 1px 0; } 100% { translate: -1px 0; } }
 .ledger-whisper { margin: 0.3rem 0 0; text-align: center; font-size: 0.78rem; font-style: italic; color: var(--faint); opacity: 0.8; }
 .no-motion .name-panel.stir .name-lore { animation: none; }

@@ -170,15 +170,29 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     // 이름도 계약이다: 비밀 이름의 앞 글자를 적으면 장부가 떨리고, 다 적으면 멈춘다 (오늘의 운명에서는 비밀 이름이 열리지 않으니 조용하다)
     const baseLore = UI.nameLore[seed % UI.nameLore.length];
     const lore = el('p', 'name-lore', baseLore);
+    const SECRETS = [
+      { name: ANCIENT_NAME, key: 'ancient', lore: UI.nameKnownAncient, cue: 'crack' },
+      { name: ROYAL_NAME, key: 'royal', lore: UI.nameKnownRoyal, cue: 'glory' },
+      { name: RISETTE_NAME, key: 'risette', lore: UI.nameKnownRisette, cue: 'drip' },
+    ] as const;
+    let lastHit: (typeof SECRETS)[number] | undefined;
     input.oninput = () => {
       const v = input.value.trim();
       preview.textContent = `${v || '…'} · ${family.name}`;
-      const exact = !bo.daily && (v === ANCIENT_NAME || v === ROYAL_NAME || v === RISETTE_NAME);
-      const near = !bo.daily && !exact && v.length >= 2 && (ANCIENT_NAME.startsWith(v) || ROYAL_NAME.startsWith(v) || RISETTE_NAME.startsWith(v));
-      panel.classList.toggle('stir', near);
-      panel.classList.toggle('known', exact);
-      lore.textContent = exact ? UI.nameKnown : near ? UI.nameStir : baseLore;
-      if (exact) play('tick');
+      // 비밀 이름마다 장부의 반응이 다르다: 하이델은 그을음과 금, 아델리크는 금박, 리세트는 반 박자 늦은 두 번째 글씨
+      const exactHit = bo.daily ? undefined : SECRETS.find((x) => x.name === v);
+      const nearHit = bo.daily || exactHit || v.length < 2 ? undefined : SECRETS.find((x) => x.name.startsWith(v));
+      const hit = exactHit ?? nearHit;
+      panel.classList.toggle('stir', !!nearHit);
+      panel.classList.toggle('known', !!exactHit);
+      if (hit) panel.dataset.secret = hit.key;
+      else delete panel.dataset.secret;
+      lore.textContent = exactHit ? exactHit.lore : nearHit ? UI.nameStir : baseLore;
+      if (exactHit && exactHit !== lastHit) {
+        play(exactHit.cue);
+        if (exactHit.key === 'risette') setTimeout(() => play('drip'), 260); // 반 박자 늦게 한 번 더
+      }
+      lastHit = exactHit;
     };
     const row = el('div', 'panel-row');
     const reroll = el('button', 'btn', UI.reroll);
