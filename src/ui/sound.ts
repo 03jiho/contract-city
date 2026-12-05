@@ -4,7 +4,7 @@
 // 배경음·효과음은 각각 볼륨을 따로 가진다. 브라우저 정책상 첫 클릭 이후에만 소리가 난다.
 import { UI } from '../content/strings';
 
-type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end' | 'drip' | 'tick' | 'stamp' | 'crack' | 'shatter';
+type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end' | 'drip' | 'tick' | 'stamp' | 'crack' | 'shatter' | 'bells';
 export type Mood = 'calm' | 'crisis';
 
 export interface SoundSettings {
@@ -151,6 +151,17 @@ export function play(cue: Cue) {
       noise(a, out, 0.05, 1.2, 0.35, 2400);
       [3100, 2700, 3500, 2300, 4100].forEach((f, i) => tone(a, out, f, 0.02 + i * 0.07, 0.4, 'triangle', 0.025, f * 0.6));
       tone(a, out, 38, 0, 4, 'sine', 0.35, 26);
+      break;
+    case 'bells': // 대성당의 큰 종 세 번 (배음이 어긋난 종소리) + 마지막에 올라가는 금빛 종
+      [0, 0.85, 1.7].forEach((s) => {
+        tone(a, out, 98, s, 3.2, 'sine', 0.22);
+        tone(a, out, 196, s, 2.6, 'sine', 0.12);
+        tone(a, out, 233, s, 2.2, 'sine', 0.07);
+        tone(a, out, 294, s, 1.8, 'triangle', 0.05);
+        tone(a, out, 523, s, 1.2, 'sine', 0.03);
+        noise(a, out, s, 0.08, 0.12, 3000);
+      });
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(a, out, f, 2.3 + i * 0.1, 1.8, 'sine', 0.06));
       break;
     case 'end':
       tone(a, out, 196, 0, 3, 'sine', 0.1);

@@ -221,6 +221,54 @@ describe('천 년 전 (비밀 이름 하이델)', () => {
   }, 30000);
 });
 
+describe('왕의 생 (비밀 이름 아델리크)', () => {
+  it('그 이름으로 태어나면 국왕의 셋째로 왕좌에 오르고, 그 시대 사건만 겪고, 세 결말 중 하나로 끝난다', () => {
+    const counts: Record<string, number> = {};
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = newLife(seed, '아델리크');
+      expect(s.flags).toContain('era_royal');
+      expect(s.district).toBe('gilded');
+      runToEnd(s, (c, st) => c[(st.seen.length * 7 + seed) % c.length].index);
+      counts[s.ending!] = (counts[s.ending!] ?? 0) + 1;
+      expect(s.seen.every((id) => id.startsWith('ry_'))).toBe(true);
+      expect(['royal_seal', 'royal_last', 'royal_tower']).toContain(s.ending);
+      expect(s.age).toBeLessThanOrEqual(54);
+    }
+    for (const e of ['royal_seal', 'royal_last', 'royal_tower']) expect(counts[e] ?? 0).toBeGreaterThan(0);
+    console.log('왕의 결말 분포', counts);
+    // 천 년 전의 결말을 기억한다: 대관식 뒤 목소리가 그 생을 알아본다
+    const echo = newLife(3, '아델리크', { world: ['world_kaldeon'] });
+    runToEnd(echo, (c) => c[0].index);
+    expect(echo.seen).toContain('ry_echo_kaldeon');
+    // 다른 이름은 지금의 하이델에서 태어나고, 왕의 생 사건은 나오지 않는다
+    const now = newLife(1, '아델리크가');
+    runToEnd(now, (c) => c[0].index);
+    expect(now.seen.some((id) => id.startsWith('ry_'))).toBe(false);
+  }, 30000);
+});
+
+describe('리세트의 생 (비밀 이름 리세트)', () => {
+  it('그 이름으로 태어나면 백 년 전 우물에서 도플갱어와 함께 태어나고, 그 시대 사건만 겪고, 세 결말 중 하나로 끝난다', () => {
+    const counts: Record<string, number> = {};
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = newLife(seed, '리세트');
+      expect(s.flags).toContain('era_risette');
+      expect(s.district).toBe('well');
+      expect(s.contractor.kind).toBe('mirror');
+      runToEnd(s, (c, st) => c[(st.seen.length * 7 + seed) % c.length].index);
+      counts[s.ending!] = (counts[s.ending!] ?? 0) + 1;
+      expect(s.seen.every((id) => id.startsWith('rs_'))).toBe(true);
+      expect(['risette_swap', 'risette_empty', 'risette_hanged']).toContain(s.ending);
+    }
+    for (const e of ['risette_swap', 'risette_empty', 'risette_hanged']) expect(counts[e] ?? 0).toBeGreaterThan(0);
+    console.log('리세트의 결말 분포', counts);
+    // 다른 이름은 지금의 하이델에서 태어나고, 리세트의 생 사건은 나오지 않는다
+    const now = newLife(1, '리세트가');
+    runToEnd(now, (c) => c[0].index);
+    expect(now.seen.some((id) => id.startsWith('rs_'))).toBe(false);
+  }, 30000);
+});
+
 describe('돌아온 그림자 · 관계 기록 · 업적', () => {
   it('버려진 계약에서 무색을 벗어나면 계약체가 돌아오고, 손을 내밀면 계약이 되살아난다', () => {
     const s = newLife(11);

@@ -18,7 +18,7 @@ import { eraOk, inStage, selectEvent } from './select';
 import { evaluateTitles } from './titles';
 import { applyTraits, TRAITS } from './traits';
 import type {
-  ContractorKind, Effects, EndingId, EventDef, LifeState, LogKind, NewLifeOpts, StepResult, Traits, VisibleChoice,
+  ContractorKind, Effects, EndingId, Era, EventDef, LifeState, LogKind, NewLifeOpts, StepResult, Traits, VisibleChoice,
 } from './types';
 
 const byId = new Map([...EVENTS, ...GUARD_EVENTS, FINAL_EVENT].map((e) => [e.id, e]));
@@ -31,14 +31,25 @@ export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
   'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline', 'crowned', 'era_ancient',
-  'world_first_pact', 'world_well_eye', 'world_kaldeon',
+  'world_first_pact', 'world_well_eye', 'world_kaldeon', 'era_royal', 'world_kingless',
+  'era_risette', 'world_risette_swap', 'world_risette_empty', 'world_risette_hanged',
 ];
 
 /** 비밀 이름: 이 이름으로 태어나면 천 년 전, 아직 하이델이라 불리지 않던 도시에서 첫 계약자의 생을 산다 */
 export const ANCIENT_NAME = '하이델';
 export const isAncient = (s: { flags: string[] }) => s.flags.includes('era_ancient');
 /** 상단·이어하기에 보이는 신분. 천 년 전에는 신분 대신 그 아이를 부르는 말 */
-export const rankName = (s: LifeState) => (isAncient(s) ? UI.ancientRank : RANKS[s.rank]?.name ?? '');
+/** 비밀 이름: 이 이름으로 태어나면 지금의 왕좌, 국왕의 셋째로 태어난다. 왕관은 고삐다 */
+export const ROYAL_NAME = '아델리크';
+export const isRoyal = (s: { flags: string[] }) => s.flags.includes('era_royal');
+/** 비밀 이름: 이 이름으로 태어나면 백 년 전 이름 없는 우물, 해방회를 세운 여자의 생을 산다. 그림자는 도플갱어다 */
+export const RISETTE_NAME = '리세트';
+export const isRisette = (s: { flags: string[] }) => s.flags.includes('era_risette');
+/** 이 결말이 비밀 이름의 생에서 나왔으면 그 시대 (같은 운명 다시 살기는 그 시대로 바로 간다) */
+export const endingEra = (id: string): Era | undefined => (id.startsWith('ancient_') ? 'ancient' : id.startsWith('royal_') ? 'royal' : id.startsWith('risette_') ? 'risette' : undefined);
+/** 상단·이어하기에 보이는 신분. 천 년 전에는 신분 대신 그 아이를 부르는 말, 왕의 생에서는 왕좌의 자리 */
+export const rankName = (s: LifeState) =>
+  isAncient(s) ? UI.ancientRank : isRoyal(s) ? (s.flags.includes('ry_crowned') ? UI.royalKing : UI.royalPrince) : isRisette(s) && s.flags.includes('rs_founded') ? UI.risetteLeader : RANKS[s.rank]?.name ?? '';
 
 const JOSA: Record<string, [string, string]> = {
   이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
@@ -152,6 +163,10 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
   if (opts.past) flags.push('has_past');
   // 천 년 전의 생: 그림자는 처음부터 종언이고, 구역도 가문도 없던 시절이다
   if (myName === ANCIENT_NAME) return ancientLife(seed, r.rng, traits, npcNames);
+  // 왕의 생: 열네 계층 맨 위, 국왕의 셋째. 핏줄의 그림자는 신의 잔재다
+  if (myName === ROYAL_NAME) return royalLife(seed, r.rng, traits, npcNames, opts.world ?? []);
+  // 리세트의 생: 백 년 전 이름 없는 우물. 그림자는 언젠가 자리를 빼앗는다는 도플갱어다
+  if (myName === RISETTE_NAME) return risetteLife(seed, r.rng, traits, npcNames, opts.world ?? []);
   const s: LifeState = {
     seed, rng: r.rng,
     name: myName,
@@ -206,6 +221,61 @@ function ancientLife(seed: number, rng: number, base: Traits, npcNames: string[]
   return s;
 }
 
+function royalLife(seed: number, rng: number, base: Traits, npcNames: string[], world: string[]): LifeState {
+  const traits = { ...base };
+  for (const [t, v] of Object.entries({ ...CONTRACTORS.godRemnant.innate, ambition: 8, suspicion: 6 })) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
+  const s: LifeState = {
+    seed, rng,
+    name: ROYAL_NAME,
+    age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
+    traits,
+    contractor: { kind: 'godRemnant', grade: 5 },
+    district: 'gilded',
+    rank: MAX_RANK,
+    birthRank: MAX_RANK,
+    rankHistory: [[0, MAX_RANK]],
+    bondHistory: [[0, BALANCE.startAffinity, 0]],
+    npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
+    treasure: null,
+    titles: [], titlesEver: [],
+    affinity: BALANCE.startAffinity, dominance: 0,
+    lastWords: BALANCE.lastWords, twists: 0,
+    toll: 0, losses: [],
+    // 지난 생이 남긴 것(천 년 전의 결말 포함)은 그대로 이어진다: 우물 바닥의 눈이 그것을 기억한다
+    flags: ['era_royal', ...world], seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    log: [], ending: null,
+  };
+  log(s, 'stage', STAGES[0].name);
+  return s;
+}
+
+function risetteLife(seed: number, rng: number, base: Traits, npcNames: string[], world: string[]): LifeState {
+  const traits = { ...base };
+  for (const [t, v] of Object.entries({ ...CONTRACTORS.mirror.innate, compassion: 6, impulse: 4 })) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
+  const s: LifeState = {
+    seed, rng,
+    name: RISETTE_NAME,
+    age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
+    traits,
+    contractor: { kind: 'mirror', grade: 3 },
+    district: 'well',
+    rank: 0,
+    birthRank: 0,
+    rankHistory: [[0, 0]],
+    bondHistory: [[0, BALANCE.startAffinity, 0]],
+    npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
+    treasure: null,
+    titles: [], titlesEver: [],
+    affinity: BALANCE.startAffinity, dominance: 0,
+    lastWords: BALANCE.lastWords, twists: 0,
+    toll: 0, losses: [],
+    flags: ['era_risette', ...world], seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    log: [], ending: null,
+  };
+  log(s, 'stage', STAGES[0].name);
+  return s;
+}
+
 /** 단계 안에서 slot번째 사건이 일어날 대략의 나이 */
 const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
   slot >= stage.slots ? stage.ageMax + 1 : stage.ageMin + Math.floor(((stage.ageMax - stage.ageMin) * slot) / stage.slots);
@@ -228,6 +298,8 @@ export function epilogue(s: LifeState): string[] {
   const born = RANKS[bornRank].name;
   const now = RANKS[s.rank].name;
   if (isAncient(s)) out.push(UI.ancientEpilogue);
+  else if (isRoyal(s)) out.push(s.flags.includes('ry_crowned') ? UI.royalEpilogue : UI.royalEpilogueUncrowned);
+  else if (isRisette(s)) out.push(s.flags.includes('rs_founded') ? UI.risetteEpilogue : UI.risetteEpilogueUnfounded);
   else if (bornRank === s.rank) {
     out.push(s.rank <= 3 ? `${josa(born, '로')} 태어나, 끝내 그 계단을 벗어나지 못했다.` : `${josa(born, '로')} 태어나, 그 자리를 끝까지 지켰다.`);
   } else out.push(`${josa(born, '로')} 태어나, ${josa(now, '로')} 눈을 감았다.`);
@@ -263,7 +335,7 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
 
 /** 조기 사망. 종언의 그릇은 죽지 않는다: 비워진 자리에 그것이 들어앉는다 */
 const die = (s: LifeState) =>
-  isAncient(s) ? finish(s, 'ancient_ruin', true) : s.contractor.kind === 'calamity' ? finish(s, 'devoured') : finish(s, 'settlement', true);
+  isAncient(s) ? finish(s, 'ancient_ruin', true) : isRoyal(s) ? finish(s, 'royal_seal', true) : isRisette(s) ? finish(s, 'risette_hanged', true) : s.contractor.kind === 'calamity' ? finish(s, 'devoured') : finish(s, 'settlement', true);
 
 function lose(s: LifeState, what: string) {
   const text = fill(s, what);
@@ -503,6 +575,7 @@ export function step(s: LifeState): StepResult {
 
   // 수명이 다하면 노년기를 기다리지 않고 정산의 날이 온다
   if (s.contractor.kind !== 'calamity' && s.age >= lifespanOf(s) && s.age < STAGES[STAGES.length - 1].ageMax) { // 종언의 생은 제 재앙으로 끝난다
+    if (isRoyal(s) || isRisette(s)) return die(s); // 왕의 생은 왕좌에서, 리세트의 생은 세 줄의 밤 아니면 교수대에서 끝난다
     log(s, 'stage', UI.finalStage);
     log(s, 'event', fill(s, UI.reckoningEarly));
     return present(s, FINAL_EVENT);

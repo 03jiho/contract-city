@@ -162,7 +162,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   }
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
-  const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne', ancient_first: 'world_first_pact', ancient_well: 'world_well_eye', ancient_ruin: 'world_kaldeon' };
+  const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', royal_last: 'world_kingless', risette_swap: 'world_risette_swap', risette_empty: 'world_risette_empty', risette_hanged: 'world_risette_hanged', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne', ancient_first: 'world_first_pact', ancient_well: 'world_well_eye', ancient_ruin: 'world_kaldeon' };
   const w = leaves[rec.ending];
   if (w && !data.meta.world.includes(w)) data.meta.world.push(w);
   data.meta.lastLife = { name: rec.erased ? '이름 없는 자' : rec.name, contractor: rec.contractor, ending: rec.ending };

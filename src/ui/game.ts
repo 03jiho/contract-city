@@ -11,7 +11,7 @@ import { ENDINGS, FINAL_EVENT, RARITY_NAMES } from '../content/endings';
 import { matches } from '../engine/conditions';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { bondOf } from '../engine/affinity';
-import { ANCIENT_NAME, choose, isAncient, rankName, step, visibleChoices, lifespanOf } from '../engine/life';
+import { ANCIENT_NAME, choose, isAncient, isRisette, isRoyal, rankName, step, visibleChoices, lifespanOf } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { ContractorKind, LifeState, LogEntry, StepResult } from '../engine/types';
@@ -194,7 +194,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     current.classList.toggle('is-ending', head.kind === 'ending');
 
     const meta = el('div', 'cur-meta');
-    meta.append(el('span', 'num', UI.age(head.age)), el('span', '', head.kind === 'ending' ? (isAncient(s) ? UI.ancientFinal : UI.finalStage) : STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
+    meta.append(el('span', 'num', UI.age(head.age)), el('span', '', head.kind === 'ending' ? (isAncient(s) ? UI.ancientFinal : isRoyal(s) ? UI.royalFinal : isRisette(s) ? UI.risetteFinal : UI.finalStage) : STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
     current.append(meta);
     const text = el('div', 'cur-text');
     for (const para of head.text.split('\n\n')) text.append(el('p', '', para));
@@ -387,7 +387,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const contract = card(UI.cardContract);
     contract.append(
       kv(UI.rank, rankName(s)),
-      kv(UI.district, isAncient(s) ? UI.ancientCity : DISTRICTS[s.district]),
+      kv(UI.district, isAncient(s) ? UI.ancientCity : isRoyal(s) ? UI.royalPlace : DISTRICTS[s.district]),
       kv(UI.contractor, c.name),
       kv(UI.grade, s.flags.includes('appraised') ? GRADE_NAMES[s.contractor.grade - 1] : UI.unappraised),
     );
@@ -479,7 +479,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const seal = s.flags.includes('crisis') && !s.flags.includes('crisis_over');
     const doom = s.flags.includes('calamity_awake');
     app.classList.toggle('crisis', !s.ending && (seal || doom));
-    app.dataset.d = isAncient(s) ? 'ancient' : s.district; // 은은한 배경 그림 (style.css .game::before)
+    app.dataset.d = isAncient(s) ? 'ancient' : isRoyal(s) ? 'royal' : s.district; // 은은한 배경 그림 (style.css .game::before)
     // 천 년 전: 하늘의 금이 나이와 함께 벌어지고, 서른 살부터는 멸망의 날이 화면을 붉게 물들인다
     if (isAncient(s)) app.style.setProperty('--rift', Math.min(1, 0.12 + s.age / 31).toFixed(2));
     else app.style.removeProperty('--rift');

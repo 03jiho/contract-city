@@ -74,6 +74,8 @@ export function lifeSummary(s: LifeState): SummaryRow[] {
   const now = RANKS[s.rank]?.name;
   const ancient = has(s, 'era_ancient'); // 천 년 전: 신분도 수명도 없던 시절
   if (ancient) rows.push(['시대', '천 년 전, 칼데온 · 그림자가 둘인 첫 아이']);
+  else if (has(s, 'era_risette')) rows.push(['신분', has(s, 'rs_founded') ? '백 년 전 우물의 사다리꾼 딸로 태어나 해방회를 세웠다' : '백 년 전 우물의 사다리꾼 딸로 태어났다']);
+  else if (has(s, 'era_royal')) rows.push(['신분', has(s, 'ry_crowned') ? '국왕의 셋째로 태어나 하이델의 왕관을 썼다' : '국왕의 셋째로 태어났다']);
   else if (born && now) rows.push(['신분', born === now ? `${born}에서 나서 끝까지 그 계단에 있었다` : `${born} → ${now}`]);
   const f = factionLine(s);
   if (f) rows.push(['세력', f]);

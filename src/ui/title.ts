@@ -11,13 +11,14 @@ import { showCityGuide } from './guide';
 import { setMood, soundControl } from './sound';
 import { dailyDate, save, type SaveData } from './storage';
 import { rankName } from '../engine/life';
+import type { Era } from '../engine/types';
 
 export type CodexTab = 'lives' | 'codex' | 'achievements';
 export interface TitleActions {
   begin: () => void;
   resume: () => void;
   daily: (date: string) => void;
-  replay: (seed: number, ancient?: boolean) => void;
+  replay: (seed: number, era?: Era) => void;
   codex: (tab: CodexTab) => void;
 }
 

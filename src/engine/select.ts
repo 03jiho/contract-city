@@ -16,8 +16,9 @@ const oldEnough = (s: LifeState, e: EventDef) =>
   s.age >= BALANCE.choiceAgeMin || !e.choices || !!e.forced || e.when?.ageMin !== undefined;
 
 /** 버려진 계약(계약체가 떠남)이면 계약체가 나서는 사건은 건너뛴다. 떠난 생을 위한 사건(flags: abandoned)·떠난 생의 본문(abandonedText)이 있는 사건은 예외 */
-/** 시대가 맞는가: 천 년 전의 생에는 그 시대 사건만, 지금의 생에는 지금 사건만 */
-export const eraOk = (s: LifeState, e: { era?: string }) => (e.era === 'ancient') === s.flags.includes('era_ancient');
+/** 시대가 맞는가: 천 년 전·왕의 생에는 그 시대 사건만, 지금의 생에는 지금 사건만 */
+const eraOf = (s: LifeState) => (s.flags.includes('era_ancient') ? 'ancient' : s.flags.includes('era_royal') ? 'royal' : s.flags.includes('era_risette') ? 'risette' : '');
+export const eraOk = (s: LifeState, e: { era?: string }) => (e.era ?? '') === eraOf(s);
 
 export const absentOk = (s: LifeState, e: EventDef) =>
   !s.flags.includes('abandoned') || !!e.when?.flags?.includes('abandoned') || !!e.abandonedText || !featuresContractor(e);

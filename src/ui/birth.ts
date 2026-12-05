@@ -6,10 +6,10 @@ import { NAMES } from '../content/names';
 import { RANKS } from '../content/ranks';
 import { DISTRICTS, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
-import { ANCIENT_NAME, isAncient, josa, newLife } from '../engine/life';
+import { ANCIENT_NAME, RISETTE_NAME, ROYAL_NAME, isAncient, isRisette, isRoyal, josa, newLife } from '../engine/life';
 import { TRAITS, tierOf } from '../engine/traits';
-import type { District, LifeState, NewLifeOpts } from '../engine/types';
-import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
+import type { District, Era, LifeState, NewLifeOpts } from '../engine/types';
+import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg, throneBand } from './art';
 import { showSpectacle } from './spectacle';
 import { play } from './sound';
 import { showCityGuide } from './guide';
@@ -31,7 +31,7 @@ export interface BirthOpts {
   life?: NewLifeOpts;
   seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
-  ancient?: boolean; // 천 년 전의 생을 같은 운명으로 다시 살 때: 곧장 장부가 깨진다
+  era?: Era; // 비밀 이름의 생을 같은 운명으로 다시 살 때: 천 년 전은 곧장 장부가 깨지고, 왕은 곧장 왕좌로 오른다
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
@@ -167,7 +167,19 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     input.value = s.name;
     field.append(input);
     const preview = el('p', 'name-preview', `${s.name} · ${family.name}`);
-    input.oninput = () => (preview.textContent = `${input.value.trim() || '…'} · ${family.name}`);
+    // 이름도 계약이다: 비밀 이름의 앞 글자를 적으면 장부가 떨리고, 다 적으면 멈춘다 (오늘의 운명에서는 비밀 이름이 열리지 않으니 조용하다)
+    const baseLore = UI.nameLore[seed % UI.nameLore.length];
+    const lore = el('p', 'name-lore', baseLore);
+    input.oninput = () => {
+      const v = input.value.trim();
+      preview.textContent = `${v || '…'} · ${family.name}`;
+      const exact = !bo.daily && (v === ANCIENT_NAME || v === ROYAL_NAME || v === RISETTE_NAME);
+      const near = !bo.daily && !exact && v.length >= 2 && (ANCIENT_NAME.startsWith(v) || ROYAL_NAME.startsWith(v) || RISETTE_NAME.startsWith(v));
+      panel.classList.toggle('stir', near);
+      panel.classList.toggle('known', exact);
+      lore.textContent = exact ? UI.nameKnown : near ? UI.nameStir : baseLore;
+      if (exact) play('tick');
+    };
     const row = el('div', 'panel-row');
     const reroll = el('button', 'btn', UI.reroll);
     reroll.type = 'button';
@@ -178,7 +190,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     const ok = el('button', 'btn primary', UI.thisName);
     ok.type = 'submit';
     row.append(reroll, ok);
-    panel.append(field, preview, row);
+    panel.append(field, preview, lore, row);
     panel.onsubmit = (e) => {
       e.preventDefault();
       const typed = input.value.trim();
@@ -191,6 +203,18 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
         s = newLife(seed, ANCIENT_NAME, bo.life);
         if (bo.seed != null) s.flags.push('replayed');
         steps.splice(step, steps.length - step, shatter, ancientLineage, ancientDoom, contract, ancientOath);
+      }
+      // 비밀 이름: 은화에 새겨진 지금 왕의 이름으로 태어나면 룰렛이 단면도 위로 뚫고 올라가 왕좌에 닿는다
+      if (typed === ROYAL_NAME && !bo.daily && !isRoyal(s)) {
+        s = newLife(seed, ROYAL_NAME, bo.life);
+        if (bo.seed != null) s.flags.push('replayed');
+        steps.splice(step, steps.length - step, ascend, royalLineage, royalCrown, contract, oathLore);
+      }
+      // 비밀 이름: 해방회가 실에 묶어 전하는 이름으로 태어나면 룰렛이 우물 바닥으로 떨어지고, 장부가 백 년을 거슬러 넘어간다
+      if (typed === RISETTE_NAME && !bo.daily && !isRisette(s)) {
+        s = newLife(seed, RISETTE_NAME, bo.life);
+        if (bo.seed != null) s.flags.push('replayed');
+        steps.splice(step, steps.length - step, plunge, risetteLineage, risetteMirror, contract, oathLore);
       }
       next();
     };
@@ -509,12 +533,302 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     hint.textContent = UI.birthHintLast;
   }
 
+  let royalArt: HTMLImageElement | null = null;
+  // ── 왕: 룰렛이 위로만 치솟다 단면도 꼭대기를 뚫고, 그려지지 않던 열다섯 번째 층 「왕좌」가 나타난다. 종이 울리고 금이 쏟아진다
+  function ascend() {
+    busy = true;
+    hint.hidden = true;
+    stage.dataset.step = 'place';
+    let strata = stage.querySelector<HTMLElement>('.strata');
+    let label = stage.querySelector<HTMLElement>('.birth-label');
+    let name = stage.querySelector<HTMLElement>('.place-name');
+    let level = stage.querySelector<HTMLElement>('.place-level');
+    if (!strata || !label || !name || !level) {
+      stage.innerHTML = '';
+      delete stage.dataset.d;
+      strata = el('div', 'strata');
+      strata.innerHTML = strataSvg();
+      const head = el('div', 'place-head');
+      label = el('p', 'birth-label num', UI.birthPlace);
+      level = el('p', 'place-level num');
+      name = el('h1', 'place-name');
+      head.append(label, level, name);
+      stage.append(strata, head);
+    }
+    const pre = new Image();
+    pre.src = matchMedia('(orientation: portrait)').matches ? '/bg-royal-portrait.webp' : '/bg-royal.webp';
+    pre.decode?.().catch(() => {});
+    royalArt = pre; // 풀어 둔 그림이 버려지지 않게 붙잡아 둔다 (드러나는 순간 다시 디코딩하며 멈추지 않게)
+    if (!motion) return royalReveal();
+    stage.classList.add('unstable', 'rising'); // 기록이 지워진다 (금빛으로)
+    name.classList.remove('landed');
+    const bands = strata.querySelectorAll<SVGGElement>('.band');
+    const UP: District[] = ['well', 'ash', 'registry', 'gilded'];
+    // 룰렛이 아래에서 위로만 훑는다. 바퀴마다 빨라진다: 맨 위에서 멈추지 않는다
+    let t = 400;
+    for (let k = 0; k < 16; k++) {
+      const d = UP[k % 4];
+      later(() => {
+        bands.forEach((b) => b.toggleAttribute('data-active', b.dataset.d === d));
+        name!.textContent = DISTRICTS[d];
+      }, t);
+      t += Math.max(55, 230 - k * 13);
+    }
+    // 금빛 회랑에서 멈추는 듯하다가, 한 칸 더 위로
+    later(() => {
+      bands.forEach((b) => b.removeAttribute('data-active'));
+      // 단면도 자체가 위로 넓어지며 첨탑 위에 왕좌가 그려진다 (높이는 그대로: 아래층들이 작아지며 밀려난다)
+      const map = strata!.querySelector('svg')!;
+      map.style.height = `${map.getBoundingClientRect().height}px`;
+      map.setAttribute('viewBox', '0 -172 470 744');
+      map.insertAdjacentHTML('beforeend', throneBand(UI.royalFloor, UI.royalFloorLevel.split(' · ').pop()!));
+      strata!.classList.add('crowned');
+      stage.classList.add('crowned');
+      label!.textContent = UI.royalAscend;
+      level!.textContent = UI.royalFloorLevel;
+      name!.textContent = UI.royalFloor;
+      name!.classList.add('landed', 'gilt');
+      play('bells');
+      navigator.vibrate?.([60, 120, 60, 120, 160]);
+      const rain = el('div', 'gold-rain');
+      for (let i = 0; i < 36; i++) {
+        const g = el('i');
+        g.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 1.6).toFixed(2)}s;animation-duration:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--sx:${(Math.random() * 60 - 30).toFixed(0)}px`;
+        rain.append(g);
+      }
+      wrap.append(rain);
+      later(() => rain.remove(), 5200);
+    }, t + 260);
+    // 승천: 왕좌에서 금빛 기둥이 치솟고, 화면이 아래로 빨려 내려가며(카메라가 위로 날아오른다) 금빛 섬광 속에 왕관이 내려앉는다
+    const c = t + 260;
+    later(() => {
+      const throne = stage.querySelector<SVGElement>('.strata .throne .crown');
+      const beam = el('div', 'gold-beam');
+      if (throne) {
+        const r = throne.getBoundingClientRect();
+        const w = wrap.getBoundingClientRect();
+        beam.style.left = `${r.left - w.left + r.width / 2}px`;
+      }
+      wrap.append(beam);
+      play('glory');
+      navigator.vibrate?.(80);
+    }, c + 1300);
+    later(() => stage.classList.add('lift'), c + 1900);
+    // 금빛 기둥이 옆으로 번져 화면 전체가 빛에 잠기고, 그 빛 속에서 궁전이 내려온다 (왕관·이름은 다음 장 「왕가의 방계」가 보여 준다)
+    later(() => {
+      const veil = el('div', 'ascend-veil');
+      const beam = wrap.querySelector<HTMLElement>('.gold-beam');
+      if (beam) veil.style.setProperty('--bx', beam.style.left || '50%');
+      wrap.append(veil);
+      later(() => beam?.remove(), 700);
+    }, c + 2500);
+    later(() => {
+      royalReveal(true);
+      const veil = wrap.querySelector('.ascend-veil');
+      veil?.classList.add('out');
+      window.setTimeout(() => veil?.remove(), 1800); // later()는 다음 장면에서 지워지므로 직접 건다
+    }, c + 3500);
+  }
+
+  function royalReveal(descend = false) {
+    stage.dataset.step = 'place';
+    stage.innerHTML = '';
+    stage.classList.remove('unstable', 'rising', 'lift', 'crowned');
+    stage.classList.toggle('from-above', descend);
+    if (royalArt) stage.dataset.art = royalArt.complete ? 'ready' : 'loading';
+    stage.dataset.d = 'royal';
+    const art = el('div', 'place-art');
+    art.append(el('div', 'pa-img'), el('div', 'pa-fx'), el('div', 'pa-fx far'));
+    const head = el('div', 'place-head royal-head');
+    const record = el('dl', 'place-record');
+    for (const [k, v] of [
+      [UI.recAddress, UI.royalAddress],
+      [UI.recDate, UI.royalDate],
+    ] as const) record.append(el('dt', '', k), el('dd', '', v));
+    head.append(
+      el('p', 'birth-label num', UI.royalFloorLevel),
+      el('h1', 'place-name landed royal-title', UI.royalFloor),
+      el('p', 'place-sub', `${UI.royalPlace} · ${UI.royalSub}`),
+      el('p', 'place-desc', UI.royalDesc),
+      record,
+    );
+    stage.append(art, head);
+    later(() => {
+      busy = false;
+      hint.hidden = false;
+    }, motion ? 1800 : 0);
+  }
+
+  function royalLineage() {
+    stage.dataset.step = 'family';
+    stage.innerHTML = '';
+    hint.hidden = false;
+    const art = el('div', 'emblem crest royal-crest');
+    art.innerHTML = crestSvg('crown');
+    const text = el('div', 'emblem-text');
+    text.append(
+      el('p', 'birth-label num', `${UI.family} · ${UI.royalPrince}`),
+      el('h1', '', UI.royalLineage),
+      el('p', 'emblem-name', s.name),
+      el('p', 'emblem-desc', UI.royalLineageDesc),
+      el('p', 'emblem-role', `${UI.familyRole} · ${UI.royalLineageRole}`),
+    );
+    stage.append(art, text);
+  }
+
+  function royalCrown() {
+    busy = true;
+    showSpectacle({ art: 'coronation', tone: 'glory', label: UI.royalCrownLabel, title: UI.royalCrownTitle, sub: UI.royalCrownLine }, () => {
+      busy = false;
+      next();
+    });
+  }
+
+  // ── 리세트: 룰렛이 아래로만 떨어져 우물 바닥에 닿고, 하이델력이 백 년을 거꾸로 돈다. 화면이 우물 속으로 가라앉았다가, 백 년 전의 우물이 떠오른다
+  function plunge() {
+    busy = true;
+    hint.hidden = true;
+    stage.dataset.step = 'place';
+    let strata = stage.querySelector<HTMLElement>('.strata');
+    let label = stage.querySelector<HTMLElement>('.birth-label');
+    let name = stage.querySelector<HTMLElement>('.place-name');
+    let level = stage.querySelector<HTMLElement>('.place-level');
+    if (!strata || !label || !name || !level) {
+      stage.innerHTML = '';
+      delete stage.dataset.d;
+      strata = el('div', 'strata');
+      strata.innerHTML = strataSvg();
+      const head = el('div', 'place-head');
+      label = el('p', 'birth-label num', UI.birthPlace);
+      level = el('p', 'place-level num');
+      name = el('h1', 'place-name');
+      head.append(label, level, name);
+      stage.append(strata, head);
+    }
+    new Image().src = '/bg-well.webp';
+    if (!motion) return risetteReveal();
+    stage.classList.add('unstable', 'plunging');
+    name.classList.remove('landed');
+    const bands = strata.querySelectorAll<SVGGElement>('.band');
+    // 위에서 아래로만 훑는다. 바퀴마다 빨라진다
+    let t = 300;
+    for (let k = 0; k < 12; k++) {
+      const d = ORDER[k % 4];
+      later(() => {
+        bands.forEach((b) => b.toggleAttribute('data-active', b.dataset.d === d));
+        name!.textContent = DISTRICTS[d];
+      }, t);
+      t += Math.max(60, 220 - k * 16);
+    }
+    // 우물에 닿는다. 물방울 하나
+    later(() => {
+      bands.forEach((b) => b.toggleAttribute('data-active', b.dataset.d === 'well'));
+      name!.textContent = UI.risetteFloor;
+      name!.classList.add('landed', 'silver');
+      play('drip');
+    }, t);
+    // 장부가 백 년을 거슬러 넘어간다: 하이델력 1200 → 1100
+    const r = t + 600;
+    later(() => {
+      stage.classList.add('rewind');
+      label!.textContent = UI.risetteSink;
+      play('mystery');
+      navigator.vibrate?.([30, 60, 30, 60, 30]);
+    }, r);
+    const N = 24;
+    for (let k = 0; k <= N; k++) later(() => (level!.textContent = `${UI.risetteYear} ${1200 - Math.round((100 * k) / N)}`), r + 200 + k * 55);
+    later(() => (level!.textContent = UI.risetteDate), r + 200 + N * 55 + 350);
+    // 화면이 우물 속으로 가라앉고, 어둠이 우물 자리에서 번져 화면을 덮는다
+    const c = r + 2100;
+    later(() => {
+      const well = strata!.querySelector<SVGGElement>('.band[data-d="well"]');
+      const veil = el('div', 'well-veil');
+      if (well) {
+        const b = well.getBoundingClientRect();
+        const w = wrap.getBoundingClientRect();
+        veil.style.setProperty('--wx', `${b.left - w.left + b.width / 2}px`);
+        veil.style.setProperty('--wy', `${b.top - w.top + b.height / 2}px`);
+      }
+      stage.classList.add('sink');
+      wrap.append(veil);
+    }, c);
+    later(() => {
+      risetteReveal(true);
+      const veil = wrap.querySelector('.well-veil');
+      veil?.classList.add('out');
+      window.setTimeout(() => veil?.remove(), 1600); // later()는 다음 장면에서 지워지므로 직접 건다
+    }, c + 1100);
+  }
+
+  function risetteReveal(rise = false) {
+    stage.dataset.step = 'place';
+    stage.innerHTML = '';
+    stage.classList.remove('unstable', 'plunging', 'rewind', 'sink');
+    stage.classList.toggle('from-below', rise);
+    stage.dataset.d = 'well';
+    stage.dataset.era = 'risette';
+    const art = el('div', 'place-art');
+    art.append(el('div', 'pa-img'), el('div', 'pa-fx'), el('div', 'pa-fx far'));
+    const head = el('div', 'place-head risette-head');
+    const record = el('dl', 'place-record');
+    for (const [k, v] of [
+      [UI.recAddress, UI.risetteAddress],
+      [UI.recDate, UI.risetteDate],
+    ] as const) record.append(el('dt', '', k), el('dd', '', v));
+    head.append(
+      el('p', 'birth-label num', UI.risetteLevel),
+      el('h1', 'place-name landed risette-title', UI.risetteFloor),
+      el('p', 'place-sub', `${UI.risettePlace} · ${UI.risetteSub}`),
+      el('p', 'place-desc', UI.risetteDesc),
+      record,
+    );
+    stage.append(art, head);
+    later(() => {
+      busy = false;
+      hint.hidden = false;
+    }, motion ? 1600 : 0);
+  }
+
+  function risetteLineage() {
+    stage.dataset.step = 'family';
+    delete stage.dataset.era;
+    stage.innerHTML = '';
+    hint.hidden = false;
+    const art = el('div', 'emblem crest risette-crest');
+    art.innerHTML = crestSvg('rope');
+    const text = el('div', 'emblem-text');
+    text.append(
+      el('p', 'birth-label num', `${UI.family} · ${RANKS[s.rank].name}`),
+      el('h1', '', UI.risetteLineage),
+      el('p', 'emblem-name', s.name),
+      el('p', 'emblem-desc', UI.risetteLineageDesc),
+      el('p', 'emblem-role', `${UI.familyRole} · ${UI.risetteLineageRole}`),
+    );
+    stage.append(art, text);
+  }
+
+  function risetteMirror() {
+    busy = true;
+    showSpectacle({ art: 'risette_mirror', tone: 'mystery', label: UI.risetteMirrorLabel, title: UI.risetteMirrorTitle, sub: UI.risetteMirrorLine }, () => {
+      busy = false;
+      next();
+    });
+  }
+
   const isDoom = s.contractor.kind === 'calamity';
   const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, ...(isDoom ? [doom] : []), contract, oathLore];
-  if (bo.ancient) {
+  if (bo.era === 'ancient') {
     s = newLife(seed, ANCIENT_NAME, bo.life);
     s.flags.push('replayed');
     steps.splice(0, steps.length, shatter, ancientLineage, ancientDoom, contract, ancientOath);
+  } else if (bo.era === 'royal') {
+    s = newLife(seed, ROYAL_NAME, bo.life);
+    s.flags.push('replayed');
+    steps.splice(0, steps.length, ascend, royalLineage, royalCrown, contract, oathLore);
+  } else if (bo.era === 'risette') {
+    s = newLife(seed, RISETTE_NAME, bo.life);
+    s.flags.push('replayed');
+    steps.splice(0, steps.length, plunge, risetteLineage, risetteMirror, contract, oathLore);
   }
 
   function next() {

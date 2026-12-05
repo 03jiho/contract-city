@@ -1,5 +1,7 @@
 import './ui/style.css';
 import { startBirth } from './ui/birth';
+import { endingEra } from './engine/life';
+import type { Era } from './engine/types';
 import { showCodex } from './ui/codex';
 import { applyFontScale, applyMotion, startGame } from './ui/game';
 import { setVolumes, startMusic } from './ui/sound';
@@ -21,17 +23,17 @@ document.addEventListener('pointerdown', kick);
 document.addEventListener('keydown', kick);
 
 /** 다회차 정보를 담아 출생 연출을 시작한다 */
-function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string, ancient?: boolean) {
+function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string, era?: Era) {
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
     seed,
     daily,
-    ancient,
+    era,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
   });
 }
 
-/** 같은 운명 다시 살기: 천 년 전의 생이었으면 다시 천 년 전으로 */
-const replay = (seed: number, ancient?: boolean) => beginBirth(undefined, seed, undefined, ancient);
+/** 같은 운명 다시 살기: 천 년 전·왕의 생이었으면 다시 그 시대로 */
+const replay = (seed: number, era?: Era) => beginBirth(undefined, seed, undefined, era);
 const home = () => showHome(app, data, actions);
 const codex = (tab: CodexTab) => showCodex(app, data, home, replay, tab);
 
@@ -46,7 +48,7 @@ const actions: TitleActions = {
 const afterLife = (to?: 'codex' | 'heir' | 'replay') => {
   if (to === 'codex') return codex('codex');
   const last = data.history[0];
-  if (to === 'replay' && last) return replay(Number(last.id), last.ending.startsWith('ancient_'));
+  if (to === 'replay' && last) return replay(Number(last.id), endingEra(last.ending));
   if (to === 'heir' && last) {
     return beginBirth({
       inherit: { kind: last.contractor, family: last.family, rank: last.rank ?? 2, pastName: last.erased ? '이름 없는 자' : last.name, parentId: last.id },

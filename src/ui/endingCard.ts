@@ -6,6 +6,7 @@ import { BOND_SUMMARY, ENDINGS } from '../content/endings';
 import { RANKS } from '../content/ranks';
 import { BOND_NAMES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
+import { endingEra } from '../engine/life';
 import { TITLE_BY_ID } from '../engine/titles';
 import { TRAITS, tierOf } from '../engine/traits';
 import { ACHIEVEMENT_BY_ID } from '../content/achievements';
@@ -329,8 +330,11 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   const fate = document.createElement('p');
   fate.className = 'fate-code';
   // 천 년 전의 생은 운명 번호로 다시 열리지 않는다 (비밀 이름으로만)
-  fate.textContent = r.ending.startsWith('ancient_') ? UI.ancientFate : UI.fateLine(fateCode(Number(r.id))) + (r.daily ? ` · ${UI.dailyLine(r.daily)}` : '');
-  wrapEl.append(img, fate, row);
+  fate.textContent = endingEra(r.ending) ? UI.ancientFate : UI.fateLine(fateCode(Number(r.id))) + (r.daily ? ` · ${UI.dailyLine(r.daily)}` : '');
+  const whisper = document.createElement('p');
+  whisper.className = 'ledger-whisper';
+  if (!endingEra(r.ending)) whisper.textContent = UI.ledgerWhispers[Number(r.id) % UI.ledgerWhispers.length];
+  wrapEl.append(img, fate, ...(whisper.textContent ? [whisper] : []), row);
   return wrapEl;
 }
 

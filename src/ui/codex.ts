@@ -7,8 +7,8 @@ import { EVENTS } from '../content/events';
 import { familyOf } from '../content/families';
 import { UI } from '../content/strings';
 import { TITLES } from '../content/titles';
-import { josa } from '../engine/life';
-import type { ContractorKind, EndingId } from '../engine/types';
+import { endingEra, josa } from '../engine/life';
+import type { ContractorKind, EndingId, Era } from '../engine/types';
 import { cardPanel } from './endingCard';
 import { exportSave, importSave, save, type LifeRecord, type SaveData } from './storage';
 import { backdrop, type CodexTab } from './title';
@@ -40,7 +40,7 @@ function setEscKey(fn: ((e: KeyboardEvent) => void) | null) {
   if (fn) document.addEventListener('keydown', fn);
 }
 
-export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number, ancient?: boolean) => void, tab: CodexTab = 'codex') {
+export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number, era?: Era) => void, tab: CodexTab = 'codex') {
   const { codex, history } = data;
   const leave = (then: () => void) => {
     setEscKey(null);
@@ -116,7 +116,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
         root.innerHTML = '';
         const view = el('div', 'codex');
         const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay, 'lives'), true]];
-        if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id), r.ending.startsWith('ancient_')))]);
+        if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id), endingEra(r.ending)))]);
         view.append(cardPanel(r, acts));
         root.append(view);
       };
