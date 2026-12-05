@@ -316,6 +316,10 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       head.append(label, name);
       stage.append(strata, head);
     }
+    // 깨진 뒤 나올 그림을 룰렛이 도는 동안 미리 받아 풀어 둔다 (깨지는 순간 디코딩으로 멈추지 않게)
+    const pre = new Image();
+    pre.src = matchMedia('(orientation: portrait)').matches ? '/bg-ancient-portrait.webp' : '/bg-ancient.webp';
+    pre.decode?.().catch(() => {});
     if (!motion) return ancientReveal();
     stage.classList.add('unstable'); // 기록이 지워지고, 구역 그림이 바래며 깜박인다
     name.classList.remove('landed');
@@ -405,8 +409,11 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     navigator.vibrate?.([140, 60, 260]);
     const R = Math.hypot(W, H) * 1.2;
     const shards = el('div', 'shards');
+    // 조각마다 화면 전체를 복제하므로 무거운 것(입자·스카이라인·패널)은 한 번 걷어 낸 사본을 쓴다. 조각 수도 14개 안팎으로
+    const snap = stage.cloneNode(true) as HTMLElement;
+    snap.querySelectorAll('.pa-fx, .skyline, .place-guide, .birth-panel, .place-record').forEach((n) => n.remove());
     const angles: number[] = [];
-    for (let a = 0; a < Math.PI * 2 - 0.35; a += 0.45 + Math.random() * 0.5) angles.push(a);
+    for (let a = 0; a < Math.PI * 2 - 0.5; a += 0.75 + Math.random() * 0.4) angles.push(a);
     const pt = (a: number, rr: number) => `${(ix + Math.cos(a) * rr).toFixed(0)}px ${(iy + Math.sin(a) * rr).toFixed(0)}px`;
     angles.forEach((a0, i) => {
       const a1 = i === angles.length - 1 ? angles[0] + Math.PI * 2 : angles[i + 1];
@@ -416,7 +423,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
         piece.style.clipPath = r0
           ? `polygon(${pt(a0, r0)}, ${pt(a0, r1)}, ${pt(a1, r1)}, ${pt(a1, r0)})`
           : `polygon(${ix.toFixed(0)}px ${iy.toFixed(0)}px, ${pt(a0, r1)}, ${pt(a1, r1)})`;
-        piece.append(stage.cloneNode(true));
+        piece.append(snap.cloneNode(true));
         const am = (a0 + a1) / 2;
         const fly = (r0 ? 260 : 120) + Math.random() * 260;
         piece.style.setProperty('--tx', `${(Math.cos(am) * fly).toFixed(0)}px`);
