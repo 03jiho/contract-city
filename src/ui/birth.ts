@@ -705,7 +705,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       head.append(label, level, name);
       stage.append(strata, head);
     }
-    new Image().src = '/bg-well.webp';
+    new Image().src = matchMedia('(orientation: portrait)').matches ? '/bg-risette-portrait.webp' : '/bg-risette.webp';
     if (!motion) return risetteReveal();
     stage.classList.add('unstable', 'plunging');
     name.classList.remove('landed');

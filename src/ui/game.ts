@@ -479,7 +479,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const seal = s.flags.includes('crisis') && !s.flags.includes('crisis_over');
     const doom = s.flags.includes('calamity_awake');
     app.classList.toggle('crisis', !s.ending && (seal || doom));
-    app.dataset.d = isAncient(s) ? 'ancient' : isRoyal(s) ? 'royal' : s.district; // 은은한 배경 그림 (style.css .game::before)
+    app.dataset.d = isAncient(s) ? 'ancient' : isRoyal(s) ? 'royal' : isRisette(s) ? 'risette' : s.district; // 은은한 배경 그림 (style.css .game::before)
+    // 백 년 전: 세 줄의 밤(서른셋)에는 배경이 지하실의 거울로 바뀐다
+    app.classList.toggle('three-lines', isRisette(s) && s.age >= 33 && s.flags.includes('rs_founded'));
+    if (isRisette(s) && s.age >= 31) new Image().src = '/bg-risette-night.webp';
     // 천 년 전: 하늘의 금이 나이와 함께 벌어지고, 서른 살부터는 멸망의 날이 화면을 붉게 물들인다
     if (isAncient(s)) app.style.setProperty('--rift', Math.min(1, 0.12 + s.age / 31).toFixed(2));
     else app.style.removeProperty('--rift');

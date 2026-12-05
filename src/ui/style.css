@@ -1386,3 +1386,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .no-motion .well-veil { display: none; }
 .no-motion .risette-head > * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .risette-head > *, .well-veil, .well-veil::before, .well-veil::after, .birth-stage.from-below .pa-img { animation: none; } }
+/* 백 년 전 우물 그림 (없으면 지금의 우물). 바닥의 붉은빛 대신 위에서 내려오는 차가운 은빛 */
+.birth-stage[data-era='risette'] .pa-img { background: url('/bg-risette.webp') center / cover no-repeat, url('/bg-well.webp') center / cover no-repeat; }
+.birth-stage[data-era='risette'] .place-art::before { background: radial-gradient(ellipse 45% 30% at 50% 0%, rgba(190, 210, 228, 0.3), transparent 70%); }
+.game[data-d='risette'] { --game-bg: url('/bg-risette.webp'); }
+/* 세 줄의 밤: 지하실의 거울이 배경에 떠오른다 */
+.game.three-lines::before { background: radial-gradient(ellipse at 40% 45%, transparent 35%, var(--bg) 88%), url('/bg-risette-night.webp') center / cover no-repeat, url('/bg-risette.webp') center / cover no-repeat; opacity: 0.26; filter: saturate(0.85) blur(1px); animation: none; background-position: center, 64% center, center; } /* 세로 화면에서도 촛불과 거울이 함께 보이게 */
+@media (orientation: portrait) {
+  .birth-stage[data-era='risette'] .pa-img { background: url('/bg-risette-portrait.webp') center / cover no-repeat, url('/bg-risette.webp') center / cover no-repeat; }
+  .game[data-d='risette'] { --game-bg: url('/bg-risette-portrait.webp'); }
+}
