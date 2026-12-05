@@ -4,7 +4,7 @@
 // 배경음·효과음은 각각 볼륨을 따로 가진다. 브라우저 정책상 첫 클릭 이후에만 소리가 난다.
 import { UI } from '../content/strings';
 
-type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end' | 'drip' | 'tick' | 'stamp';
+type Cue = 'choice' | 'oath' | 'glory' | 'dread' | 'mystery' | 'doom' | 'end' | 'drip' | 'tick' | 'stamp' | 'crack' | 'shatter';
 export type Mood = 'calm' | 'crisis';
 
 export interface SoundSettings {
@@ -99,7 +99,7 @@ export function play(cue: Cue) {
   const a = audio();
   if (!a || !sfxBus || !vol.sound) return;
   const out = sfxBus;
-  if (cue !== 'choice') duck(a, cue === 'doom' ? 5 : 3);
+  if (cue !== 'choice') duck(a, cue === 'doom' || cue === 'shatter' ? 5 : 3);
   switch (cue) {
     case 'choice':
       tone(a, out, 660, 0, 0.08, 'triangle', 0.05);
@@ -140,6 +140,17 @@ export function play(cue: Cue) {
     case 'stamp': // 도장이 찍힘
       tone(a, out, 90, 0, 0.5, 'sine', 0.3, 45);
       noise(a, out, 0, 0.12, 0.25, 900);
+      break;
+    case 'crack': // 유리에 금이 가는 날카로운 소리
+      tone(a, out, 2400, 0, 0.12, 'square', 0.03, 900);
+      noise(a, out, 0, 0.25, 0.3, 5200);
+      tone(a, out, 180, 0, 0.6, 'sine', 0.18, 60);
+      break;
+    case 'shatter': // 화면이 깨져 흩어진다: 와장창 + 아주 낮은 울림
+      noise(a, out, 0, 1.6, 0.55, 7000);
+      noise(a, out, 0.05, 1.2, 0.35, 2400);
+      [3100, 2700, 3500, 2300, 4100].forEach((f, i) => tone(a, out, f, 0.02 + i * 0.07, 0.4, 'triangle', 0.025, f * 0.6));
+      tone(a, out, 38, 0, 4, 'sine', 0.35, 26);
       break;
     case 'end':
       tone(a, out, 196, 0, 3, 'sine', 0.1);

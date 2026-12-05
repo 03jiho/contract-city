@@ -1,5 +1,6 @@
 // 이벤트 사이를 채우는 한 줄. stage를 생략하면 모든 단계에서 쓰인다.
 import type { FillerDef } from '../../engine/types';
+import { ANCIENT_FILLERS } from './ancient';
 
 export const FILLERS: FillerDef[] = [
   { text: '계약소의 종이 열두 번 울렸다. 누군가의 계약이 또 정산되었다.' },
@@ -71,4 +72,5 @@ export const FILLERS: FillerDef[] = [
   { stage: 'midlife', text: '오래된 옷을 정리했다. 주머니에서 잊고 있던 이름 하나가 나왔다.' },
   { stage: 'elder', text: '이제 계단 열 개를 오르면 쉬어야 했다. {contractor:은} 한 번도 쉬지 않았다.' },
   { stage: 'elder', text: '오래된 친구들이 하나씩 장부에서 지워졌다. 남은 이름을 세는 일이 잦아졌다.' },
+  ...ANCIENT_FILLERS,
 ];

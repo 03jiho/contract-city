@@ -15,6 +15,8 @@ export interface SpectacleOpts {
   title: string;
   sub?: string;
   badge?: string; // 엔딩 희귀도 등
+  /** [옛 이름, 새 이름, 도장]: 옛 이름이 한 글자씩 지워지고 새 이름이 새겨진 뒤 도장이 찍힌다 (첫 계약) */
+  rename?: [string, string, string];
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
@@ -46,7 +48,16 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void, autoMs?: nu
   art.innerHTML = artSvg(o.art);
   const text = el('div', 'sp-text');
   if (o.label) text.append(el('p', 'sp-label num', o.label));
-  text.append(el('h1', 'sp-title', o.title));
+  if (o.rename) {
+    const [from, to, stamp] = o.rename;
+    const h = el('h1', 'sp-title sp-rename');
+    const old = el('span', 'rn-old');
+    const neu = el('span', 'rn-new');
+    [...from].forEach((c, i) => old.append(Object.assign(el('span', '', c), { style: `animation-delay:${1.2 + i * 0.45}s` })));
+    [...to].forEach((c, i) => neu.append(Object.assign(el('span', '', c), { style: `animation-delay:${2.8 + i * 0.5}s` })));
+    h.append(old, neu);
+    text.append(h, el('p', 'sp-stamp', stamp));
+  } else text.append(el('h1', 'sp-title', o.title));
   if (o.sub) text.append(el('p', 'sp-sub', o.sub));
   if (o.badge) text.append(el('p', 'sp-badge', o.badge));
   const hint = el('p', 'birth-hint', UI.birthHint);
@@ -55,7 +66,7 @@ export function showSpectacle(o: SpectacleOpts, onClose: () => void, autoMs?: nu
   play(o.tone);
 
   const openedAt = Date.now();
-  const guardMs = o.tone === 'doom' ? 2200 : 800; // 종언은 끝까지 보게 한다
+  const guardMs = o.rename ? 4600 : o.tone === 'doom' ? 2200 : 800; // 종언·개명은 끝까지 보게 한다
   let closed = false;
   const close = () => {
     if (closed || Date.now() - openedAt < guardMs) return;

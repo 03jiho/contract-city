@@ -14,7 +14,7 @@ import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { affinityFromTraits, bondOf } from './affinity';
 import { matches } from './conditions';
 import { pick, rand, randInt, weightedPick } from './rng';
-import { inStage, selectEvent } from './select';
+import { eraOk, inStage, selectEvent } from './select';
 import { evaluateTitles } from './titles';
 import { applyTraits, TRAITS } from './traits';
 import type {
@@ -30,8 +30,15 @@ export const PLACEHOLDERS = ['name', 'contractor', 'district', 'grade', 'treasur
 export const ENGINE_FLAGS = [
   'abandoned', 'treasure_lost', 'omen_seal', 'omen_redmoon', 'omen_void', 'omen_eye',
   'inherited', 'has_past', 'world_ruined', 'world_sealed', 'world_severance', 'world_throne',
-  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline', 'crowned',
+  'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline', 'crowned', 'era_ancient',
+  'world_first_pact', 'world_well_eye', 'world_kaldeon',
 ];
+
+/** 비밀 이름: 이 이름으로 태어나면 천 년 전, 아직 하이델이라 불리지 않던 도시에서 첫 계약자의 생을 산다 */
+export const ANCIENT_NAME = '하이델';
+export const isAncient = (s: { flags: string[] }) => s.flags.includes('era_ancient');
+/** 상단·이어하기에 보이는 신분. 천 년 전에는 신분 대신 그 아이를 부르는 말 */
+export const rankName = (s: LifeState) => (isAncient(s) ? UI.ancientRank : RANKS[s.rank]?.name ?? '');
 
 const JOSA: Record<string, [string, string]> = {
   이: ['이', '가'], 가: ['이', '가'], 은: ['은', '는'], 는: ['은', '는'],
@@ -143,6 +150,8 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
   if (byBlood) flags.push('bloodline');
   if (inh) flags.push('inherited');
   if (opts.past) flags.push('has_past');
+  // 천 년 전의 생: 그림자는 처음부터 종언이고, 구역도 가문도 없던 시절이다
+  if (myName === ANCIENT_NAME) return ancientLife(seed, r.rng, traits, npcNames);
   const s: LifeState = {
     seed, rng: r.rng,
     name: myName,
@@ -171,6 +180,32 @@ export function newLife(seed: number, name?: string, opts: NewLifeOpts = {}): Li
   return s;
 }
 
+function ancientLife(seed: number, rng: number, base: Traits, npcNames: string[]): LifeState {
+  const traits = { ...base };
+  for (const [t, v] of Object.entries(CONTRACTORS.calamity.innate)) traits[t as keyof Traits] = clamp(traits[t as keyof Traits] + v!, 0, 100);
+  const s: LifeState = {
+    seed, rng,
+    name: ANCIENT_NAME,
+    age: 0, stageIndex: 0, slot: 0, fillerDue: 0,
+    traits,
+    contractor: { kind: 'calamity', grade: 6 },
+    district: 'well', // 쓰지 않는다 (그 시절엔 구역이 없었다). UI는 era_ancient를 보고 따로 그린다
+    rank: 3,
+    birthRank: 3,
+    bondHistory: [[0, BALANCE.startAffinity, 0]],
+    npcs: { friend: npcNames[0], rival: npcNames[1], love: npcNames[2] },
+    treasure: null,
+    titles: [], titlesEver: [],
+    affinity: BALANCE.startAffinity, dominance: 0,
+    lastWords: BALANCE.lastWords, twists: 0,
+    toll: 0, losses: [],
+    flags: ['era_ancient'], seen: [], pendingNext: null, awaiting: null, exhausted: 0,
+    log: [], ending: null,
+  };
+  log(s, 'stage', STAGES[0].name);
+  return s;
+}
+
 /** 단계 안에서 slot번째 사건이 일어날 대략의 나이 */
 const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
   slot >= stage.slots ? stage.ageMax + 1 : stage.ageMin + Math.floor(((stage.ageMax - stage.ageMin) * slot) / stage.slots);
@@ -179,7 +214,7 @@ const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
 function pickFiller(s: LifeState) {
   const stage = STAGES[s.stageIndex].id;
   const used = (s.usedFillers ??= []);
-  const pool = FILLERS.map((f, i) => ({ f, i })).filter(({ f, i }) => !used.includes(i) && inStage(f.stage, stage) && matches(s, f.when));
+  const pool = FILLERS.map((f, i) => ({ f, i })).filter(({ f, i }) => !used.includes(i) && inStage(f.stage, stage) && eraOk(s, f) && matches(s, f.when));
   if (!pool.length) return null;
   const { f, i } = pick(s, pool);
   used.push(i);
@@ -192,7 +227,8 @@ export function epilogue(s: LifeState): string[] {
   const bornRank = s.birthRank ?? s.rank;
   const born = RANKS[bornRank].name;
   const now = RANKS[s.rank].name;
-  if (bornRank === s.rank) {
+  if (isAncient(s)) out.push(UI.ancientEpilogue);
+  else if (bornRank === s.rank) {
     out.push(s.rank <= 3 ? `${josa(born, '로')} 태어나, 끝내 그 계단을 벗어나지 못했다.` : `${josa(born, '로')} 태어나, 그 자리를 끝까지 지켰다.`);
   } else out.push(`${josa(born, '로')} 태어나, ${josa(now, '로')} 눈을 감았다.`);
   const used = BALANCE.lastWords - s.lastWords;
@@ -226,7 +262,8 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
 }
 
 /** 조기 사망. 종언의 그릇은 죽지 않는다: 비워진 자리에 그것이 들어앉는다 */
-const die = (s: LifeState) => (s.contractor.kind === 'calamity' ? finish(s, 'devoured') : finish(s, 'settlement', true));
+const die = (s: LifeState) =>
+  isAncient(s) ? finish(s, 'ancient_ruin', true) : s.contractor.kind === 'calamity' ? finish(s, 'devoured') : finish(s, 'settlement', true);
 
 function lose(s: LifeState, what: string) {
   const text = fill(s, what);
@@ -569,7 +606,7 @@ export function choose(s: LifeState, index: number): StepResult {
   if (result) log(s, 'result', fill(s, result));
   if (oath) {
     speak(s, oath.twisted ? CONTRACTORS[s.contractor.kind].oath.twist : CONTRACTORS[s.contractor.kind].oath.obey);
-    log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid(BALANCE.lifespan.oathCut, lifespanOf(s))}`);
+    if (!isAncient(s)) log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid(BALANCE.lifespan.oathCut, lifespanOf(s))}`); // 천 년 전의 끝은 멸망의 날로 정해져 있다
   }
   const r = applyEffects(s, effects);
   if (r !== 'continue' || !oath) return r;

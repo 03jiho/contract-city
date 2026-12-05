@@ -156,7 +156,8 @@ for (const s of all) for (const d of s.deadEnds.slice(0, 3)) errors.push(`[${s.p
 
 const reached = (pick: (s: Stats) => Record<string, number>, id: string) => all.some((s) => (pick(s)[id] ?? 0) > 0);
 // 종언(0.4%) 전용 결말은 표본이 너무 적어 여기서 보지 않는다. tests/engine.test.ts가 종언을 강제로 붙여 검증한다.
-const CALAMITY_ONLY = ['devoured', 'rampage', 'calamity_seal', 'calamity_end', 'conquest'];
+// 천 년 전(비밀 이름 '하이델')의 결말·사건도 무작위 출생에는 나오지 않는다. tests/engine.test.ts가 따로 검증한다.
+const CALAMITY_ONLY = ['devoured', 'rampage', 'calamity_seal', 'calamity_end', 'conquest', 'ancient_first', 'ancient_well', 'ancient_ruin'];
 for (const e of Object.keys(ENDINGS)) {
   if (!CALAMITY_ONLY.includes(e) && !reached((s) => s.endings, e)) errors.push(`도달 불가 엔딩: ${ENDINGS[e as EndingId].name}`);
 }
@@ -165,7 +166,7 @@ for (const t of TITLES) {
   (t.hidden ? warns : errors).push(`도달 불가 칭호: ${t.name}${t.hidden ? ' (숨김)' : ''}`);
 }
 // 종언 전용 사건(kind: calamity)도 표본이 적어 여기서 보지 않는다 (tests/engine.test.ts가 종언을 강제로 붙여 검증)
-const calamityOnly = (e: (typeof EVENTS)[number]) => e.when?.kind?.length === 1 && e.when.kind[0] === 'calamity' || e.id === 'x_dominion';
+const calamityOnly = (e: (typeof EVENTS)[number]) => e.when?.kind?.length === 1 && e.when.kind[0] === 'calamity' || e.id === 'x_dominion' || e.era === 'ancient';
 for (const e of EVENTS) if (!calamityOnly(e) && !reached((s) => s.events, e.id)) errors.push(`한 번도 안 나온 이벤트: ${e.id}`);
 
 if (base.exhausted / (base.runs * slotsPerLife) > 0.05) warns.push(`고갈률 ${pct(base.exhausted, base.runs * slotsPerLife)} > 5%`);

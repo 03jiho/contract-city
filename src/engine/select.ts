@@ -16,6 +16,9 @@ const oldEnough = (s: LifeState, e: EventDef) =>
   s.age >= BALANCE.choiceAgeMin || !e.choices || !!e.forced || e.when?.ageMin !== undefined;
 
 /** 버려진 계약(계약체가 떠남)이면 계약체가 나서는 사건은 건너뛴다. 떠난 생을 위한 사건(flags: abandoned)·떠난 생의 본문(abandonedText)이 있는 사건은 예외 */
+/** 시대가 맞는가: 천 년 전의 생에는 그 시대 사건만, 지금의 생에는 지금 사건만 */
+export const eraOk = (s: LifeState, e: { era?: string }) => (e.era === 'ancient') === s.flags.includes('era_ancient');
+
 export const absentOk = (s: LifeState, e: EventDef) =>
   !s.flags.includes('abandoned') || !!e.when?.flags?.includes('abandoned') || !!e.abandonedText || !featuresContractor(e);
 
@@ -30,7 +33,7 @@ export function selectEvent(s: LifeState, events: readonly EventDef[], byId: Map
     if (chained && !s.seen.includes(chained.id) && absentOk(s, chained)) return chained;
   }
   const stage = STAGES[s.stageIndex].id;
-  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && matches(s, e.when) && absentOk(s, e) && oldEnough(s, e));
+  const pool = events.filter((e) => inStage(e.stage, stage) && !s.seen.includes(e.id) && eraOk(s, e) && matches(s, e.when) && absentOk(s, e) && oldEnough(s, e));
   const forced = pool.find((e) => e.forced);
   if (forced) return forced;
   return (

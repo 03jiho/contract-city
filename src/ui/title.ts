@@ -2,7 +2,6 @@
 // 처음 온 사람에게는 표지 위에 이 도시의 이야기와 규칙(입장)을 한 번 보여 준다.
 import { ACHIEVEMENTS } from '../content/achievements';
 import { ENDINGS } from '../content/endings';
-import { RANKS } from '../content/ranks';
 import { UI } from '../content/strings';
 import { copyText, dailyShareText, parseFate, registryNo } from './endingCard';
 import { fontButton } from './game';
@@ -11,13 +10,14 @@ import { dissolveLayer } from './wipe';
 import { showCityGuide } from './guide';
 import { setMood, soundControl } from './sound';
 import { dailyDate, save, type SaveData } from './storage';
+import { rankName } from '../engine/life';
 
 export type CodexTab = 'lives' | 'codex' | 'achievements';
 export interface TitleActions {
   begin: () => void;
   resume: () => void;
   daily: (date: string) => void;
-  replay: (seed: number) => void;
+  replay: (seed: number, ancient?: boolean) => void;
   codex: (tab: CodexTab) => void;
 }
 
@@ -61,6 +61,8 @@ export function backdrop(dim = false, world: string[] = []) {
   if (world.includes('world_ruined')) art.append(el('div', 'art-tint ruined'));
   pin(world.includes('world_sealed') ? 'art-glow well sealed' : 'art-glow well', ART.well);
   if (world.includes('world_throne')) pin('art-glow throne', ART.castle);
+  // 천 년 전의 결말을 본 도시: 하늘에 희미한 금이 남는다
+  if (world.some((w) => w === 'world_first_pact' || w === 'world_well_eye' || w === 'world_kaldeon')) art.append(el('div', 'art-rift'));
   ART.windows.forEach((p, i) => (pin('art-win', p).style.animationDelay = `${(i * 1.7) % 9}s`));
   bg.append(art, el('div', 'art-fog'));
   const img = new Image();
@@ -270,7 +272,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   if (cur) {
     const row = el('button', 'frame home-row');
     const txt = el('span', 'hr-text');
-    txt.append(el('span', 'hc-label', UI.resumeLabel), el('span', 'hr-main', `${cur.flags.includes('name_erased') ? UI.erasedName : cur.name} · ${UI.age(cur.age)}`), el('span', 'hc-desc', RANKS[cur.rank]?.name ?? ''));
+    txt.append(el('span', 'hc-label', UI.resumeLabel), el('span', 'hr-main', `${cur.flags.includes('name_erased') ? UI.erasedName : cur.name} · ${UI.age(cur.age)}`), el('span', 'hc-desc', rankName(cur)));
     row.append(txt, el('span', 'hr-go', '›'));
     row.onclick = actions.resume;
     col.append(row);

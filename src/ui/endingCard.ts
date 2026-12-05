@@ -328,7 +328,8 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
   for (const [label, fn, primary] of actions) btn(label, fn, primary);
   const fate = document.createElement('p');
   fate.className = 'fate-code';
-  fate.textContent = UI.fateLine(fateCode(Number(r.id))) + (r.daily ? ` · ${UI.dailyLine(r.daily)}` : '');
+  // 천 년 전의 생은 운명 번호로 다시 열리지 않는다 (비밀 이름으로만)
+  fate.textContent = r.ending.startsWith('ancient_') ? UI.ancientFate : UI.fateLine(fateCode(Number(r.id))) + (r.daily ? ` · ${UI.dailyLine(r.daily)}` : '');
   wrapEl.append(img, fate, row);
   return wrapEl;
 }

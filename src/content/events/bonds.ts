@@ -99,6 +99,40 @@ export const bonds: EventDef[] = [
     text: '하이델은 반쯤 무너진 채 다시 세워지고 있었다. 어른들은 봉인이 부서지던 날을 입에 올리지 않았다. 아이들은 부서진 첨탑 위에서 놀았다.',
     effects: { traits: { suspicion: 3, compassion: 2 } },
   },
+  // ── 천 년 전의 메아리 (비밀 이름으로 산 생이 남긴 것)
+  {
+    id: 'w_first_pact',
+    stage: 'childhood',
+    when: { flags: ['world_first_pact'], ageMin: 7 },
+    weight: 14,
+    text: '학당 선생이 칠판에 "하이델"이라고 썼다. "이 도시의 이름은 원래 한 사람의 이름이었다. 천 년 전, 칼데온이 무너지던 날 처음으로 계약서에 피를 묻힌 사람." 아이들은 하품을 했다. {name:은} 그 이름에서 눈을 뗄 수 없었다.',
+    choices: [
+      { text: '그 사람의 그림자는 몇 개였냐고 묻는다', effects: { traits: { suspicion: 3, ambition: 2 } }, result: '선생이 분필을 떨어뜨렸다. "…그런 건 책에 없다." 그날 수업은 일찍 끝났다.' },
+      { text: '공책 귀퉁이에 그 이름을 따라 쓴다', effects: { traits: { devotion: 3 }, affinity: 3 }, result: '발밑에서 무언가가 아주 오래된 이름을 알아본 듯 조용해졌다.' },
+    ],
+  },
+  {
+    id: 'w_well_eye',
+    stage: ['youth', 'youngAdult'],
+    when: { flags: ['world_well_eye'] },
+    weight: 14,
+    text: '이름 없는 우물 가장자리에 서면 누구나 같은 느낌을 받는다고 했다. 바닥에서 누군가 올려다보고 있다는 느낌. 천 년째 감기지 않는 눈 하나.',
+    choices: [
+      { text: '눈을 마주 본다', effects: { traits: { impulse: 3, cold: 2 }, dominance: 4 }, result: '눈이 한 번 깜박였다. 천 년 만에 처음이라고, 우물지기 노인이 덜덜 떨며 말했다.' },
+      { text: '등을 돌리고 걷는다', effects: { traits: { suspicion: 3 } }, result: '등 뒤에서 아주 낮은 목소리가 이름을 불렀다. {name}의 이름이 아니었다. 하이델.' },
+    ],
+  },
+  {
+    id: 'w_kaldeon',
+    stage: ['youth', 'youngAdult', 'midlife'],
+    when: { flags: ['world_kaldeon'] },
+    weight: 14,
+    text: '하수로 공사 중에 땅 밑에서 검게 탄 성문 하나가 나왔다. 글자가 반쯤 지워진 현판에 "칼데온"이라고 적혀 있었다. 성문 안쪽에는 그림자 모양으로 그을린 자국이 수백 개 남아 있었다.',
+    choices: [
+      { text: '그을린 자국 하나를 손으로 짚어 본다', effects: { traits: { compassion: 4 }, toll: 2 }, result: '돌이 차가웠다. 그날 밤 꿈에서 {name:은} 천 년 전 사람들이 마지막으로 외친 말을 들었다. 아무도 살려 달라고 하지 않았다. 모두 한 사람의 이름을 불렀다.' },
+      { text: '서둘러 흙을 다시 덮자고 한다', effects: { traits: { cold: 3, suspicion: 2 } }, result: '공사장 감독이 고개를 끄덕였다. 어떤 문은 다시 열지 않는 편이 낫다.' },
+    ],
+  },
   {
     id: 'w_nameless_seal',
     stage: ['youth', 'youngAdult'],

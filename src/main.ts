@@ -21,15 +21,17 @@ document.addEventListener('pointerdown', kick);
 document.addEventListener('keydown', kick);
 
 /** 다회차 정보를 담아 출생 연출을 시작한다 */
-function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string) {
+function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['life'], seed?: number, daily?: string, ancient?: boolean) {
   startBirth(app, (s) => startGame(app, s, data, afterLife), {
     seed,
     daily,
+    ancient,
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
   });
 }
 
-const replay = (seed: number) => beginBirth(undefined, seed);
+/** 같은 운명 다시 살기: 천 년 전의 생이었으면 다시 천 년 전으로 */
+const replay = (seed: number, ancient?: boolean) => beginBirth(undefined, seed, undefined, ancient);
 const home = () => showHome(app, data, actions);
 const codex = (tab: CodexTab) => showCodex(app, data, home, replay, tab);
 
@@ -44,7 +46,7 @@ const actions: TitleActions = {
 const afterLife = (to?: 'codex' | 'heir' | 'replay') => {
   if (to === 'codex') return codex('codex');
   const last = data.history[0];
-  if (to === 'replay' && last) return replay(Number(last.id));
+  if (to === 'replay' && last) return replay(Number(last.id), last.ending.startsWith('ancient_'));
   if (to === 'heir' && last) {
     return beginBirth({
       inherit: { kind: last.contractor, family: last.family, rank: last.rank ?? 2, pastName: last.erased ? '이름 없는 자' : last.name, parentId: last.id },

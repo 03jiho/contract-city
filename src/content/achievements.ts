@@ -63,6 +63,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'same_fate', cat: 'record', name: '같은 운명', desc: '운명 번호로 다시 태어나 생을 마친다.', hint: '엔딩 카드 아래의 운명 번호로 다시 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('replayed') },
   { id: 'daily_fate', cat: 'record', name: '오늘의 운명', desc: '오늘의 운명을 끝까지 산다.', hint: '표지의 "오늘의 운명"으로 태어나, 그 생을 끝까지 살아라.', test: ({ s }) => s.flags.includes('daily') },
   { id: 'heard_wish', cat: 'hidden', name: '천 년 만의 대답', desc: '계약체가 원하던 것을 끝내 듣는다.', hidden: true, hint: '어린 날 그것에게 원하는 것을 되물은 적이 있다면, 마지막 밤에 그 질문을 돌려주어라.', test: ({ s }) => s.flags.includes('heard_wish') },
+  { id: 'thousand_years', cat: 'hidden', name: '천 년 전', desc: '그림자가 둘인 첫 아이의 생을 끝까지 산다.', hidden: true, hint: '이 도시의 이름은 원래 한 사람의 이름이었다. 이름 칸에 그 이름을 적어 보라.', test: ({ s }) => s.flags.includes('era_ancient') },
   { id: 'seal_night', cat: 'hidden', name: '봉인이 갈라지던 밤', desc: '첫 계약의 봉인이 갈라진 도시에서 살아남는다.', hidden: true, hint: '드물게, 첫 계약의 봉인이 갈라지는 생이 있다. 그 밤을 살아 넘겨라.', test: ({ s }) => s.flags.includes('crisis_over') },
   { id: 'the_end', cat: 'hidden', name: '종언', desc: '세계를 끝낼 수 있는 것과 계약한다.', hidden: true, hint: '천 년에 한 번 붙는 규격 외의 그림자가 있다고 한다.', test: ({ s }) => s.contractor.kind === 'calamity' },
   { id: 'tamed_end', cat: 'hidden', name: '끝을 길들인 자', desc: '종언의 고삐를 쥐고 그 끝을 정한다.', hidden: true, hint: '세계를 끝낼 것이 깨어나는 날, 그때까지 쌓은 힘으로 고삐를 쥐어라.', test: ({ s }) => ['calamity_seal', 'calamity_end', 'conquest'].includes(s.ending!) },

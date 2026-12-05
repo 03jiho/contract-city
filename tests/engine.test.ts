@@ -200,6 +200,27 @@ describe('종언 (규격 외 계약체)', () => {
   }, 30000);
 });
 
+describe('천 년 전 (비밀 이름 하이델)', () => {
+  it('그 이름으로 태어나면 종언과 함께 천 년 전을 살고, 그 시대 사건만 겪고, 세 결말 중 하나로 끝난다', () => {
+    const counts: Record<string, number> = {};
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = newLife(seed, '하이델');
+      expect(s.contractor).toEqual({ kind: 'calamity', grade: 6 });
+      expect(s.flags).toContain('era_ancient');
+      runToEnd(s, (c, st) => c[(st.seen.length * 5 + seed) % c.length].index);
+      counts[s.ending!] = (counts[s.ending!] ?? 0) + 1;
+      expect(s.seen.every((id) => id.startsWith('an_'))).toBe(true);
+      expect(['ancient_first', 'ancient_well', 'ancient_ruin']).toContain(s.ending);
+      expect(s.age).toBeLessThanOrEqual(34);
+    }
+    for (const e of ['ancient_first', 'ancient_well', 'ancient_ruin']) expect(counts[e] ?? 0).toBeGreaterThan(0);
+    // 다른 이름은 지금의 하이델에서 태어나고, 천 년 전 사건은 나오지 않는다
+    const now = newLife(1, '하이델가');
+    runToEnd(now, (c) => c[0].index);
+    expect(now.seen.some((id) => id.startsWith('an_'))).toBe(false);
+  }, 30000);
+});
+
 describe('돌아온 그림자 · 관계 기록 · 업적', () => {
   it('버려진 계약에서 무색을 벗어나면 계약체가 돌아오고, 손을 내밀면 계약이 되살아난다', () => {
     const s = newLife(11);

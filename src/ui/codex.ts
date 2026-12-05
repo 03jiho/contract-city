@@ -40,7 +40,7 @@ function setEscKey(fn: ((e: KeyboardEvent) => void) | null) {
   if (fn) document.addEventListener('keydown', fn);
 }
 
-export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number) => void, tab: CodexTab = 'codex') {
+export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void, onReplay?: (seed: number, ancient?: boolean) => void, tab: CodexTab = 'codex') {
   const { codex, history } = data;
   const leave = (then: () => void) => {
     setEscKey(null);
@@ -116,7 +116,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
         root.innerHTML = '';
         const view = el('div', 'codex');
         const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay, 'lives'), true]];
-        if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id)))]);
+        if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id), r.ending.startsWith('ancient_')))]);
         view.append(cardPanel(r, acts));
         root.append(view);
       };
@@ -135,7 +135,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     const eList = el('ul', 'codex-list');
     for (const id of endingIds) {
       const got = codex.endings.includes(id);
-      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : UI.locked, got));
+      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : (ENDINGS[id].final === false && ENDINGS[id].lockedHint) || UI.locked, got)); // 사건으로만 닿는 결말 중 힌트가 있는 것(천 년 전)은 잠겨 있어도 단서를 보여 준다
     }
     endings.append(eList);
 

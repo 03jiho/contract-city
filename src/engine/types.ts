@@ -13,7 +13,8 @@ export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'maste
 export type EndingId =
   | 'settlement' | 'inheritance' | 'fusion' | 'severance' | 'dominion'
   | 'throne' | 'exile' | 'wellking' | 'savior' | 'ruin' | 'quiet'
-  | 'devoured' | 'rampage' | 'calamity_seal' | 'calamity_end' | 'conquest';
+  | 'devoured' | 'rampage' | 'calamity_seal' | 'calamity_end' | 'conquest'
+  | 'ancient_first' | 'ancient_well' | 'ancient_ruin';
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'legendary';
 /** 전면 연출 (ui/spectacle.ts): art = ui/art.ts의 그림 이름 */
 export interface Spectacle { art: string; tone: 'glory' | 'dread' | 'mystery' | 'doom'; title: string; sub?: string }
@@ -96,6 +97,8 @@ export interface EventDef {
   weight?: number; // 기본 10
   weightMods?: { when: Condition; x: number }[];
   forced?: boolean; // 조건 충족 시 추첨 없이 먼저 발생
+  /** 이 시대의 생에서만 나온다 (생략 = 지금의 하이델). ancient = 천 년 전, 비밀 이름 '하이델'의 생 */
+  era?: 'ancient';
   spectacle?: Spectacle; // 이 이벤트가 나올 때 전면 연출을 띄운다 (히든 이벤트 등)
   /** {name} {contractor} {district} {grade} {treasure}. 조사: {name:이} → "엘린이"/"테오가" */
   text: string;
@@ -108,6 +111,7 @@ export interface EventDef {
 
 export interface FillerDef {
   stage?: Stage | Stage[];
+  era?: 'ancient';
   when?: Condition;
   text: string;
 }

@@ -72,7 +72,9 @@ export function lifeSummary(s: LifeState): SummaryRow[] {
   if (fam) rows.push(['가문', `${fam.name}${has(s, 'bloodline') ? ` · 핏줄의 그림자 ${josa(CONTRACTORS[s.contractor.kind].name, '을')} 이었다` : ''}`]);
   const born = RANKS[s.birthRank ?? s.rank]?.name;
   const now = RANKS[s.rank]?.name;
-  if (born && now) rows.push(['신분', born === now ? `${born}에서 나서 끝까지 그 계단에 있었다` : `${born} → ${now}`]);
+  const ancient = has(s, 'era_ancient'); // 천 년 전: 신분도 수명도 없던 시절
+  if (ancient) rows.push(['시대', '천 년 전, 칼데온 · 그림자가 둘인 첫 아이']);
+  else if (born && now) rows.push(['신분', born === now ? `${born}에서 나서 끝까지 그 계단에 있었다` : `${born} → ${now}`]);
   const f = factionLine(s);
   if (f) rows.push(['세력', f]);
   const seenSecrets = Object.keys(SECRETS).filter((id) => s.seen.includes(id)).map((id) => SECRETS[id]);
@@ -82,7 +84,7 @@ export function lifeSummary(s: LifeState): SummaryRow[] {
   const p = peopleLine(s);
   if (p) rows.push(['사람들', p]);
   const used = BALANCE.lastWords - s.lastWords;
-  rows.push(['혈서', used ? `${used}줄을 피로 썼다${s.twists ? ` (뒤틀린 것 ${s.twists})` : ''} · 정산의 날이 ${used * BALANCE.lifespan.oathCut}년 앞당겨졌다` : '한 줄도 쓰지 않았다']);
+  rows.push(['혈서', used ? `${used}줄을 피로 썼다${s.twists ? ` (뒤틀린 것 ${s.twists})` : ''}${ancient ? '' : ` · 정산의 날이 ${used * BALANCE.lifespan.oathCut}년 앞당겨졌다`}` : '한 줄도 쓰지 않았다']);
   if (s.losses.length) rows.push(['잃은 것', s.losses.length > 3 ? `${s.losses.slice(0, 3).join(', ')} 외 ${s.losses.length - 3}가지` : s.losses.join(', ')]);
   return rows;
 }

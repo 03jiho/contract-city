@@ -6,11 +6,12 @@ import { NAMES } from '../content/names';
 import { RANKS } from '../content/ranks';
 import { DISTRICTS, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
-import { josa, newLife } from '../engine/life';
+import { ANCIENT_NAME, isAncient, josa, newLife } from '../engine/life';
 import { TRAITS, tierOf } from '../engine/traits';
 import type { District, LifeState, NewLifeOpts } from '../engine/types';
 import { crestSvg, palmSvg, sigilSvg, skylineSvg, strataSvg } from './art';
 import { showSpectacle } from './spectacle';
+import { play } from './sound';
 import { showCityGuide } from './guide';
 import { DISTRICT_GUIDE } from '../content/city';
 import { DISTRICT_TEMPERAMENT } from '../content/families';
@@ -30,11 +31,12 @@ export interface BirthOpts {
   life?: NewLifeOpts;
   seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
+  ancient?: boolean; // 천 년 전의 생을 같은 운명으로 다시 살 때: 곧장 장부가 깨진다
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
   const seed = bo.seed ?? (Math.random() * 2 ** 32) >>> 0;
-  const s = newLife(seed, undefined, bo.life);
+  let s = newLife(seed, undefined, bo.life);
   if (bo.daily) {
     s.flags.push('daily'); // 오늘의 운명 (업적 '오늘의 운명')
     s.daily = bo.daily;
@@ -179,10 +181,17 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     panel.append(field, preview, row);
     panel.onsubmit = (e) => {
       e.preventDefault();
-      s.name = input.value.trim() || s.name;
+      const typed = input.value.trim();
+      s.name = typed || s.name;
       panel.remove();
       stage.classList.remove('dimmed');
       busy = false;
+      // 비밀 이름: 이 도시의 이름으로 태어나면 장부가 깨지고 천 년 전으로 떨어진다 (오늘의 운명에서는 열리지 않는다)
+      if (typed === ANCIENT_NAME && !bo.daily && !isAncient(s)) {
+        s = newLife(seed, ANCIENT_NAME, bo.life);
+        if (bo.seed != null) s.flags.push('replayed');
+        steps.splice(step, steps.length - step, shatter, ancientLineage, ancientDoom, contract, ancientOath);
+      }
       next();
     };
     stage.append(panel);
@@ -287,8 +296,219 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     );
   }
 
+  // ── 천 년 전: 룰렛이 다시 돌다가 화면에 금이 가고, 깨져 흩어진다 → "천 년 전 하이델"
+  function shatter() {
+    busy = true;
+    hint.hidden = true;
+    stage.dataset.step = 'place';
+    // 이름을 짓고 넘어왔으면 방금 본 출생지 화면을 그대로 쓴다 (화면이 끊기지 않게). 다시 살기로 바로 왔으면 새로 그린다
+    let strata = stage.querySelector<HTMLElement>('.strata');
+    let label = stage.querySelector<HTMLElement>('.birth-label');
+    let name = stage.querySelector<HTMLElement>('.place-name');
+    if (!strata || !label || !name) {
+      stage.innerHTML = '';
+      delete stage.dataset.d;
+      strata = el('div', 'strata');
+      strata.innerHTML = strataSvg();
+      const head = el('div', 'place-head');
+      label = el('p', 'birth-label num', UI.birthPlace);
+      name = el('h1', 'place-name');
+      head.append(label, name);
+      stage.append(strata, head);
+    }
+    if (!motion) return ancientReveal();
+    stage.classList.add('unstable'); // 기록이 지워지고, 구역 그림이 바래며 깜박인다
+    name.classList.remove('landed');
+
+    const bands = strata.querySelectorAll<SVGGElement>('.band');
+    // 룰렛이 다시 돈다. 느려지지 않고 점점 빨라진다: 멈출 층이 없다
+    let t = 500;
+    for (let k = 0; k < 22; k++) {
+      const d = ORDER[k % 4];
+      later(() => {
+        bands.forEach((b) => b.toggleAttribute('data-active', b.dataset.d === d));
+        name!.textContent = DISTRICTS[d];
+      }, t);
+      t += Math.max(28, 170 - k * 9);
+    }
+    t += 380; // 숨 멎는 정적
+    // 룰렛이 멈출 자리가 없다: 이름이 바뀌고, 금이 간다
+    const layer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    layer.setAttribute('class', 'crack-layer');
+    let ix = 0;
+    let iy = 0;
+    let W = 0;
+    let H = 0;
+    later(() => {
+      W = wrap.clientWidth;
+      H = wrap.clientHeight;
+      layer.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      bands.forEach((b) => b.removeAttribute('data-active'));
+      name!.textContent = ANCIENT_NAME;
+      name!.classList.add('glitch');
+      const r = name!.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      ix = r.left - w.left + Math.min(r.width, 300) / 2;
+      iy = r.top - w.top + r.height / 2;
+      stage.append(layer);
+      crack(layer, ix, iy, W, H, 4, 0.22);
+    }, t);
+    // 금은 한 번에 화면을 가르지 않는다: 칠 때마다 더 멀리 번진다
+    later(() => {
+      label!.textContent = UI.ancientCrack;
+      crack(layer, ix, iy, W, H, 6, 0.55);
+    }, t + 900);
+    later(() => crack(layer, ix, iy, W, H, 9, 1.15), t + 1600);
+    later(() => breakApart(ix, iy, W, H), t + 2300);
+  }
+
+  /** 충격점에서 바깥으로 뻗는 금 n줄 (가지 포함). reach: 화면 대각선 대비 뻗는 길이. 그을 때마다 화면이 흔들린다 */
+  function crack(layer: SVGSVGElement, ix: number, iy: number, W: number, H: number, n: number, reach: number) {
+    play('crack');
+    navigator.vibrate?.(reach < 0.5 ? 40 : 70); // 모바일: 금 갈 때마다 짧게 떨린다
+    wrap.classList.remove('shake');
+    void wrap.offsetWidth; // 흔들림 애니메이션을 처음부터 다시
+    wrap.classList.add('shake');
+    const R = Math.hypot(W, H) * reach;
+    const svg = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < n; i++) {
+      let a = Math.random() * Math.PI * 2;
+      let x = ix;
+      let y = iy;
+      let d = `M${x.toFixed(0)} ${y.toFixed(0)}`;
+      const segs = 6 + Math.floor(Math.random() * 5);
+      for (let k = 0; k < segs; k++) {
+        a += (Math.random() - 0.5) * 0.7;
+        const len = (R / segs) * (0.5 + Math.random() * 0.8);
+        x += Math.cos(a) * len;
+        y += Math.sin(a) * len;
+        d += ` L${x.toFixed(0)} ${y.toFixed(0)}`;
+        if (Math.random() < 0.3) {
+          const b = a + (Math.random() < 0.5 ? 1 : -1) * (0.5 + Math.random() * 0.6);
+          const bl = len * (0.6 + Math.random());
+          const branch = document.createElementNS(svg, 'path');
+          branch.setAttribute('d', `M${x.toFixed(0)} ${y.toFixed(0)} L${(x + Math.cos(b) * bl).toFixed(0)} ${(y + Math.sin(b) * bl).toFixed(0)}`);
+          branch.setAttribute('class', 'crack thin');
+          layer.append(branch);
+        }
+      }
+      const path = document.createElementNS(svg, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'crack');
+      layer.append(path);
+    }
+  }
+
+  /** 화면을 충격점 둘레의 조각으로 나눠(조각마다 지금 화면을 복제해 잘라 낸다) 바깥으로 날려 보낸다 */
+  function breakApart(ix: number, iy: number, W: number, H: number) {
+    play('shatter');
+    navigator.vibrate?.([140, 60, 260]);
+    const R = Math.hypot(W, H) * 1.2;
+    const shards = el('div', 'shards');
+    const angles: number[] = [];
+    for (let a = 0; a < Math.PI * 2 - 0.35; a += 0.45 + Math.random() * 0.5) angles.push(a);
+    const pt = (a: number, rr: number) => `${(ix + Math.cos(a) * rr).toFixed(0)}px ${(iy + Math.sin(a) * rr).toFixed(0)}px`;
+    angles.forEach((a0, i) => {
+      const a1 = i === angles.length - 1 ? angles[0] + Math.PI * 2 : angles[i + 1];
+      const mid = 90 + Math.random() * 200;
+      for (const [r0, r1] of [[0, mid], [mid, R]]) {
+        const piece = el('div', 'shard');
+        piece.style.clipPath = r0
+          ? `polygon(${pt(a0, r0)}, ${pt(a0, r1)}, ${pt(a1, r1)}, ${pt(a1, r0)})`
+          : `polygon(${ix.toFixed(0)}px ${iy.toFixed(0)}px, ${pt(a0, r1)}, ${pt(a1, r1)})`;
+        piece.append(stage.cloneNode(true));
+        const am = (a0 + a1) / 2;
+        const fly = (r0 ? 260 : 120) + Math.random() * 260;
+        piece.style.setProperty('--tx', `${(Math.cos(am) * fly).toFixed(0)}px`);
+        piece.style.setProperty('--ty', `${(Math.sin(am) * fly + 420 + Math.random() * 400).toFixed(0)}px`);
+        piece.style.setProperty('--rot', `${((Math.random() - 0.5) * 70).toFixed(0)}deg`);
+        piece.style.animationDelay = `${((r0 ? 60 : 0) + Math.random() * 140).toFixed(0)}ms`;
+        shards.append(piece);
+      }
+    });
+    const flash = el('div', 'shatter-flash');
+    wrap.classList.remove('shake');
+    ancientReveal();
+    wrap.append(shards, flash);
+    later(() => {
+      shards.remove();
+      flash.remove();
+    }, 2400);
+  }
+
+  function ancientReveal() {
+    stage.dataset.step = 'place';
+    stage.innerHTML = '';
+    stage.classList.remove('unstable');
+    stage.dataset.d = 'ancient';
+    const art = el('div', 'place-art');
+    art.append(el('div', 'pa-img'), el('div', 'pa-fx'), el('div', 'pa-fx far'));
+    const head = el('div', 'place-head ancient-head');
+    const record = el('dl', 'place-record');
+    for (const [k, v] of [
+      [UI.recAddress, UI.ancientAddress],
+      [UI.recDate, UI.ancientDate],
+    ] as const) record.append(el('dt', '', k), el('dd', '', v));
+    head.append(
+      el('p', 'birth-label num', UI.ancientLabel),
+      el('h1', 'place-name landed ancient-title', UI.ancientPlace),
+      el('p', 'place-sub', `${UI.ancientCity} · ${UI.ancientSub}`),
+      el('p', 'place-desc', UI.ancientDesc),
+      record,
+    );
+    stage.append(art, head);
+    later(() => {
+      busy = false;
+      hint.hidden = false;
+    }, motion ? 1800 : 0);
+  }
+
+  function ancientLineage() {
+    stage.dataset.step = 'family';
+    stage.innerHTML = '';
+    hint.hidden = false;
+    const art = el('div', 'emblem crest');
+    art.innerHTML = crestSvg('candle');
+    const text = el('div', 'emblem-text');
+    text.append(
+      el('p', 'birth-label num', `${UI.family} · ${UI.ancientRank}`),
+      el('h1', '', UI.ancientLineage),
+      el('p', 'emblem-name', s.name),
+      el('p', 'emblem-desc', UI.ancientLineageDesc),
+    );
+    stage.append(art, text);
+  }
+
+  function ancientDoom() {
+    busy = true;
+    showSpectacle(
+      { art: 'calamity', tone: 'doom', label: UI.ancientDoomLabel, title: CONTRACTORS.calamity.name, sub: UI.ancientDoomLine, badge: UI.calamityBadge },
+      () => {
+        busy = false;
+        next();
+      },
+    );
+  }
+
+  function ancientOath() {
+    stage.dataset.step = 'oath';
+    stage.innerHTML = '';
+    const art = el('div', 'emblem palm');
+    art.innerHTML = palmSvg(3);
+    const text = el('div', 'emblem-text lore');
+    text.append(el('p', 'birth-label num', UI.lastWordFull), el('h1', '', UI.oathLoreTitle));
+    UI.ancientOathLore.forEach((para, i) => text.append(el('p', i === 1 ? 'emblem-lead quote' : 'emblem-desc', para)));
+    stage.append(art, text);
+    hint.textContent = UI.birthHintLast;
+  }
+
   const isDoom = s.contractor.kind === 'calamity';
   const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, ...(isDoom ? [doom] : []), contract, oathLore];
+  if (bo.ancient) {
+    s = newLife(seed, ANCIENT_NAME, bo.life);
+    s.flags.push('replayed');
+    steps.splice(0, steps.length, shatter, ancientLineage, ancientDoom, contract, ancientOath);
+  }
 
   function next() {
     if (busy) return;
