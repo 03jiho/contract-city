@@ -10,7 +10,7 @@ import { showHome, showLoading, showTitle, type CodexTab, type TitleActions } fr
 
 const app = document.getElementById('app')!;
 const data = load();
-applyMotion(data.settings.motion);
+applyMotion();
 applyFontScale(data.settings.fontScale);
 setVolumes(data.settings);
 // 배경음은 첫 클릭·키 입력 때 시작한다 (브라우저 자동재생 정책)

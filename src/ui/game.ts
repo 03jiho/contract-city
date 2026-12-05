@@ -57,8 +57,12 @@ export function fontButton(settings: { fontScale: number }, onChange: () => void
   return b;
 }
 
-export function applyMotion(on: boolean) {
-  document.documentElement.classList.toggle('no-motion', !on);
+/** 움직임 줄이기: 기기의 '동작 줄이기' 설정을 따른다 (게임 안 버튼은 없앴다) */
+export function applyMotion() {
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const sync = () => document.documentElement.classList.toggle('no-motion', mq.matches);
+  sync();
+  mq.addEventListener('change', sync);
 }
 
 /** 로그를 장부 단위로 묶는다: 단계 머리글 / 사건(이벤트 + 뒤따른 선택·결과·대사·변화) / 한 줄 */
@@ -102,13 +106,13 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     seg.append(b);
     return b;
   });
+  const skipBtn = el('button', 'btn btn-skip', UI.skipToChoice);
+  skipBtn.title = UI.skipHint;
   const autoBtn = el('button', 'btn btn-auto', UI.autoDecide);
-  const numBtn = el('button', 'btn', UI.numbers);
-  const motionBtn = el('button', 'btn', UI.motion);
   const soundBtn = soundControl(settings, () => save(data));
   const fontBtn = fontButton(settings, () => save(data));
   const exitBtn = el('button', 'btn', UI.exit);
-  ctrl.append(pauseBtn, seg, autoBtn, numBtn, motionBtn, fontBtn, soundBtn, exitBtn);
+  ctrl.append(pauseBtn, seg, skipBtn, autoBtn, fontBtn, soundBtn, exitBtn);
   top.append(ident, mini, ctrl, crisisBanner);
 
   const body = el('div', 'body');
@@ -154,6 +158,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let ledgerAll = false; // "이전 기록 더 보기"를 눌렀는가
   let dialogFor = ''; // 지금 선택지 창이 보여 주는 사건 (같은 사건이면 접힘 상태를 유지)
   let folded = false;
+  let busy = false; // 전면 연출(징조·감정식·혈서)이 떠 있는 동안: 뒤에 깔린 선택지를 키보드로 고르지 못하게
 
   // ── 저장·조작 상태
   function persist() {
@@ -166,10 +171,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     pauseBtn.setAttribute('aria-pressed', String(paused));
     speedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === speedIdx)));
     autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
-    numBtn.setAttribute('aria-pressed', String(settings.showNumbers));
-    motionBtn.setAttribute('aria-pressed', String(settings.motion));
     tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
-    applyMotion(settings.motion);
   }
 
   // ── 그리기
@@ -332,6 +334,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       panel.append(choiceList());
       if (s.awaiting === FINAL_EVENT.id) panel.append(lockedEndings());
       if (settings.autoDecide && !visibleChoices(s).some((c) => !c.lastWord && !c.final)) panel.append(el('p', 'cd-note', UI.autoHold));
+      panel.append(el('p', 'cd-keys', UI.keyHelp));
     }
     dialog.append(panel);
     if (fresh && !folded) (panel.querySelector('.opt') as HTMLElement | null)?.focus({ preventScroll: true });
@@ -413,7 +416,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const meter = (label: string, track: HTMLElement, value: number) => {
       const row = el('div', 'rel-meter');
       row.append(el('span', 'k', label), track);
-      if (settings.showNumbers) row.append(el('span', 'n num', String(Math.round(value))));
       return row;
     };
     const aTrack = el('span', 'rel-track');
@@ -533,6 +535,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   /** 전면 연출을 차례로 띄운다. 그동안 진행은 멈춘다. */
   function play(queue: SpectacleOpts[], then: () => void) {
     const next = queue.shift();
+    busy = !!next;
     if (!next) return then();
     // 자동 결정 중에는 연출도 잠시 보여 준 뒤 스스로 넘어간다
     const autoMs = settings.autoDecide ? AUTO_SPECTACLE_MS : undefined;
@@ -566,6 +569,16 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     after(step(s));
   }
 
+  /** 다음 선택까지: 선택지(또는 결말)가 나올 때까지 한 번에 넘긴다. 사이에 쌓인 징조 연출은 after()가 차례로 띄운다 */
+  function skipToChoice() {
+    if (busy || done || s.awaiting) return;
+    clearTimeout(timer);
+    let r = step(s);
+    for (let i = 0; r === 'continue' && i < 500; i++) r = step(s);
+    readUpTo = s.log.length;
+    after(r);
+  }
+
   function choiceList() {
     const box = el('div', 'opts');
     visibleChoices(s).forEach((c, i) => {
@@ -589,6 +602,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       if (!arrows.length && !c.lastWord && !c.affinity && !c.dominance && c.hint) fx.append(document.createTextNode(c.hint));
       if (fx.childNodes.length) b.append(fx);
       b.onclick = () => {
+        if (!s.awaiting || busy) return; // 이미 고른 뒤의 두 번째 클릭
         sfx('choice');
         if (!c.lastWord) return after(choose(s, c.index));
         // 혈서: 결과를 먼저 정하고 저장한 뒤, 전면 연출을 보여 주고 나서 화면을 갱신한다
@@ -600,6 +614,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
         const r = choose(s, c.index);
         persist();
         const reaction = s.log.slice(logFrom).find((e) => e.kind === 'voice')?.text ?? '';
+        busy = true;
+        dialog.hidden = true; // 이미 고른 선택지를 혈서 뒤에 남겨 두지 않는다
         showOath({ s, command: c.text, remainingBefore, twisted: s.twists > twistsBefore, reaction }, () => after(r));
       };
       box.append(b);
@@ -628,7 +644,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.target instanceof HTMLInputElement || busy) return;
     const n = Number(e.key);
     if (n >= 1 && n <= 9 && s.awaiting && !folded) {
       (dialog.querySelectorAll<HTMLButtonElement>('.opt')[n - 1])?.click();
@@ -638,7 +654,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     } else if (e.key === ' ') {
       e.preventDefault();
       if (!done) togglePause();
-    } else if (e.key === '+' || e.key === '=') setSpeed(speedIdx + 1);
+    } else if (e.key === 's' || e.key === 'S') skipToChoice();
+    else if (e.key === '+' || e.key === '=') setSpeed(speedIdx + 1);
     else if (e.key === '-') setSpeed(speedIdx - 1);
   }
 
@@ -650,22 +667,12 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   pauseBtn.onclick = togglePause;
+  skipBtn.onclick = skipToChoice;
   autoBtn.onclick = () => {
     settings.autoDecide = !settings.autoDecide;
     persist();
     syncControls();
     scheduleAutoDecide();
-  };
-  numBtn.onclick = () => {
-    settings.showNumbers = !settings.showNumbers;
-    persist();
-    syncControls();
-    renderSide();
-  };
-  motionBtn.onclick = () => {
-    settings.motion = !settings.motion;
-    persist();
-    syncControls();
   };
   exitBtn.onclick = () => exit(); // 진행 상황은 이미 저장돼 있다
   document.addEventListener('keydown', onKey);

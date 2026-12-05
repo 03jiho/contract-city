@@ -5,3 +5,5 @@ sim-report.json
 .wrangler
 
 .vercel
+
+.claude/settings.local.json

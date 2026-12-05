@@ -2,7 +2,7 @@
 // 상태는 제자리에서 수정한다(mutate). UI는 매 step 뒤 state.log의 새 항목만 그리면 된다.
 import { BALANCE, STAGES } from '../content/balance';
 import { BASIC_KINDS, CONTRACTORS, GRADE_NAMES } from '../content/contractors';
-import { BOND_SUMMARY, ENDINGS, FINAL_EVENT, LEGACY_LINES } from '../content/endings';
+import { bondLine, ENDINGS, FINAL_EVENT, LEGACY_LINES } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { GUARD_EVENTS } from '../content/guards';
@@ -325,7 +325,7 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.guard = null;
   const e = ENDINGS[id];
   const abandoned = s.flags.includes('abandoned'); // 떠난 계약체는 작별 인사를 하러 오지 않는다
-  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : BOND_SUMMARY[bondOf(s)]]
+  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : bondLine(s.contractor.kind, bondOf(s))]
     .filter(Boolean)
     .join('\n\n');
   log(s, 'ending', fill(s, text));
@@ -563,6 +563,15 @@ function capAge(s: LifeState, before: number) {
 }
 
 /** 한 걸음 진행: filler 한 줄, 단계 전환, 이벤트 하나, 또는 엔딩. */
+/** 노년기 문턱의 귀띔: 정산의 날까지 남은 해 동안 무엇을 노릴지 알 수 있게 한다 (무작위 없이 시드로 고른다) */
+function elderWhisper(s: LifeState) {
+  const choices = (FINAL_EVENT.choices ?? []).filter((c) => c.effects?.ending && c.effects.ending !== 'settlement');
+  const open = choices.filter((c) => matches(s, c.when));
+  if (open.length) return log(s, 'filler', UI.elderPaths(open.length));
+  const hints = choices.map((c) => ENDINGS[c.effects!.ending!].lockedHint).filter((h): h is string => !!h);
+  if (hints.length) log(s, 'filler', UI.elderOnly(hints[s.seed % hints.length]));
+}
+
 export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
   if (s.awaiting) return 'choice';
@@ -607,6 +616,7 @@ export function step(s: LifeState): StepResult {
     s.age = STAGES[s.stageIndex].ageMin;
     log(s, 'stage', STAGES[s.stageIndex].name);
     speak(s, refresh(s));
+    if (s.stageIndex === STAGES.length - 1 && !isAncient(s) && !isRoyal(s) && !isRisette(s)) elderWhisper(s);
     const toll = BALANCE.stageToll[s.stageIndex] * (BALANCE.gradeTollBase + BALANCE.gradeTollStep * s.contractor.grade);
     return payToll(s, toll) ?? 'continue';
   }

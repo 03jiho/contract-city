@@ -2,7 +2,7 @@
 // 화면과 같은 장부 콘셉트: 괘선, 붉은 여백선, 엔딩 인장, 계약체 서명란.
 import { BALANCE } from '../content/balance';
 import { CONTRACTORS, GRADE_NAMES } from '../content/contractors';
-import { BOND_SUMMARY, ENDINGS } from '../content/endings';
+import { bondLine, ENDINGS } from '../content/endings';
 import { RANKS } from '../content/ranks';
 import { BOND_NAMES, UI } from '../content/strings';
 import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
@@ -212,7 +212,7 @@ export function drawCard(r: LifeRecord): HTMLCanvasElement {
 
   // 관계 한 문장
   ctx.font = `italic 400 34px ${SERIF}`;
-  wrap(ctx, BOND_SUMMARY[r.bond], W - MARGIN_X - 110).forEach((line, i) => {
+  wrap(ctx, bondLine(r.contractor, r.bond), W - MARGIN_X - 110).forEach((line, i) => {
     text(ctx, line, MARGIN_X + 36, 1140 + i * 54, 34, C.ink, { italic: true });
   });
 

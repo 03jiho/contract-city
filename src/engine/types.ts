@@ -151,6 +151,8 @@ export interface EndingDef {
   abandonedText?: string;
   /** 정산의 날에 조건을 못 채웠을 때 흐리게 보이는 힌트 */
   lockedHint?: string;
+  /** 비밀 이름의 생을 한 번 산 뒤에 보이는 힌트 (lockedHint는 '그 이름으로 태어나 보라'라서) */
+  playedHint?: string;
 }
 
 export interface TierChange {

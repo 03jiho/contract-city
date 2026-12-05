@@ -49,6 +49,22 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   setEscKey((e) => {
     if (e.key === 'Escape' && !document.querySelector('.intro-overlay')) leave(onBack);
   });
+  /** 지난 생 다시 읽기: 저장해 둔 본문을 장부처럼 처음부터 펼친다 */
+  const reread = (r: LifeRecord, back: (() => void) | null) => {
+    root.innerHTML = '';
+    const view = el('div', 'codex story-read');
+    view.append(el('p', 'birth-label num', UI.rereadLife), el('h1', '', `${r.erased ? UI.erasedName : r.name} · ${UI.lifespan(r.deathAge)}`));
+    const body = el('div', 'sr-body');
+    for (const [kind, text] of r.story ?? []) {
+      if (kind === 'stage') body.append(el('h2', 'sr-stage', text));
+      else for (const para of text.split('\n\n')) body.append(el('p', `sr-${kind}`, kind === 'choice' ? `▸ ${para}` : para));
+    }
+    const backBtn = el('button', 'btn primary', UI.back);
+    backBtn.onclick = () => (back ? back() : showCodex(root, data, onBack, onReplay, 'lives'));
+    view.append(body, backBtn);
+    root.append(view);
+    window.scrollTo(0, 0);
+  };
   root.innerHTML = '';
   const page = el('div', 'codex-page');
   page.append(backdrop(true, data.meta.world));
@@ -111,15 +127,17 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
         el('span', 'codex-name', `${r.erased ? UI.erasedName : r.name} · ${UI.lifespan(r.deathAge)}`),
         el('span', 'codex-desc', `${CONTRACTORS[r.contractor].name} · ${ENDINGS[r.ending].name}${r.titles.length ? ' · ' + r.titles.map((id) => TITLES.find((t) => t.id === id)?.name).join(', ') : ''}`),
       );
-      b.onclick = () => {
+      const openLife = () => {
         setEscKey(null);
         root.innerHTML = '';
         const view = el('div', 'codex');
         const acts: [string, () => void, boolean?][] = [[UI.back, () => showCodex(root, data, onBack, onReplay, 'lives'), true]];
         if (onReplay) acts.unshift([UI.replayFate, () => leave(() => onReplay(Number(r.id), endingEra(r.ending)))]);
+        if (r.story?.length) acts.unshift([UI.rereadLife, () => reread(r, openLife)]);
         view.append(cardPanel(r, acts));
         root.append(view);
       };
+      b.onclick = openLife;
       const li = el('li');
       li.append(b);
       hList.append(li);
@@ -129,13 +147,22 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   }
 
   // ── 도감: 엔딩 · 칭호 · 계약체
+  /** 사건으로만 닿는 결말의 잠긴 힌트. 그 시대의 생을 한 번 살아 봤다면 "그 이름으로 태어나 보라" 대신 결말별 조건을 보여 준다 */
+  function lockedHintOf(id: EndingId) {
+    const e = ENDINGS[id];
+    if (e.final !== false || !e.lockedHint) return '';
+    const era = endingEra(id);
+    const played = era && codex.endings.some((x) => endingEra(x) === era);
+    return (played && e.playedHint) || e.lockedHint;
+  }
+
   function codexTab(into: HTMLElement) {
     head(UI.codex, UI.codexSub);
     const endings = section(UI.endings, endingIds.filter((e) => codex.endings.includes(e)).length, endingIds.length);
     const eList = el('ul', 'codex-list');
     for (const id of endingIds) {
       const got = codex.endings.includes(id);
-      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : (ENDINGS[id].final === false && ENDINGS[id].lockedHint) || UI.locked, got)); // 사건으로만 닿는 결말 중 힌트가 있는 것(천 년 전)은 잠겨 있어도 단서를 보여 준다
+      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : lockedHintOf(id) || UI.locked, got)); // 사건으로만 닿는 결말 중 힌트가 있는 것(천 년 전)은 잠겨 있어도 단서를 보여 준다
     }
     endings.append(eList);
 

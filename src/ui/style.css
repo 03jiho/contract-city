@@ -218,6 +218,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cd-text p { margin: 0 0 0.7rem; }
 .cd-panel .opts { margin-top: 1rem; }
 .cd-note { margin: 0.8rem 0 0; font-size: 0.76rem; color: var(--seal-ink); }
+.cd-keys { margin: 0.7rem 0 0; font-size: 0.7rem; color: var(--faint); opacity: 0.75; }
+@media (hover: none) { .cd-keys { display: none; } } /* 손가락으로 하는 기기에는 키보드 안내가 필요 없다 */
 /* 접었을 때: 화면 아래쪽 막대 하나만 남고 뒤의 기록을 볼 수 있다 */
 .choice-dialog.folded { place-items: end center; background: none; backdrop-filter: none; pointer-events: none; }
 .choice-dialog.folded .cd-panel { pointer-events: auto; padding: 0.6rem 1rem; }
@@ -1416,3 +1418,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .birth-stage[data-era='risette'] .pa-img { background: url('/bg-risette-portrait.webp') center / cover no-repeat, url('/bg-risette.webp') center / cover no-repeat; }
   .game[data-d='risette'] { --game-bg: url('/bg-risette-portrait.webp'); }
 }
+/* 지난 생 다시 읽기 */
+.story-read h1 { margin: 0.2rem 0 1.6rem; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.sr-body { max-width: 42rem; line-height: 1.85; }
+.sr-body p { margin: 0 0 0.9rem; }
+.sr-stage { margin: 2.2rem 0 1rem; font-size: 0.85rem; letter-spacing: 0.2em; color: var(--seal-ink); }
+.sr-choice { color: var(--seal-ink); font-weight: 600; }
+.sr-voice { font-style: italic; color: var(--voice); padding-left: 1rem; border-left: 2px solid var(--rule); }
+.sr-filler { color: var(--faint); font-size: 0.92em; }
+.sr-ending { margin-top: 1.6rem; }
+.story-read > .btn { margin-top: 2rem; }
+/* 선택지의 성향·관계 화살표: 이야기를 먼저 읽도록 흐리게 깔고, 가리키거나 고를 때 또렷해진다 (위험·혈서 표시는 그대로) */
+.opt .fx.up, .opt .fx.down, .opt .fx.rel { opacity: 0.38; transition: opacity 0.2s; }
+.opt:hover .fx, .opt:focus-visible .fx { opacity: 1; }

@@ -5,11 +5,13 @@ import { OLD_RANK_MAP } from '../content/ranks';
 import { lifeSummary } from '../content/summary';
 import { BASIC_KINDS } from '../content/contractors';
 import { bondOf } from '../engine/affinity';
-import type { BondStage, ContractorKind, EndingId, LifeState, Traits } from '../engine/types';
+import type { BondStage, ContractorKind, EndingId, LifeState, LogKind, Traits } from '../engine/types';
 
 const KEY = 'contract-city:v1';
 const VERSION = 1;
 const HISTORY_MAX = 50;
+const STORY_KEEP = 10; // 본문은 생 하나에 수십 KB라, 최근 생에만 남겨 저장 공간을 아낀다
+const STORY_KINDS: LogKind[] = ['stage', 'event', 'choice', 'result', 'voice', 'filler', 'ending'];
 
 /** 끝난 생애 하나. 엔딩 카드와 생애 기록에 쓰인다. */
 export interface LifeRecord {
@@ -33,6 +35,7 @@ export interface LifeRecord {
   achievements?: string[]; // 이 생에서 처음 얻은 업적
   daily?: string; // 오늘의 운명으로 산 생이면 그 날짜 (YYYY-MM-DD)
   summary?: [string, string][]; // 이 생에서 일어난 일 (content/summary.ts, 이전 기록에는 없음)
+  story?: [LogKind, string][]; // 다시 읽기용 본문 (최근 STORY_KEEP개 생에만 남긴다)
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -48,8 +51,6 @@ export interface Codex {
 
 export interface Settings {
   speed: number; // 1 | 2 | 4 | 8
-  showNumbers: boolean;
-  motion: boolean;
   autoDecide: boolean; // 선택지에서 잠시 뒤 무작위로 고름 (마지막 한마디 제외)
   sound: boolean; // false = 음소거
   musicVolume: number; // 배경음 0~1
@@ -72,8 +73,6 @@ const defaults = (): SaveData => ({
   version: VERSION,
   settings: {
     speed: 1,
-    showNumbers: false,
-    motion: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     autoDecide: false,
     sound: true,
     musicVolume: 0.5,
@@ -141,6 +140,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     parentId: s.parentId,
     daily: s.daily,
     summary: lifeSummary(s),
+    story: s.log.filter((e) => STORY_KINDS.includes(e.kind)).map((e) => [e.kind, e.text]),
     bondHistory: s.bondHistory ? [...s.bondHistory, [s.age, Math.round(s.affinity), Math.round(s.dominance)]] : undefined,
   };
   const add = (arr: string[], items: string[]) => {
@@ -161,6 +161,7 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     for (const id of fresh) data.codex.achievementsAt[id] = { date: rec.date, life: data.history.length + 1 };
   }
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
+  data.history.forEach((h, i) => i >= STORY_KEEP && delete h.story);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
   const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', royal_last: 'world_kingless', risette_swap: 'world_risette_swap', risette_empty: 'world_risette_empty', risette_hanged: 'world_risette_hanged', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne', ancient_first: 'world_first_pact', ancient_well: 'world_well_eye', ancient_ruin: 'world_kaldeon' };
   const w = leaves[rec.ending];

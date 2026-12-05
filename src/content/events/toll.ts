@@ -9,7 +9,7 @@ export const toll: EventDef[] = [
   {
     id: 'tl_untouched',
     stage: ['midlife', 'elder'],
-    when: { tollMax: 25 },
+    when: { tollMax: 30 },
     weight: 20,
     text: '{contractor:이} 장부를 넘기다 멈췄다. "이상하군. 이 나이가 되도록 너는 생각보다 적게 냈다." 그것은 {name:을} 오래 바라보았다. 칭찬인지 불만인지 알 수 없는 얼굴이었다.',
     choices: [

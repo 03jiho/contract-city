@@ -14,7 +14,7 @@ export const bonds: EventDef[] = [
     text: '같은 골목의 {friend:과} 처음 말을 텄다. {friend:은} {name}의 그림자가 둘인 걸 보고도 도망치지 않은 첫 번째 아이였다.',
     choices: [
       { text: '매일 같이 논다', hint: HINT, effects: { traits: { devotion: 4, compassion: 2 }, flags: ['friend_close'] }, result: '해가 질 때까지 둘은 골목을 쏘다녔다. {contractor:은} 그 아이를 오래 지켜보았다.' },
-      { text: '그림자로 겁을 준다', effects: { traits: { impulse: 4, compassion: -3 } }, result: '{friend:은} 울면서 달아났다. 다음 날 다시 왔다. 그런 아이였다.' },
+      { text: '그림자로 겁을 준다', effects: { traits: { impulse: 4, compassion: -3 }, flags: ['scared_friend'] }, result: '{friend:은} 울면서 달아났다. 다음 날 다시 왔다. 그런 아이였다.' },
     ],
   },
   {
