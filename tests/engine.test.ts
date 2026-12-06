@@ -298,7 +298,7 @@ describe('돌아온 그림자 · 관계 기록 · 업적', () => {
 
   it('업적: 생애를 기록하면 처음 얻은 업적이 붙고, 두 번째에는 다시 붙지 않는다', async () => {
     const { ACHIEVEMENTS } = await import('../src/content/achievements');
-    const ctx = (s: ReturnType<typeof newLife>) => ({ s, endingsSeen: [], contractorsMet: [], lineageDepth: 3, eventsSeen: [] });
+    const ctx = (s: ReturnType<typeof newLife>) => ({ s, endingsSeen: [], contractorsMet: [], lineageDepth: 3, eventsSeen: [], dailyStreak: 0 });
     const s = runToEnd(newLife(31), (c) => c[0].index);
     const got = ACHIEVEMENTS.filter((a) => a.test(ctx(s))).map((a) => a.id);
     expect(got).toContain('first_ledger');
