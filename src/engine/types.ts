@@ -101,6 +101,7 @@ export interface EventDef {
   weight?: number; // 기본 10
   weightMods?: { when: Condition; x: number }[];
   forced?: boolean; // 조건 충족 시 추첨 없이 먼저 발생
+  hold?: boolean; // 선택지가 하나만 보여도 저절로 넘기지 않는다 (누르는 순간이 곧 연출인 장면)
   /** 이 시대의 생에서만 나온다 (생략 = 지금의 하이델). ancient = 천 년 전, 비밀 이름 '하이델'의 생. royal = 비밀 이름 '아델리크', 지금의 왕. risette = 비밀 이름 '리세트', 백 년 전 해방회를 세운 우물의 여자 */
   era?: Era;
   spectacle?: Spectacle; // 이 이벤트가 나올 때 전면 연출을 띄운다 (히든 이벤트 등)

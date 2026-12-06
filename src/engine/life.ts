@@ -539,7 +539,7 @@ function present(s: LifeState, ev: EventDef): StepResult {
     s.awaiting = ev.id;
     // 고를 것이 하나뿐이면 멈추지 않고 그대로 간다 (정산·혈서·어긋날 수 있는 선택·돌이킬 수 없는 선택은 멈춘다)
     const only = vc.length === 1 ? vc[0] : null;
-    if (only && ev.id !== FINAL_EVENT.id && !only.lastWord && !only.final && !only.risky) return choose(s, only.index);
+    if (only && !ev.hold && ev.id !== FINAL_EVENT.id &&!only.lastWord && !only.final && !only.risky) return choose(s, only.index);
     return 'choice';
   }
   s.pendingNext = ev.next ?? null;

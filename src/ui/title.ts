@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from '../content/achievements';
 import { ENDINGS } from '../content/endings';
 import { UI } from '../content/strings';
 import { copyText, dailyShareText, parseFate, registryNo } from './endingCard';
-import { fontButton } from './game';
+import { fontButton, readButton } from './game';
 import { citySceneSvg } from './scene';
 import { dissolveLayer } from './wipe';
 import { showCityGuide } from './guide';
@@ -92,7 +92,7 @@ function seasonNow(): 'snow' | 'rain' | 'ash' {
 
 function tools(data: SaveData) {
   const t = el('div', 'screen-tools');
-  t.append(fontButton(data.settings, () => save(data)), soundControl(data.settings, () => save(data)));
+  t.append(readButton(data.settings, () => save(data)), fontButton(data.settings, () => save(data)), soundControl(data.settings, () => save(data)));
   return t;
 }
 

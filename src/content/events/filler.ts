@@ -28,6 +28,9 @@ export const FILLERS: FillerDef[] = [
   { when: { kind: ['hungry'] }, text: '찬장의 음식이 또 사라졌다. 이빨 자국은 없었다.' },
   // 상태별
   { when: { flags: ['name_erased'] }, text: '누군가 {name:을} 부르려다, 입을 다물었다.' },
+  // 신의 잔재가 다시 불러 준 이름 (special.ts x_name_erased의 뒤틀림)
+  { when: { flags: ['god_named'] }, text: '시장에서 누군가 {name:을} 불렀다. 대답보다 무릎이 먼저 굽었다.' },
+  { when: { flags: ['god_named'] }, text: '{name}의 이름을 적은 종이마다 밤새 촛농 냄새가 났다. {contractor:은} 그 냄새를 좋아했다.' },
   { when: { flags: ['abandoned'] }, text: '그림자가 더는 따라오지 않았다. 홀가분하고, 조금 쓸쓸했다.' },
   { stage: ['midlife', 'elder'], when: { flags: ['has_heir'] }, text: '아이의 그림자도 둘이었다. 당연한 일이었다.' },
   { when: { flags: ['partner'] }, text: '곁의 사람이 잠결에 {name}의 손을 찾았다.' },

@@ -28,6 +28,7 @@ const yearMs = (age: number) => (age < 4 ? YEAR_MS / 2 : YEAR_MS); // 기억도 
 const READ_STEPS = [0.6, 1, 1.5]; // 읽기 속도: 글자당 시간에 곱한다 (빠르게 / 보통 / 느리게)
 // 1배속 ≈ 한 판 15분. 대기 시간 = 기본 + (새로 나온 글자 수 × 글자당 시간)
 const BASE_DELAY = 2200; // ms
+const baseDelay = (age: number) => (age < 4 ? BASE_DELAY / 2 : BASE_DELAY); // 아기 시절: 줄 사이 쉼만 반으로 (글 읽는 시간은 그대로)
 const PER_CHAR = 105; // ms ≈ 초당 9~10자
 const AUTO_DECIDE_DELAY = 6000; // ms, 자동 결정까지 기다리는 시간 (배속으로 나눔)
 const AUTO_SPECTACLE_MS = 2800; // ms, 자동 결정 중 전면 연출을 보여 주는 시간 (배속과 무관: 너무 빨리 지나가면 못 본다)
@@ -53,6 +54,22 @@ export function fontButton(settings: { fontScale: number }, onChange: () => void
     const i = FONT_STEPS.indexOf(settings.fontScale);
     settings.fontScale = FONT_STEPS[(i + 1) % FONT_STEPS.length];
     applyFontScale(settings.fontScale);
+    label();
+    onChange();
+  };
+  label();
+  return b;
+}
+
+/** 읽기 속도: 글 사이 대기만 바꾼다 (한 해의 길이는 그대로). 누를 때마다 보통 → 느리게 → 빠르게 */
+export function readButton(settings: { readSpeed?: number }, onChange: () => void) {
+  const b = el('button', 'btn btn-read');
+  b.setAttribute('aria-label', UI.readAria);
+  b.title = UI.readAria;
+  const idx = () => Math.max(0, READ_STEPS.indexOf(settings.readSpeed ?? 1));
+  const label = () => (b.textContent = UI.readLabel(UI.readSpeeds[idx()]));
+  b.onclick = () => {
+    settings.readSpeed = READ_STEPS[(idx() + 1) % READ_STEPS.length];
     label();
     onChange();
   };
@@ -114,18 +131,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const autoBtn = el('button', 'btn btn-auto', UI.autoDecide);
   const soundBtn = soundControl(settings, () => save(data));
   const fontBtn = fontButton(settings, () => save(data));
-  // 읽기 속도: 글 사이 대기만 바꾼다 (한 해의 길이는 그대로)
-  const readBtn = el('button', 'btn btn-read');
-  readBtn.setAttribute('aria-label', UI.readAria);
-  readBtn.title = UI.readAria;
-  const readIdx = () => Math.max(0, READ_STEPS.indexOf(settings.readSpeed ?? 1));
-  const readLabel = () => (readBtn.textContent = UI.readLabel(UI.readSpeeds[readIdx()]));
-  readBtn.onclick = () => {
-    settings.readSpeed = READ_STEPS[(readIdx() + 1) % READ_STEPS.length];
-    readLabel();
-    save(data);
-  };
-  readLabel();
+  const readBtn = readButton(settings, () => save(data));
   const perChar = () => PER_CHAR * (settings.readSpeed ?? 1);
   const exitBtn = el('button', 'btn', UI.exit);
   ctrl.append(pauseBtn, seg, skipBtn, autoBtn, readBtn, fontBtn, soundBtn, exitBtn);
@@ -481,8 +487,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     for (let i = 0; i < 60; i++) {
       const r = step(c);
       if (c.age !== s.age || r === 'ending') break;
-      if (r === 'choice') { need += BASE_DELAY; break; } // 고른 뒤에도 올해 글이 이어질 수 있다: 한 번 읽을 만큼 여유
-      need += BASE_DELAY + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * perChar();
+      if (r === 'choice') { need += baseDelay(s.age); break; } // 고른 뒤에도 올해 글이 이어질 수 있다: 한 번 읽을 만큼 여유
+      need += baseDelay(s.age) + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * perChar();
       read = c.log.length;
     }
     const left = (1 - (Number(yearAnim.effect?.getComputedTiming().progress) || 0)) * yearLen;
@@ -679,7 +685,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     // (선택 직후 결과 문단 + 대사 + 변화가 한꺼번에 나오므로)
     const chars = s.log.slice(readUpTo).reduce((a, e) => a + e.text.length, 0);
     readUpTo = s.log.length;
-    const delay = (BASE_DELAY + chars * perChar()) / SPEEDS[speedIdx];
+    const delay = (baseDelay(s.age) + chars * perChar()) / SPEEDS[speedIdx];
     timer = window.setTimeout(advance, delay);
     planYear(delay);
   }

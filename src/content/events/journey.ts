@@ -240,6 +240,7 @@ export const journey: EventDef[] = [
   {
     id: 'jy_gamble_roll',
     stage: [],
+    hold: true, // 결과는 하나로 정해져 있지만, 눈을 뜨는 건 플레이어가 한다
     text: '판 위의 두 그림자가 동시에 꿈틀거렸다. 숨을 죽인 사람들 사이에서, 한쪽이 아주 조금 먼저 움직였다.',
     choices: [
       { text: '눈을 뜬다', when: { any: [{ tierMin: { impulse: 2 }, tierMax: { suspicion: 1 } }, { gradeMin: 4 }] }, effects: { rank: 2, traits: { ambition: 4 } }, result: '이겼다. 판돈이 {name}의 무릎 위에 쏟아졌다. 그날 밤 두 계단 위의 셋방 열쇠를 샀다. 인생은 이렇게 한순간에 뒤집히기도 했다.' },
