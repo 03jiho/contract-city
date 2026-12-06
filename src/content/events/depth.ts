@@ -12,8 +12,9 @@ function purpose(kind: Exclude<ContractorKind, 'calamity'>, clues: [string, stri
   const id = `pur_${kind}`;
   return [
     { id: `${id}_1`, stage: 'youth', forced: true, when: { kind: [kind], ageMin: 15 }, text: clues[0], effects: { flags: ['pur_1'] } },
-    { id: `${id}_2`, stage: 'youngAdult', forced: true, when: { kind: [kind], ageMin: 26, flags: ['pur_1'] }, text: clues[1], effects: { flags: ['pur_2'] } },
-    { id: `${id}_3`, stage: 'midlife', forced: true, when: { kind: [kind], ageMin: 41, flags: ['pur_2'] }, text: clues[2], effects: { flags: ['pur_3'] } },
+    // 청년기·장년기는 다른 강제 사건으로 붐빈다: 자리가 없으면 다음 단계에서라도 이어지게 두 단계를 열어 둔다
+    { id: `${id}_2`, stage: ['youngAdult', 'midlife'], forced: true, when: { kind: [kind], ageMin: 26, flags: ['pur_1'] }, text: clues[1], effects: { flags: ['pur_2'] } },
+    { id: `${id}_3`, stage: ['midlife', 'elder'], forced: true, when: { kind: [kind], ageMin: 41, flags: ['pur_2'] }, text: clues[2], effects: { flags: ['pur_3'] } },
     { id: `${id}_truth`, stage: 'elder', forced: true, ...reveal, when: { kind: [kind], ageMin: 57, flags: ['pur_3'], ...reveal.when } },
   ];
 }

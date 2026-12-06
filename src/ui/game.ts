@@ -209,6 +209,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       if (s.awaiting === FINAL_EVENT.id) keys.push('final');
       if (vc.some((c) => c.lastWord)) keys.push('lastWord');
       if (vc.some((c) => c.risky)) keys.push('risky');
+      // 선택지 아래 "의심↑"·"친밀↑"가 처음 보일 때 바로 알려 준다 (기질이 실제로 바뀔 때까지 기다리면 늦다)
+      if (vc.some((c) => c.traits && Object.keys(c.traits).length)) keys.push('trait');
+      if (vc.some((c) => c.affinity || c.dominance)) keys.push('bond');
     }
     for (const e of fresh) {
       if (e.kind !== 'change') continue;

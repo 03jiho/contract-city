@@ -1444,3 +1444,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tip-label { display: block; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--voice); margin-bottom: 0.15rem; }
 .cd-panel .tip { margin: 0 0 0.8rem; }
 .intro-panel.brief .intro-more { margin-top: 1rem; font-size: 0.82rem; color: var(--dim); }
+.reveal-note { margin: 0 auto 1rem; max-width: 32rem; font-size: 0.82rem; line-height: 1.6; color: var(--voice); }
+.home-first { margin: 0.4rem 0 0; text-align: center; font-size: 0.82rem; color: var(--dim); }

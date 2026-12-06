@@ -32,6 +32,7 @@ export interface BirthOpts {
   seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
   era?: Era; // 비밀 이름의 생을 같은 운명으로 다시 살 때: 천 년 전은 곧장 장부가 깨지고, 왕은 곧장 왕좌로 오른다
+  reveal?: boolean; // 두 번째 생: 첫 생에 숨겨 두었던 가문·혈서 장면이 처음 나온다는 한 줄을 붙인다
   first?: boolean; // 처음 사는 생: 태어난 곳 한 줄과 계약체만. 가문·출생 기록·혈서·기질은 살면서 알게 된다
 }
 
@@ -246,6 +247,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     const art = el('div', 'emblem crest');
     art.innerHTML = crestSvg(family.crest);
     const text = el('div', 'emblem-text');
+    if (bo.reveal) text.append(el('p', 'reveal-note', UI.revealFamily));
     text.append(
       el('p', 'birth-label num', `${UI.family} · ${RANKS[s.rank].name}`),
       el('h1', '', family.name),
@@ -285,6 +287,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     const art = el('div', 'emblem palm');
     art.innerHTML = palmSvg(3);
     const text = el('div', 'emblem-text lore');
+    if (bo.reveal) text.append(el('p', 'reveal-note', UI.revealOath));
     text.append(el('p', 'birth-label num', UI.lastWordFull), el('h1', '', UI.oathLoreTitle));
     UI.oathLore.forEach((para, i) => text.append(el('p', i === 1 ? 'emblem-lead quote' : 'emblem-desc', para)));
     stage.append(art, text);

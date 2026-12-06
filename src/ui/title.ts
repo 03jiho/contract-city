@@ -267,6 +267,8 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   screen.append(backdrop(true, data.meta.world), top);
 
   const col = el('main', 'home-col');
+  // 아직 한 생도 살지 않았으면 '태어나기'만 크게: 오늘의 운명·도감·업적·운명 번호는 첫 생을 마치면 나타난다
+  const fresh = !data.history.length && !data.current;
   col.append(el('h1', 'home-title', '계약의 도시'), el('p', 'home-sub', data.history.length ? UI.homeSubN(data.history.length + 1) : UI.homeSub0));
 
   // 새로운 생
@@ -296,7 +298,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   dt.append(el('span', 'hc-label', UI.dailyStart(today)), el('span', 'hr-main', UI.dailyTitle), el('span', 'hc-desc', done ? UI.dailyDone(ENDINGS[done.ending].name) : UI.dailyHint));
   daily.append(dt, el('span', 'hr-go', '›'));
   daily.onclick = () => actions.daily(today);
-  col.append(daily);
+  if (!fresh) col.append(daily);
   if (done) {
     const share = el('button', 'btn pill daily-share', UI.copyDaily);
     share.onclick = () => void copyText(dailyShareText(done)).then((ok) => flash(share, ok ? UI.copied : UI.copyFailed, UI.copyDaily));
@@ -321,7 +323,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
     tile(ICON_CANDLE, UI.pastLives, UI.livesCount(data.history.length), 'lives'),
     tile(ICON_SEAL, UI.achievements, `${got.length} / ${ACHIEVEMENTS.length}`, 'achievements', unseen),
   );
-  col.append(tiles);
+  col.append(fresh ? el('p', 'home-first', UI.homeFirstHint) : tiles);
 
   // 최근 생애 (예전 표지에 있던 장부)
   if (data.history.length) {
@@ -347,7 +349,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   rules.onclick = () => showIntro(() => {});
   const guide = el('button', 'btn pill', UI.guideTitle);
   guide.onclick = () => showCityGuide(data.current?.district);
-  pills.append(fateBtn, guide, rules);
+  pills.append(...(fresh ? [] : [fateBtn]), guide, rules);
   const fate = el('form', 'fate-form');
   fate.hidden = true;
   const input = el('input');
