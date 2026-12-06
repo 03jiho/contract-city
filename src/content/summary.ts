@@ -52,7 +52,7 @@ const OMENS: Record<string, string> = { demon_omen: 'sp_demon_deal', spirit_omen
 /** 세 사람: 만난 사람만, 그 사람의 계약체와 끝내 어떤 사이였는지 */
 function peopleLine(s: LifeState): string | null {
   if (!s.npcs) return null;
-  const kind = (who: 'friend' | 'rival' | 'love') => (s.npcKinds ? `(${CONTRACTORS[s.npcKinds[who]].name})` : '');
+  const kind = (who: 'friend' | 'rival' | 'love') => (s.npcKinds ? `(${CONTRACTORS[s.npcKinds[who]].name}의 계약자)` : '');
   const out: string[] = [];
   if (has(s, 'met_friend')) {
     const how = has(s, 'shadow_siblings') ? '그림자를 나눈 벗' : has(s, 'lost_friend') ? '멀어진 벗' : has(s, 'kept_friend') ? '끝까지 지킨 벗' : '벗';

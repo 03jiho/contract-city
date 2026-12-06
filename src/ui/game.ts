@@ -740,7 +740,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
 
   function choiceList() {
     const vc = visibleChoices(s);
-    const box = el('div', vc.length > 4 ? 'opts many' : 'opts'); // 선택지가 많으면 두 줄로 놓아 한 화면에 들어오게
+    // 선택지가 많으면 두 줄로 놓아 한 화면에 들어오게 (폰에서는 글이 짧을 때만: style.css)
+    const box = el('div', vc.length > 4 ? (vc.every((c) => c.text.length <= 16) ? 'opts many short' : 'opts many') : 'opts');
     vc.forEach((c, i) => {
       const b = el('button', c.lastWord ? 'opt last-word' : 'opt');
       b.append(el('span', 'key num', String(i + 1)), el('span', 'txt', c.text));

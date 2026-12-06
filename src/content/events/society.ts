@@ -136,7 +136,7 @@ export const society: EventDef[] = [
     stage: 'youngAdult',
     when: { rankMin: 6, rankMax: 9 },
     weight: 14,
-    text: '수석 감정관 선발 시험이 열렸다. 합격하면 회랑의 감정을 맡는다. 시험 문제는 이미 골목 뒷시장에 돌고 있었다.',
+    text: '계약소 견습 감정관 시험이 열렸다. 합격하면 감정실에 책상 하나를 받는다. 시험 문제는 이미 골목 뒷시장에 돌고 있었다.',
     choices: [
       { text: '실력으로 치른다', when: { gradeMin: 3 }, effects: { traits: { ambition: 4 }, rank: 1 }, result: '답안지를 내고 나오는 길, {contractor:이} 처음으로 칭찬 비슷한 것을 했다.' },
       { text: '문제를 사서 치른다', effects: { traits: { ambition: 4, suspicion: 2 }, rank: 1, toll: 5, flags: ['bought_exam'] }, result: '합격했다. 시험지를 판 사람이 언제 다시 찾아올지, {name:은} 매일 밤 생각했다.' },

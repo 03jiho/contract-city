@@ -51,7 +51,7 @@ export const journey2: EventDef[] = [
       { text: '자원해서 나간다', when: { gradeMin: 4 }, effects: { traits: { impulse: 5, ambition: 5 }, toll: 6, rank: 2, flags: ['war_veteran'] }, result: '세 번의 전투에서 {name}의 그림자가 적의 진형을 찢었다. 귀환 행진에서 {name}의 이름이 불렸다. 훈장은 무거웠고, 꿈은 더 무거웠다.' },
       { text: '자원해서 나간다', when: { gradeMax: 3 }, effects: { traits: { impulse: 5, devotion: 4 }, toll: 12, flags: ['war_veteran'], lose: '왼쪽 귀의 소리' }, result: '등급 낮은 계약자들은 맨 앞줄에 섰다. 방패 대신이었다. {name:은} 살아 돌아온 열 명 중 하나였다. 훈장은 없었다. 왼쪽 귀가 더는 들리지 않았다.' },
       { text: '보급 장부를 맡아 뒤에서 이득을 챙긴다', when: { any: [...WIT] }, effects: { traits: { cold: 6, ambition: 4 }, rank: 2, flags: ['war_profiteer'] }, result: '전선에는 썩은 빵이 갔고, 좋은 빵은 시장에 갔다. 전쟁이 끝났을 때 {name:은} 두 계단 위에 집을 샀다. 그 집의 창문으로는 귀환병들의 행렬이 보였다.' },
-      { text: '숨는다', effects: { traits: { suspicion: 5, cold: 3 }, rank: -1, flags: ['draft_dodger'] }, result: '우물 셋째 사다리 아래에서 두 해를 보냈다. 올라왔을 때 명단에서 {name}의 이름 옆에 붉은 줄이 그어져 있었다.' },
+      { text: '숨는다', effects: { traits: { suspicion: 5, cold: 3 }, rank: -1, flags: ['draft_dodger'] }, result: '징병이 끝날 때까지 우물 셋째 사다리 아래에서 한 철을 숨어 지냈다. 올라왔을 때 명단에서 {name}의 이름 옆에 붉은 줄이 그어져 있었다.' },
     ],
   },
   {

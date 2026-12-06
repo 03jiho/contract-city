@@ -534,8 +534,12 @@ function present(s: LifeState, ev: EventDef): StepResult {
   if (ev.spectacle) log(s, 'omen', [ev.spectacle.art, fill(s, ev.spectacle.title), fill(s, ev.spectacle.sub ?? ''), ev.spectacle.tone].join('|'));
   if (ev.id === 'y_appraisal') log(s, 'omen', ['appraisal', s.contractor.grade, s.contractor.kind, 'glory'].join('|')); // ui/appraisal.ts
   log(s, 'event', fill(s, (s.flags.includes('abandoned') && ev.abandonedText) || ev.text));
-  if (visibleChoices(s, ev).length) {
+  const vc = visibleChoices(s, ev);
+  if (vc.length) {
     s.awaiting = ev.id;
+    // 고를 것이 하나뿐이면 멈추지 않고 그대로 간다 (정산·혈서·어긋날 수 있는 선택·돌이킬 수 없는 선택은 멈춘다)
+    const only = vc.length === 1 ? vc[0] : null;
+    if (only && ev.id !== FINAL_EVENT.id && !only.lastWord && !only.final && !only.risky) return choose(s, only.index);
     return 'choice';
   }
   s.pendingNext = ev.next ?? null;
@@ -643,6 +647,7 @@ export function step(s: LifeState): StepResult {
   // 다음 사건까지 세월이 길면 한 줄을 더 넣어, 한 번에 3년 넘게 건너뛰지 않게 한다
   const yearsToNext = Math.min(stage.ageMax, plannedAge(stage, s.slot)) - s.age;
   s.fillerDue = Math.max(randInt(s, ...BALANCE.fillersBetween), Math.ceil(yearsToNext / 3) - 1);
+  if (s.age < BALANCE.choiceAgeMin) s.fillerDue = Math.min(s.fillerDue, 1); // 첫 선택(4세) 전 아기 시절은 짧게: 시작이 늘어지지 않게
   return present(s, ev);
 }
 
