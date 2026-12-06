@@ -37,6 +37,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn-auto[aria-pressed='true']::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #fff; vertical-align: middle; animation: auto-pulse 1.2s ease-in-out infinite; }
 @keyframes auto-pulse { 50% { opacity: 0.25; } }
 .no-motion .btn-auto[aria-pressed='true']::before { animation: none; }
+/* 생이 끝난 뒤: 진행 조작(멈춤·배속·건너뛰기·자동·읽기 속도)은 거둔다 */
+.ctrl.ended > :is(.btn-pause, .seg, .btn-skip, .btn-auto, .btn-read) { display: none !important; }
 .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff4ee; }
 .btn.primary:hover { background: var(--seal-ink); border-color: var(--seal-ink); }
 .btn.ghost { border-color: transparent; color: var(--dim); }
@@ -273,7 +275,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ── 엔딩 카드 */
 .card-panel { display: grid; gap: 0.9rem; max-width: 26rem; margin-top: 1.8rem; }
 .card-img { width: 100%; border: 1px solid var(--rule-2); }
-.card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+/* 카드·요약이 길어도 다음 할 일은 늘 화면 아래에 */
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; position: sticky; bottom: 0; z-index: 2; padding: 0.6rem 0; background: linear-gradient(transparent, var(--bg) 0.6rem); }
+.story .card-actions { bottom: -3rem; padding-bottom: 0.9rem; } /* .story의 아래 여백(3rem)까지 내려가 화면 끝에 붙는다 */
 
 /* ── 도감 */
 .codex { max-width: 58rem; margin: 0 auto; padding: clamp(1.2rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3rem) 4rem; }
@@ -756,6 +760,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ht-icon svg { width: 100%; height: 100%; }
 .ht-name { font-family: var(--serif); font-weight: 700; }
 .ht-count { font-size: 0.75rem; color: var(--dim); }
+.new-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--seal); color: #fff; font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; }
+.home-tile .new-badge { margin-left: 0; }
 .ht-dot { position: absolute; top: 0.5rem; right: 0.5rem; width: 7px; height: 7px; border-radius: 50%; background: var(--seal-ink); box-shadow: 0 0 8px var(--seal-ink); }
 .home-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.3rem; }
 .btn.pill { border-radius: 999px; font-size: 0.8rem; background: rgba(10, 8, 8, 0.6); }

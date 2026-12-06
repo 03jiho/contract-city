@@ -58,6 +58,7 @@ export interface Settings {
   fontScale: number; // 글자 크기 배율 (0.9 / 1 / 1.15 / 1.3)
   introSeen: boolean; // 이 도시의 이야기와 규칙을 한 번 보았는가
   tips?: string[]; // 이미 보여 준 '처음 보는 것' 안내
+  readSpeed?: number; // 글자당 읽는 시간 배율 (0.6 / 1 / 1.5). 나이 흐름과 따로
 }
 
 export interface SaveData {

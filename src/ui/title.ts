@@ -269,6 +269,8 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   const col = el('main', 'home-col');
   // 아직 한 생도 살지 않았으면 '태어나기'만 크게: 오늘의 운명·도감·업적·운명 번호는 첫 생을 마치면 나타난다
   const fresh = !data.history.length && !data.current;
+  // 첫 생을 막 마쳤다: 이번에 처음 열린 칸에 표시
+  const badge = () => (data.history.length === 1 ? [el('span', 'new-badge', UI.newlyOpened)] : []);
   col.append(el('h1', 'home-title', '계약의 도시'), el('p', 'home-sub', data.history.length ? UI.homeSubN(data.history.length + 1) : UI.homeSub0));
 
   // 새로운 생
@@ -295,7 +297,9 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   const done = data.history.find((h) => h.daily === today);
   const daily = el('button', 'frame home-row daily-row');
   const dt = el('span', 'hr-text');
-  dt.append(el('span', 'hc-label', UI.dailyStart(today)), el('span', 'hr-main', UI.dailyTitle), el('span', 'hc-desc', done ? UI.dailyDone(ENDINGS[done.ending].name) : UI.dailyHint));
+  const dLabel = el('span', 'hc-label', UI.dailyStart(today));
+  dLabel.append(...badge());
+  dt.append(dLabel, el('span', 'hr-main', UI.dailyTitle), el('span', 'hc-desc', done ? UI.dailyDone(ENDINGS[done.ending].name) : UI.dailyHint));
   daily.append(dt, el('span', 'hr-go', '›'));
   daily.onclick = () => actions.daily(today);
   if (!fresh) col.append(daily);
@@ -313,7 +317,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
     const t = el('button', 'frame home-tile');
     const i = el('span', 'ht-icon');
     i.innerHTML = icon;
-    t.append(i, el('span', 'ht-name', name), el('span', 'ht-count num', count));
+    t.append(i, el('span', 'ht-name', name), el('span', 'ht-count num', count), ...badge());
     if (dot) t.append(el('span', 'ht-dot'));
     t.onclick = () => actions.codex(tab);
     return t;
@@ -345,6 +349,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   // 운명 번호 · 이야기와 규칙
   const pills = el('div', 'home-pills');
   const fateBtn = el('button', 'btn pill', UI.fatePill);
+  fateBtn.append(...badge());
   const rules = el('button', 'btn pill', UI.introLink);
   rules.onclick = () => showIntro(() => {});
   const guide = el('button', 'btn pill', UI.guideTitle);

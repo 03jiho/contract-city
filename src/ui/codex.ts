@@ -150,7 +150,7 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
   /** 사건으로만 닿는 결말의 잠긴 힌트. 그 시대의 생을 한 번 살아 봤다면 "그 이름으로 태어나 보라" 대신 결말별 조건을 보여 준다 */
   function lockedHintOf(id: EndingId) {
     const e = ENDINGS[id];
-    if (e.final !== false || !e.lockedHint) return '';
+    if (!e.lockedHint) return '';
     const era = endingEra(id);
     const played = era && codex.endings.some((x) => endingEra(x) === era);
     return (played && e.playedHint) || e.lockedHint;

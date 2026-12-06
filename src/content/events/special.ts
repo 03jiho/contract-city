@@ -287,7 +287,8 @@ export const special: EventDef[] = [
             demon: { twistedResult: '악마는 이름을 돌려주었다. 계약서에 적힌 글자 그대로. 다만 다른 사람들은 여전히 그 글자를 읽지 못했다.' },
             wraith: { twistedResult: '망령은 이름을 돌려주었다. 그 이름을 부를 수 있는 것이 이제 망령 하나뿐이라는 것만 빼면.' },
             spirit: { twistedResult: '정령은 이름을 바람에 실어 돌려보냈다. 이름은 돌아오는 길에 흩어졌다. 정령은 미안해하지 않았다.' },
-            godRemnant: { twistedResult: '이름이 돌아왔다. 신의 잔재가 새로 지어 준 이름이었다. 그 이름으로 불릴 때마다, 무릎이 저절로 굽었다.' },
+            // 신의 잔재만은 이름을 지우지 않는다: 이름은 남되, 그 이름이 신의 것이 된다
+            godRemnant: { twisted: { traits: { devotion: 5, suspicion: -3 }, toll: 6, flags: ['god_named'] }, twistedResult: '이름이 돌아왔다. 다만 신의 잔재가 제 입으로 다시 불러 준 이름이었다. 그날부터 누가 그 이름을 부를 때마다, 무릎이 저절로 굽었다.' },
             hungry: { twistedResult: '아귀는 이름을 뱉어 냈다. 반쯤 씹힌 채로. 아무도 그것을 끝까지 발음하지 못했다.' },
           },
         },

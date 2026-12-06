@@ -10,6 +10,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '장부의 마지막 칸이 채워졌다',
     rarity: 'common',
     art: 'end_book',
+    lockedHint: '다른 어떤 끝에도 닿지 못했다면, 정산의 날은 누구에게나 온다.',
     choiceText: '모든 대가를 치르고, 장부를 닫는다',
     text:
       '{contractor:은} 마지막 장부를 펼쳤다. 가져갈 것은 거의 남아 있지 않았다. 남은 몇 줄을 마저 받아 적는 손이, 이상하게 조심스러웠다.\n\n' +
@@ -138,6 +139,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '도시는 그 이름을 모른 채 살아남았다',
     rarity: 'legendary',
     art: 'end_seal',
+    lockedHint: '우물 바닥의 봉인이 갈라지는 날, 남은 피를 아끼지 않는다면.',
     final: false,
     choiceText: '',
     text:
@@ -150,6 +152,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '첫 계약이 끝나던 날',
     rarity: 'rare',
     art: 'end_ruin',
+    lockedHint: '우물 바닥의 봉인이 갈라졌는데, 끝내 아무도 막지 못했다면.',
     final: false,
     choiceText: '',
     text:
@@ -163,6 +166,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '그 얼굴은 아직 웃고 있다. 안에 있는 것은 그가 아니다',
     rarity: 'rare',
     art: 'end_devoured',
+    lockedHint: '규격 밖의 계약체와 손잡고, 그것에게 끝까지 저항하지 않았다면.',
     final: false,
     choiceText: '',
     text:
@@ -175,6 +179,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '세계가 끝나던 날, 하늘에는 눈이 있었다',
     rarity: 'rare',
     art: 'end_rampage',
+    lockedHint: '규격 밖의 계약체가 계약을 찢고 나오도록 내버려 두었다면.',
     final: false,
     choiceText: '',
     text:
@@ -187,6 +192,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '세계를 끝낼 것과, 그것을 끌어안은 사람',
     rarity: 'legendary',
     art: 'end_chain',
+    lockedHint: '세상을 끝낼 것을 무릎 꿇린 뒤, 그것과 함께 내려갈 각오가 있다면.',
     final: false,
     choiceText: '',
     text:
@@ -199,6 +205,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '세계를 끝낼 것이, 끝났다',
     rarity: 'legendary',
     art: 'end_unmade',
+    lockedHint: '세상을 끝낼 것을 부른 문장을, 마지막 피로 거꾸로 쓴다면.',
     final: false,
     choiceText: '',
     text:
@@ -211,6 +218,7 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
     epitaph: '종언은 사슬에 묶였고, 그 사슬은 세계를 묶었다',
     rarity: 'legendary',
     art: 'end_conquest',
+    lockedHint: '세상을 끝낼 것의 고삐를 쥔 채, 그대로 계단을 올랐다면.',
     final: false,
     choiceText: '',
     text:

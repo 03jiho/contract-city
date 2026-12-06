@@ -24,6 +24,8 @@ import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
 const YEAR_MS = 4000; // 1배속에서 한 해가 흐르는 시간 (사건이 없는 해도 이만큼 흐른다)
+const yearMs = (age: number) => (age < 4 ? YEAR_MS / 2 : YEAR_MS); // 기억도 없는 아기 시절은 빨리 지나간다
+const READ_STEPS = [0.6, 1, 1.5]; // 읽기 속도: 글자당 시간에 곱한다 (빠르게 / 보통 / 느리게)
 // 1배속 ≈ 한 판 15분. 대기 시간 = 기본 + (새로 나온 글자 수 × 글자당 시간)
 const BASE_DELAY = 2200; // ms
 const PER_CHAR = 105; // ms ≈ 초당 9~10자
@@ -97,7 +99,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const crisisBanner = el('div', 'crisis-banner', UI.crisisBanner);
   const mini = el('ul', 'mini');
   const ctrl = el('div', 'ctrl');
-  const pauseBtn = el('button', 'btn');
+  const pauseBtn = el('button', 'btn btn-pause');
   const seg = el('div', 'seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', UI.speed);
@@ -112,8 +114,21 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const autoBtn = el('button', 'btn btn-auto', UI.autoDecide);
   const soundBtn = soundControl(settings, () => save(data));
   const fontBtn = fontButton(settings, () => save(data));
+  // 읽기 속도: 글 사이 대기만 바꾼다 (한 해의 길이는 그대로)
+  const readBtn = el('button', 'btn btn-read');
+  readBtn.setAttribute('aria-label', UI.readAria);
+  readBtn.title = UI.readAria;
+  const readIdx = () => Math.max(0, READ_STEPS.indexOf(settings.readSpeed ?? 1));
+  const readLabel = () => (readBtn.textContent = UI.readLabel(UI.readSpeeds[readIdx()]));
+  readBtn.onclick = () => {
+    settings.readSpeed = READ_STEPS[(readIdx() + 1) % READ_STEPS.length];
+    readLabel();
+    save(data);
+  };
+  readLabel();
+  const perChar = () => PER_CHAR * (settings.readSpeed ?? 1);
   const exitBtn = el('button', 'btn', UI.exit);
-  ctrl.append(pauseBtn, seg, skipBtn, autoBtn, fontBtn, soundBtn, exitBtn);
+  ctrl.append(pauseBtn, seg, skipBtn, autoBtn, readBtn, fontBtn, soundBtn, exitBtn);
   // 올해 막대: 한 해가 지나는 동안 차오른다
   const lifeBar = el('div', 'lifebar');
   lifeBar.setAttribute('role', 'img');
@@ -175,6 +190,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     pauseBtn.setAttribute('aria-pressed', String(paused));
     speedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === speedIdx)));
     autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
+    ctrl.classList.toggle('ended', done); // 생이 끝나면 진행 조작은 거둔다
     syncYear();
     tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
   }
@@ -196,7 +212,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const firstLife = data.history.length === 0;
   const tipOn = data.history.length < 3;
   // 첫 생: 조작 줄을 가볍게 (자동 결정·글자 크기는 둘째 생부터. 글자 크기는 표지에서도 바꿀 수 있다)
-  if (firstLife) for (const b of [autoBtn, fontBtn]) b.style.display = 'none';
+  if (firstLife) for (const b of [autoBtn, readBtn, fontBtn]) b.style.display = 'none';
   const tipsSeen = new Set(settings.tips ?? []);
   let tip = '';
   let tipStart = -1;
@@ -264,7 +280,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       save(data);
       const actions: [string, () => void, boolean?][] = [[UI.codex, () => exit('codex')], [UI.replayFate, () => exit('replay')], [UI.again, () => exit(), true]];
       if (s.ending === 'inheritance') actions.splice(1, 0, [UI.heirContinue, () => exit('heir'), true]);
-      current.append(cardPanel(rec, actions));
+      const panel = cardPanel(rec, actions);
+      // 버튼 줄은 결말 글 전체에 걸쳐 화면 아래에 붙도록 카드 묶음 밖(결말 칸 바로 아래)으로 뺀다
+      current.append(panel, panel.querySelector('.card-actions')!);
     }
   }
 
@@ -407,10 +425,13 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const stageSpan = el('span');
   const yearFill = el('span', 'yb-fill');
   lifeBar.append(yearFill);
-  function startYear(ms = YEAR_MS) {
+  let yearLen = YEAR_MS; // 지금 흐르는 해의 제 길이
+  /** ms를 주면 빠른 넘김, 안 주면 그 나이의 제 길이로 */
+  function startYear(ms?: number) {
+    fullYear = ms === undefined;
+    if (fullYear) ms = yearLen = yearMs(shownAge);
     yearAnim?.cancel();
     yearAnim = yearFill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: ms, easing: 'linear', fill: 'forwards' });
-    fullYear = ms === YEAR_MS;
     rateScale = 1;
     yearAnim.onfinish = yearDone;
     syncYear();
@@ -461,10 +482,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       const r = step(c);
       if (c.age !== s.age || r === 'ending') break;
       if (r === 'choice') { need += BASE_DELAY; break; } // 고른 뒤에도 올해 글이 이어질 수 있다: 한 번 읽을 만큼 여유
-      need += BASE_DELAY + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * PER_CHAR;
+      need += BASE_DELAY + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * perChar();
       read = c.log.length;
     }
-    const left = (1 - (Number(yearAnim.effect?.getComputedTiming().progress) || 0)) * YEAR_MS;
+    const left = (1 - (Number(yearAnim.effect?.getComputedTiming().progress) || 0)) * yearLen;
     rateScale = need > left ? left / need : 1;
     syncYear();
   }
@@ -476,7 +497,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const gap = s.age - shownAge;
     showAge(++shownAge, true);
     const quick = gap > 12 ? 70 : 140;
-    startYear(gap > 1 ? quick : YEAR_MS);
+    startYear(gap > 1 ? quick : undefined);
     if (gap > 1) ageTimer = window.setTimeout(tickAge, quick);
   }
 
@@ -658,7 +679,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     // (선택 직후 결과 문단 + 대사 + 변화가 한꺼번에 나오므로)
     const chars = s.log.slice(readUpTo).reduce((a, e) => a + e.text.length, 0);
     readUpTo = s.log.length;
-    const delay = (BASE_DELAY + chars * PER_CHAR) / SPEEDS[speedIdx];
+    const delay = (BASE_DELAY + chars * perChar()) / SPEEDS[speedIdx];
     timer = window.setTimeout(advance, delay);
     planYear(delay);
   }
@@ -698,6 +719,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     if (r === 'ending') {
       done = true;
       clearTimeout(timer);
+      syncControls();
     }
     persist();
     render();
