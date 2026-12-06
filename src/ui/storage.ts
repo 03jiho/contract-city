@@ -232,6 +232,17 @@ export function importSave(messages: { confirm: (lives: number) => string; inval
 export function dailyDate(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()); // YYYY-MM-DD
 }
+/** 오늘의 운명을 며칠 연속으로 살았나 (오늘 아직 안 했으면 어제까지를 센다). 날짜는 YYYY-MM-DD */
+export function dailyStreak(days: Set<string>, today: string): number {
+  const d = new Date(`${today}T00:00:00Z`);
+  if (!days.has(today)) d.setUTCDate(d.getUTCDate() - 1);
+  let n = 0;
+  while (days.has(d.toISOString().slice(0, 10))) {
+    n++;
+    d.setUTCDate(d.getUTCDate() - 1);
+  }
+  return n;
+}
 export function dailySeed(date: string): number {
   let h = 0x811c9dc5; // FNV-1a
   for (const ch of `contract-city:${date}`) {

@@ -846,6 +846,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     } else if (e.key === 's' || e.key === 'S') skipToChoice();
     else if (e.key === '+' || e.key === '=') setSpeed(speedIdx + 1);
     else if (e.key === '-') setSpeed(speedIdx - 1);
+    else if (e.key === 'r' || e.key === 'R') readBtn.click(); // 읽기 속도
   }
 
   function exit(to?: 'codex' | 'heir' | 'replay') {

@@ -9,7 +9,7 @@ import { citySceneSvg } from './scene';
 import { dissolveLayer } from './wipe';
 import { showCityGuide } from './guide';
 import { setMood, soundControl } from './sound';
-import { dailyDate, save, type SaveData } from './storage';
+import { dailyDate, dailyStreak, save, type SaveData } from './storage';
 import { rankName } from '../engine/life';
 import type { Era } from '../engine/types';
 
@@ -299,6 +299,8 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   const dt = el('span', 'hr-text');
   const dLabel = el('span', 'hc-label', UI.dailyStart(today));
   dLabel.append(...badge());
+  const streak = dailyStreak(new Set(data.history.map((h) => h.daily).filter((d): d is string => !!d)), today);
+  if (streak >= 2) dLabel.append(el('span', 'streak-badge', UI.dailyStreak(streak)));
   dt.append(dLabel, el('span', 'hr-main', UI.dailyTitle), el('span', 'hc-desc', done ? UI.dailyDone(ENDINGS[done.ending].name) : UI.dailyHint));
   daily.append(dt, el('span', 'hr-go', '›'));
   daily.onclick = () => actions.daily(today);

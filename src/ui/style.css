@@ -762,6 +762,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ht-count { font-size: 0.75rem; color: var(--dim); }
 .new-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: var(--seal); color: #fff; font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.5; vertical-align: middle; }
 .home-tile .new-badge { margin-left: 0; }
+.streak-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.4rem; border: 1px solid var(--seal); border-radius: 999px; color: var(--seal-ink); font-size: 0.62rem; line-height: 1.5; vertical-align: middle; }
 .ht-dot { position: absolute; top: 0.5rem; right: 0.5rem; width: 7px; height: 7px; border-radius: 50%; background: var(--seal-ink); box-shadow: 0 0 8px var(--seal-ink); }
 .home-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.3rem; }
 .btn.pill { border-radius: 999px; font-size: 0.8rem; background: rgba(10, 8, 8, 0.6); }
@@ -1139,6 +1140,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 엔딩 카드: 이 생에서 일어난 일 */
 .life-summary { margin: 0 0 1rem; padding: 0.9rem 1.1rem; border: 1px solid var(--rule-2); border-left: 2px solid var(--seal); background: rgba(14, 11, 10, 0.6); }
 .ls-head { margin: 0 0 0.6rem; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--seal-ink); }
+.life-stats { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; margin: 0 0 1.2rem; padding: 0.8rem 1.1rem; border: 1px solid var(--rule-2); font-size: 0.86rem; }
+.life-stats dt { color: var(--faint); white-space: nowrap; }
+.life-stats dd { margin: 0; color: var(--ink); font-family: var(--serif); }
 .life-summary dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0; font-size: 0.88rem; }
 .life-summary dt { color: var(--faint); white-space: nowrap; }
 .life-summary dd { margin: 0; color: var(--ink); line-height: 1.6; font-family: var(--serif); }

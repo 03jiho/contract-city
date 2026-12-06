@@ -34,10 +34,26 @@ export interface BirthOpts {
   era?: Era; // 비밀 이름의 생을 같은 운명으로 다시 살 때: 천 년 전은 곧장 장부가 깨지고, 왕은 곧장 왕좌로 오른다
   reveal?: boolean; // 두 번째 생: 첫 생에 숨겨 두었던 가문·혈서 장면이 처음 나온다는 한 줄을 붙인다
   first?: boolean; // 처음 사는 생: 태어난 곳 한 줄과 계약체만. 가문·출생 기록·혈서·기질은 살면서 알게 된다
+  calamityMissed?: number; // 종언을 만나지 못한 채 지나간 생의 수 (새로 태어날 때만 쓴다)
+}
+
+/**
+ * 새 생의 운명 번호. 종언을 오래 만나지 못했으면, 종언이 붙는 번호를 골라 줄 확률이 조금씩 오른다.
+ * 번호 자체는 원래 규칙(0.4%)으로 종언이 붙는 번호라서, 같은 운명 다시 살기·운명 번호로 태어나기에서도 그대로 다시 나온다.
+ */
+function freshSeed(missed = 0): number {
+  const roll = () => (Math.random() * 2 ** 32) >>> 0;
+  const { after, step, max } = BALANCE.calamityPity;
+  if (Math.random() >= Math.min(max, Math.max(0, missed - after) * step)) return roll();
+  for (let i = 0; i < 20000; i++) {
+    const seed = roll();
+    if (newLife(seed).contractor.kind === 'calamity') return seed;
+  }
+  return roll();
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
-  const seed = bo.seed ?? (Math.random() * 2 ** 32) >>> 0;
+  const seed = bo.seed ?? freshSeed(bo.calamityMissed);
   let s = newLife(seed, undefined, bo.life);
   if (bo.daily) {
     s.flags.push('daily'); // 오늘의 운명 (업적 '오늘의 운명')

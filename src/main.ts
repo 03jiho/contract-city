@@ -31,7 +31,13 @@ function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['lif
     first: data.history.length === 0, // 첫 생: 출생 화면을 가볍게
     reveal: data.history.length === 1, // 두 번째 생: 숨겨 두었던 장면이 처음 나온다
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
+    calamityMissed: inherit ? 0 : calamityMissed(),
   });
+}
+/** 마지막으로 종언을 만난 뒤 지나간 생의 수 (기록은 최신이 앞) */
+function calamityMissed() {
+  const i = data.history.findIndex((h) => h.contractor === 'calamity');
+  return i < 0 ? data.history.length : i;
 }
 
 /** 같은 운명 다시 살기: 천 년 전·왕의 생이었으면 다시 그 시대로 */

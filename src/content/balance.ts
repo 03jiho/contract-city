@@ -67,6 +67,8 @@ export const BALANCE = {
   } as Record<string, number>,
   /** 규격 외 계약체 '종언'이 붙을 확률 (물려받은 생 제외). 붙으면 재능도 규격 외 */
   calamityChance: 0.004,
+  /** 종언을 오래 못 만나면: after번째 생을 넘긴 뒤부터 생마다 step씩, 최대 max까지 종언이 붙는 운명을 골라 준다 (ui/birth.ts) */
+  calamityPity: { after: 9, step: 0.006, max: 0.15 },
   /** 이 계층 이상으로 오르면 왕관 연출 */
   crownRank: 12,
   /** 가문의 핏줄을 따라 그 가문의 계약체가 붙을 확률 */

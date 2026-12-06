@@ -116,7 +116,9 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     const imp = el('button', 'btn', UI.importSave);
     imp.onclick = () => importSave({ confirm: UI.importConfirm, invalid: UI.importInvalid }, () => location.reload());
     tools.append(exp, imp);
-    into.append(tools, lineage(history));
+    into.append(tools);
+    if (history.length >= 2) into.append(lifeStats());
+    into.append(lineage(history));
     const lives = section(UI.history, history.length, history.length);
     lives.querySelector('h2')!.textContent = `${UI.history}  ${history.length}`;
     if (!history.length) lives.append(el('p', 'codex-desc', UI.noHistory));
@@ -146,23 +148,52 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     into.append(lives);
   }
 
+  /** 지난 생 한눈에: 평균 수명 · 가장 긴 생 · 가장 많이 닿은 결말 · 가장 많이 만난 계약체 (남아 있는 기록 기준) */
+  function lifeStats() {
+    const most = <T extends string>(xs: T[]) => {
+      const n = new Map<T, number>();
+      for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1);
+      return [...n].sort((a, b) => b[1] - a[1])[0];
+    };
+    const avg = Math.round(history.reduce((a, r) => a + r.deathAge, 0) / history.length);
+    const longest = history.reduce((a, r) => (r.deathAge > a.deathAge ? r : a));
+    const [end, endN] = most(history.map((r) => r.ending));
+    const [kind, kindN] = most(history.map((r) => r.contractor));
+    const box = el('dl', 'life-stats');
+    const rows: [string, string][] = [
+      [UI.statAvg, UI.age(avg)],
+      [UI.statLongest, `${longest.erased ? UI.erasedName : longest.name} · ${UI.age(longest.deathAge)}`],
+      [UI.statEnding, `${ENDINGS[end].name} · ${UI.timesN(endN)}`],
+      [UI.statKind, `${CONTRACTORS[kind].name} · ${UI.timesN(kindN)}`],
+    ];
+    for (const [k, v] of rows) box.append(el('dt', '', k), el('dd', '', v));
+    return box;
+  }
+
   // ── 도감: 엔딩 · 칭호 · 계약체
   /** 사건으로만 닿는 결말의 잠긴 힌트. 그 시대의 생을 한 번 살아 봤다면 "그 이름으로 태어나 보라" 대신 결말별 조건을 보여 준다 */
-  function lockedHintOf(id: EndingId) {
+  // 같은 시대의 결말 셋은 힌트가 같다: 아직 그 시대를 안 살았으면 첫 칸에만 쓰고 나머지는 짧게
+  function lockedHintOf(id: EndingId, eraHinted: Set<string>) {
     const e = ENDINGS[id];
     if (!e.lockedHint) return '';
     const era = endingEra(id);
     const played = era && codex.endings.some((x) => endingEra(x) === era);
-    return (played && e.playedHint) || e.lockedHint;
+    if (played && e.playedHint) return e.playedHint;
+    if (era && !played) {
+      if (eraHinted.has(era)) return UI.sameEraHint;
+      eraHinted.add(era);
+    }
+    return e.lockedHint;
   }
 
   function codexTab(into: HTMLElement) {
+    const eraHinted = new Set<string>(); // 탭을 그릴 때마다 처음부터
     head(UI.codex, UI.codexSub);
     const endings = section(UI.endings, endingIds.filter((e) => codex.endings.includes(e)).length, endingIds.length);
     const eList = el('ul', 'codex-list');
     for (const id of endingIds) {
       const got = codex.endings.includes(id);
-      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : lockedHintOf(id) || UI.locked, got)); // 사건으로만 닿는 결말 중 힌트가 있는 것(천 년 전)은 잠겨 있어도 단서를 보여 준다
+      eList.append(item(got ? ENDINGS[id].name : '???', got ? (ENDINGS[id].choiceText || ENDINGS[id].epitaph).replace(/\{\w+(:[^}]*)?\}/g, '…') : lockedHintOf(id, eraHinted) || UI.locked, got)); // 사건으로만 닿는 결말 중 힌트가 있는 것(천 년 전)은 잠겨 있어도 단서를 보여 준다
     }
     endings.append(eList);
 

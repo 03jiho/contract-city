@@ -316,3 +316,14 @@ describe('이름이 지워진 생', () => {
     expect(josa('엘린', '이라는')).toBe('엘린이라는');
   });
 });
+
+describe('dailyStreak', () => {
+  it('오늘·어제부터 끊길 때까지 센다 (달이 바뀌어도)', async () => {
+    const { dailyStreak } = await import('../src/ui/storage');
+    const days = new Set(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-03']);
+    expect(dailyStreak(days, '2026-12-01')).toBe(3); // 오늘 포함
+    expect(dailyStreak(days, '2026-12-02')).toBe(3); // 오늘 아직 안 함: 어제까지
+    expect(dailyStreak(days, '2026-12-03')).toBe(1);
+    expect(dailyStreak(days, '2026-12-05')).toBe(0);
+  });
+});
