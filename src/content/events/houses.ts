@@ -126,7 +126,7 @@ export const houses: EventDef[] = [
     choices: [
       { text: '길드에 판다', effects: { traits: { ambition: 5, cold: 3 }, flags: ['kaddo_sold'] }, result: '중개인은 조각을 병에 넣으며 금화 세 닢을 내밀었다. 카도 가가 한 달을 먹고살 돈이었다. 병 속의 조각은 더 이상 울지 않았다.' },
       { text: '조각을 내 그림자에 품어 준다', hint: HINT, effects: { traits: { compassion: 5, devotion: 3 }, affinity: 6, toll: 3 }, result: '{contractor:은} 처음엔 싫어했다. 그러나 며칠 뒤, 조각은 {name}의 그림자 한 귀퉁이에 자리를 잡고 조용해졌다. 가끔 꿈속에서 모르는 사람의 기억이 스쳤다.' },
-      { text: '조각을 원래 주인에게 돌려줄 방법을 찾는다', effects: { traits: { suspicion: 3, compassion: 4 }, flags: ['kaddo_returned'] }, result: '조각의 주인은 계약을 잃고 번호의 집에 사는 노인이었다. 조각이 돌아오자 노인은 처음으로 자기 이름을 기억해 냈다.' },
+      { text: '조각을 원래 주인에게 돌려줄 방법을 찾는다', effects: { traits: { suspicion: 3, compassion: 4 }, flags: ['kaddo_returned'] }, result: '조각의 주인은 계약을 잃고 번호로 불리는 집에 사는 노인이었다. 조각이 돌아오자 노인은 처음으로 자기 이름을 기억해 냈다.' },
     ],
   },
   {
@@ -159,11 +159,11 @@ export const houses: EventDef[] = [
     stage: ['childhood', 'youth'],
     when: { family: ['numbered'] },
     weight: 40,
-    text: '번호의 집에서는 서로를 숫자로 불렀다. 계약을 잃은 자들이 모여 이룬 집이라, 이름은 잃어버린 것의 일부였다. {name:은} 사백열두 번이었다.\n\n오늘 집의 가장 나이 많은 노인이 {name:을} 불렀다. "너는 계약체가 있다. 우리 중 유일하게. 이름을 가져도 된다."',
+    text: '번호로 불리는 집에서는 서로를 숫자로 불렀다. 계약을 잃은 자들이 모여 이룬 집이라, 이름은 잃어버린 것의 일부였다. {name:은} 사백열두 번이었다.\n\n오늘 집의 가장 나이 많은 노인이 {name:을} 불렀다. "너는 계약체가 있다. 우리 중 유일하게. 이름을 가져도 된다."',
     choices: [
       { text: '이름을 받는다', hint: HINT, effects: { traits: { devotion: 4, ambition: 3 }, flags: ['numbered_named'] }, result: '집 안의 모든 사람이 그 이름을 한 번씩 불러 주었다. 그 이름은 집 전체의 것이 되었다. {name:은} 그 이름을 지키기로 했다.' },
       { text: '숫자로 남는다', effects: { traits: { devotion: 5, compassion: 3 } }, result: '"나는 사백열두 번이 좋아요." 노인이 웃었다. 그날부터 집 사람들은 {name:을} 더 소중하게 불렀다. 숫자로.' },
-      { text: '버려진 아이들을 집에 데려온다', effects: { traits: { compassion: 6 }, toll: 4, flags: ['numbered_keeper'] }, result: '사백열세 번, 사백열네 번. 번호의 집은 그해 겨울 열한 명이 늘었다. 모두 {name:이} 골목에서 데려온 아이들이었다.' },
+      { text: '버려진 아이들을 집에 데려온다', effects: { traits: { compassion: 6 }, toll: 4, flags: ['numbered_keeper'] }, result: '사백열세 번, 사백열네 번. 번호로 불리는 집은 그해 겨울 열한 명이 늘었다. 모두 {name:이} 골목에서 데려온 아이들이었다.' },
     ],
   },
   {

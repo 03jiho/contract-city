@@ -4,7 +4,7 @@ import type { TitleDef } from '../engine/types';
 
 export const TITLES: TitleDef[] = [
   // ── 특수
-  { id: 'colorless', name: '무색', group: 'special', desc: '어떤 마음도 깊어지지 않았다. 계약체가 흥미를 잃는다.', rule: { allBelow: 50, fromStage: 2 } },
+  { id: 'colorless', name: '무색', group: 'special', desc: '어떤 마음도 깊어지지 않았다. 계약체가 흥미를 잃는다.', rule: { allBelow: 45, fromStage: 2 } }, // 50이면 열에 넷이 스무 살에 계약체를 잃었다
   { id: 'contradiction', name: '모순의 아이', group: 'special', hidden: true, desc: '가장 차가운 손으로 가장 따뜻하게 안는다.', rule: { min: { cold: 75, compassion: 75 } } },
   { id: 'three_hearts', name: '세 갈래의 심장', group: 'special', desc: '세 가지 마음이 동시에 끝까지 타올랐다. 계약체조차 어느 쪽을 먼저 먹어야 할지 모른다.', rule: { countAbove: [75, 3] } },
   { id: 'unknown', name: '???', group: 'special', hidden: true, desc: '넷 이상의 마음이 끝까지 타올랐다. 이것은 기록될 수 없다.', rule: { countAbove: [75, 4] } },

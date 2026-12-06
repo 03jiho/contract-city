@@ -170,7 +170,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     field.append(input);
     const preview = el('p', 'name-preview', `${s.name} · ${family.name}`);
     // 이름도 계약이다: 비밀 이름의 앞 글자를 적으면 장부가 떨리고, 다 적으면 멈춘다 (오늘의 운명에서는 비밀 이름이 열리지 않으니 조용하다)
-    const baseLore = UI.nameLore[seed % UI.nameLore.length];
+    const baseLore = UI.nameLore[bo.first ? 0 : seed % UI.nameLore.length]; // 첫 생: 해방회 같은 낯선 이름 없이 기본 귀띔만
     const lore = el('p', 'name-lore', baseLore);
     const SECRETS = [
       { name: ANCIENT_NAME, key: 'ancient', lore: UI.nameKnownAncient, cue: 'crack' },

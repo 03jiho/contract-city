@@ -9,7 +9,7 @@ export const inStage = (s: Stage | Stage[] | undefined, stage: Stage) =>
 
 const NAMES = Object.values(CONTRACTORS).map((c) => c.name);
 /** 계약체가 직접 나서는 사건: 특정 계약체 전용이거나, 본문에 계약체가 나온다 */
-const featuresContractor = (e: EventDef) =>
+const featuresContractor = (e: Pick<EventDef, 'when' | 'text'>) =>
   !!e.when?.kind || e.text.includes('{contractor') || e.text.includes('{say:') || NAMES.some((n) => e.text.includes(n));
 /** 아기는 고르지 않는다: 선택지가 있는 보통 사건은 이 나이부터 (강제 사건·최소 나이를 직접 적은 사건은 제외. 상한만 적은 사건은 제외하지 않는다) */
 const oldEnough = (s: LifeState, e: EventDef) =>
@@ -20,7 +20,7 @@ const oldEnough = (s: LifeState, e: EventDef) =>
 const eraOf = (s: LifeState) => (s.flags.includes('era_ancient') ? 'ancient' : s.flags.includes('era_royal') ? 'royal' : s.flags.includes('era_risette') ? 'risette' : '');
 export const eraOk = (s: LifeState, e: { era?: string }) => (e.era ?? '') === eraOf(s);
 
-export const absentOk = (s: LifeState, e: EventDef) =>
+export const absentOk = (s: LifeState, e: Pick<EventDef, 'when' | 'text' | 'abandonedText'>) =>
   !s.flags.includes('abandoned') || !!e.when?.flags?.includes('abandoned') || !!e.abandonedText || !featuresContractor(e);
 
 /**

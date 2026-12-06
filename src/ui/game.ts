@@ -195,6 +195,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   // 첫 생에는 기질 막대도 숨겨 두었다가, 기질이 처음 바뀔 때 안내와 함께 나타난다
   const firstLife = data.history.length === 0;
   const tipOn = data.history.length < 3;
+  // 첫 생: 조작 줄을 가볍게 (자동 결정·글자 크기는 둘째 생부터. 글자 크기는 표지에서도 바꿀 수 있다)
+  if (firstLife) for (const b of [autoBtn, fontBtn]) b.style.display = 'none';
   const tipsSeen = new Set(settings.tips ?? []);
   let tip = '';
   let tipStart = -1;
@@ -218,6 +220,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       if (e.text.startsWith(`${UI.rank} ·`)) keys.push('rank');
       else if (e.text.startsWith(`${UI.bond} ·`)) keys.push('bond');
       else if (e.text.startsWith(`${UI.lost} ·`)) keys.push('lost');
+      else if (e.text === UI.abandonedChange) keys.push('abandoned');
       else if (TRAITS.some((k) => e.text.startsWith(`${TRAIT_DEFS[k].name} ·`))) keys.push('trait');
     }
     if (s.seen[s.seen.length - 1]?.startsWith('h_')) keys.push('house');
@@ -383,7 +386,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       }
       if (tip && g?.start === tipStart) panel.append(tipLine());
       panel.append(choiceList());
-      if (s.awaiting === FINAL_EVENT.id) panel.append(lockedEndings());
+      if (s.awaiting === FINAL_EVENT.id && !firstLife) panel.append(lockedEndings()); // 첫 생의 마지막 장면은 고를 것만 보여 준다
       if (settings.autoDecide && !visibleChoices(s).some((c) => !c.lastWord && !c.final)) panel.append(el('p', 'cd-note', UI.autoHold));
       panel.append(el('p', 'cd-keys', UI.keyHelp));
     }
@@ -537,7 +540,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       kv(UI.grade, s.flags.includes('appraised') ? GRADE_NAMES[s.contractor.grade - 1] : UI.unappraised),
     );
     const fam = familyOf(s.family);
-    if (fam) contract.append(kv(UI.family, fam.name));
+    if (fam && !firstLife) contract.append(kv(UI.family, fam.name)); // 가문은 둘째 생부터 보인다 (출생 연출과 같게)
     const oaths = kv(UI.lastWordFull, '');
     oaths.classList.add('oaths');
     const marks = oaths.querySelector('.v')!;
@@ -704,8 +707,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       queue.push({ art: ENDINGS.ancient_first.art, tone: 'glory', label: UI.renameLabel, title: ANCIENT_NAME, sub: UI.renameSub(s.name), rename: [UI.ancientCity, ANCIENT_NAME, UI.renameStamp] });
     }
     if (r === 'ending') queue.push(endingSpectacle());
+    // 연출(감정식 등)이 먼저: 그동안 선택지 창은 감춰 두었다가 연출이 끝나면 띄운다
+    if (queue.length) dialog.hidden = true;
     play(queue, () => {
       if (r === 'choice') {
+        if (dialog.hidden) renderDialog(currentGroup());
         readUpTo = s.log.length; // 고르는 동안 읽었다
         scheduleAutoDecide();
       } else if (r === 'continue') schedule();
@@ -733,8 +739,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   function choiceList() {
-    const box = el('div', 'opts');
-    visibleChoices(s).forEach((c, i) => {
+    const vc = visibleChoices(s);
+    const box = el('div', vc.length > 4 ? 'opts many' : 'opts'); // 선택지가 많으면 두 줄로 놓아 한 화면에 들어오게
+    vc.forEach((c, i) => {
       const b = el('button', c.lastWord ? 'opt last-word' : 'opt');
       b.append(el('span', 'key num', String(i + 1)), el('span', 'txt', c.text));
       const fx = el('span', 'hint');

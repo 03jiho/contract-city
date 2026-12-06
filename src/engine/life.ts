@@ -14,7 +14,7 @@ import { TIER_LABELS, TRAIT_DEFS } from '../content/traits';
 import { affinityFromTraits, bondOf } from './affinity';
 import { matches } from './conditions';
 import { pick, rand, randInt, weightedPick } from './rng';
-import { eraOk, inStage, selectEvent } from './select';
+import { absentOk, eraOk, inStage, selectEvent } from './select';
 import { evaluateTitles } from './titles';
 import { applyTraits, TRAITS } from './traits';
 import type {
@@ -284,7 +284,7 @@ const plannedAge = (stage: (typeof STAGES)[number], slot: number) =>
 function pickFiller(s: LifeState) {
   const stage = STAGES[s.stageIndex].id;
   const used = (s.usedFillers ??= []);
-  const pool = FILLERS.map((f, i) => ({ f, i })).filter(({ f, i }) => !used.includes(i) && inStage(f.stage, stage) && eraOk(s, f) && matches(s, f.when));
+  const pool = FILLERS.map((f, i) => ({ f, i })).filter(({ f, i }) => !used.includes(i) && inStage(f.stage, stage) && eraOk(s, f) && matches(s, f.when) && absentOk(s, f));
   if (!pool.length) return null;
   const { f, i } = pick(s, pool);
   used.push(i);
@@ -312,7 +312,7 @@ export function epilogue(s: LifeState): string[] {
   if (s.treasure) {
     const t = TREASURES[s.treasure];
     if (s.flags.includes('treasure_guarded')) out.push(`가장 아끼던 ${t}만은 끝까지 지켰다.`);
-    else if (s.flags.includes('treasure_lost')) { if (s.treasure !== 'name') out.push(`가장 아끼던 ${josa(t, '은')} 일찍이 계약체에게 빼앗겼다.`); }
+    else if (s.flags.includes('treasure_lost')) { if (s.treasure !== 'name') out.push(`가장 아끼던 ${josa(t, '은')} 끝내 계약체에게 내주었다.`); }
     else out.push(`가장 아끼던 ${josa(t, '은')} 끝내 빼앗기지 않았다.`);
   }
   for (const [, line] of LEGACY_LINES.filter(([f]) => s.flags.includes(f)).slice(0, 2)) out.push(line);
@@ -404,9 +404,12 @@ function refresh(s: LifeState, bondBefore = bondOf(s)): string[] | undefined {
     log(s, 'title', `${UI.titleGained} · ${t.name}`);
     titleLines ??= voice.byTitle[t.id];
     if (t.id === 'colorless' && !s.flags.includes('abandoned') && s.contractor.kind !== 'calamity') { // 종언은 떠나지 않는다: 제 재앙으로 끝날 때까지 묶여 있다
+      // 전면 연출 + 바뀐 점 한 줄: 떠난 줄 모르고 지나치지 않게
+      log(s, 'omen', ['void', fill(s, UI.abandonedTitle), UI.abandonedSub, 'mystery'].join('|'));
       log(s, 'event', fill(s, UI.abandoned));
       const bye = voice.byTitle.colorless; // 떠나기 전 마지막 한마디. 이후로는 speak()가 침묵한다
       if (bye?.length) log(s, 'voice', fill(s, pick(s, bye)));
+      log(s, 'change', UI.abandonedChange);
       s.flags.push('abandoned');
       titleLines = undefined;
     }
@@ -507,9 +510,11 @@ function applyEffects(s: LifeState, fx?: Effects): StepResult {
 export function visibleChoices(s: LifeState, ev?: EventDef): VisibleChoice[] {
   const e = ev ?? (s.awaiting ? byId.get(s.awaiting) : undefined);
   if (!e?.choices) return [];
+  // 떠난 생: 떠난 계약체에게 무언가를 시키는 선택지는 감춘다 (떠난 생을 위한 사건은 제외)
+  const gone = s.flags.includes('abandoned') && !e.when?.flags?.includes('abandoned');
   return e.choices
     .map((c, index) => ({ c, index }))
-    .filter(({ c }) => matches(s, c.when) && (!c.lastWord || s.lastWords > 0))
+    .filter(({ c }) => matches(s, c.when) && (!c.lastWord || s.lastWords > 0) && (!gone || !mentionsContractor(s, c.text)))
     .map(({ c, index }) => ({
       index,
       text: fill(s, c.text),
@@ -546,9 +551,10 @@ export function lifespanOf(s: LifeState): number {
 }
 
 /** 떠난 생: 결과 문장 중 떠난 계약체가 나오는 문장만 덜어 낸다 (본문은 select.ts의 absentOk가 거른다) */
+const mentionsContractor = (s: LifeState, t: string) =>
+  t.includes('{contractor') || t.includes('{say:') || t.includes(CONTRACTORS[s.contractor.kind].name);
 function withoutContractor(s: LifeState, text: string): string {
-  const name = CONTRACTORS[s.contractor.kind].name;
-  const gone = (t: string) => t.includes('{contractor') || t.includes('{say:') || t.includes(name);
+  const gone = (t: string) => mentionsContractor(s, t);
   return text
     .split('\n\n')
     .map((p) => p.split(/(?<=[.!?…]["」』]?)\s+/).filter((t) => !gone(t)).join(' '))
@@ -689,7 +695,7 @@ export function choose(s: LifeState, index: number): StepResult {
   if (result) log(s, 'result', fill(s, result));
   if (oath) {
     speak(s, oath.twisted ? CONTRACTORS[s.contractor.kind].oath.twist : CONTRACTORS[s.contractor.kind].oath.obey);
-    if (!isAncient(s)) log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid(BALANCE.lifespan.oathCut, lifespanOf(s))}`); // 천 년 전의 끝은 멸망의 날로 정해져 있다
+    if (!isAncient(s)) log(s, 'change', `${UI.lastWord} · ${UI.bloodPaid(BALANCE.lifespan.oathCut, lifespanOf(s), s.age)}`); // 천 년 전의 끝은 멸망의 날로 정해져 있다
   }
   const r = applyEffects(s, effects);
   if (r !== 'continue' || !oath) return r;

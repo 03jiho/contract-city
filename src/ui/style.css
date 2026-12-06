@@ -162,6 +162,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .f-title { color: var(--seal-ink); border: 1px solid var(--seal-dim); transform: rotate(-1.5deg); }
 
 .opts { display: grid; gap: 0.4rem; margin-top: 1.5rem; }
+@media (min-width: 560px) { .opts.many { grid-template-columns: 1fr 1fr; } } /* 선택지 5개 이상: 두 줄로 놓아 스크롤 없이 보이게 */
 .opt {
   display: grid; grid-template-columns: 2.4rem 1fr; align-items: baseline; text-align: left;
   padding: 0.8rem 1rem 0.8rem 0; background: var(--paper); border: 1px solid var(--rule-2); border-radius: 2px;

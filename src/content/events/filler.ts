@@ -14,7 +14,7 @@ export const FILLERS: FillerDef[] = [
   { stage: 'youth', text: '감정식에서 최하등급을 받은 아이가 우물 쪽으로 걸어가는 것을 보았다.' },
   { stage: 'youth', text: '처음으로 술을 마셨다. {contractor:은} 그 맛을 궁금해했다.' },
   { stage: ['youngAdult', 'midlife'], text: '금빛 회랑의 첨탑에 불이 켜졌다. 아래에서 올려다보면 별처럼 보였다.' },
-  { stage: ['youngAdult', 'midlife'], text: '해방회 한 명이 광장에서 목이 매달렸다. 사람들은 그림자만 쳐다보았다.' },
+  { stage: ['youngAdult', 'midlife'], text: '계약을 끊자고 외치던 해방회 한 명이 광장에서 목이 매달렸다. 사람들은 그림자만 쳐다보았다.' },
   { stage: 'midlife', text: '오랜만에 웃었다. 웃는 법이 조금 낯설었다.' },
   { stage: 'elder', text: '손등의 주름 사이로 오래된 계약 문양이 희미하게 비쳤다.' },
   { stage: 'elder', text: '꿈속에서 처음 보는 아이가 {name}의 이름을 불렀다.' },

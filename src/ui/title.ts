@@ -242,7 +242,7 @@ export function showTitle(root: HTMLElement, data: SaveData, actions: TitleActio
   if (!data.settings.introSeen) {
     data.settings.introSeen = true;
     save(data);
-    showIntro(() => {}, true);
+    showIntro(go, true); // 처음 온 사람: 입장을 누르면 표지를 한 번 더 누를 필요 없이 바로 장부로
   }
 }
 
@@ -275,7 +275,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
   const big = el('button', 'frame home-big');
   const main = el('span', 'hb-main');
   main.append(el('span', 'hb-star', '✦'), document.createTextNode(UI.start), el('span', 'hb-star', '✦'));
-  big.append(el('span', 'hc-label', UI.newLife), main, el('span', 'hc-desc', UI.registerHint));
+  big.append(el('span', 'hc-label', UI.newLife), main, el('span', 'hc-desc', fresh ? UI.registerHintFirst : UI.registerHint));
   big.onclick = actions.begin;
   col.append(big);
 

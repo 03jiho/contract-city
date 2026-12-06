@@ -18,7 +18,8 @@ export const childhood: EventDef[] = [
     when: { ageMin: 4 }, // 첫 말이 먼저 나오도록
     text:
       '하이델의 아이들은 같은 말을 자장가처럼 듣고 자란다. 계약체는 가장 아끼는 것부터 대가로 가져간다.\n\n' +
-      '그래도 {name:은} 하나를 꼭 쥐고 놓지 않았다. {contractor:은} 그것이 무엇인지 이미 알고 있었다.',
+      '그래도 {name:은} 하나를 꼭 쥐고 놓지 않았다. {contractor:은} 그것이 무엇인지 이미 알고 있었다.\n\n' +
+      '무엇을 쥐었을까. 여기서 고른 것을 {contractor:이} 대가로 가장 먼저 노린다.',
     choices: [
       { text: '가족의 온기', effects: { treasure: 'family', traits: { devotion: 3 } } },
       { text: '단 하나의 친구', effects: { treasure: 'friend', traits: { compassion: 3 } } },

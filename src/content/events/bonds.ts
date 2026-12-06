@@ -180,7 +180,7 @@ export const bonds: EventDef[] = [
   {
     id: 'r_noble_child',
     stage: ['youngAdult', 'midlife'],
-    when: { rankMin: 6, rankMax: 9 },
+    when: { rankMin: 8, rankMax: 9 }, // 감정은 감정관·감찰관 가문의 일 (서기·징수관이 맡으면 어색하다)
     weight: 16,
     text: '대가문의 아이 감정을 맡았다. 유리판의 핏방울은 분명 하등급이었다. 아이의 아버지가 감정실 밖에서 기다리고 있었다.',
     choices: [
@@ -194,7 +194,7 @@ export const bonds: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { rankMin: 6, rankMax: 9 },
     weight: 14,
-    text: '빚을 못 갚은 자들에게서 떼어 낸 계약체들이 경매에 나왔다. 장부를 맡은 것은 {name:이}었다. 우리 안에서 그림자들이 웅크리고 있었다.',
+    text: '빚을 못 갚은 자들에게서 떼어 낸 계약체들이 경매에 나왔다. 장부를 맡은 것은 {name:이었}다. 우리 안에서 그림자들이 웅크리고 있었다.',
     choices: [
       { text: '경매를 진행한다', effects: { traits: { cold: 5, compassion: -4 } }, result: '가장 비싸게 팔린 것은 아이의 계약체였다. 낙찰가는 장부 맨 아래에 정확히 적혔다.' },
       { text: '한 마리를 몰래 풀어 준다', hint: HINT, effects: { traits: { compassion: 5, impulse: 3 }, toll: 4 }, result: '그림자 하나가 우물 쪽으로 달아났다. 장부의 숫자 하나를 고쳐 쓰는 데 밤을 새웠다.' },

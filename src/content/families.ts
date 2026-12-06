@@ -42,7 +42,7 @@ export const FAMILIES: Record<District, FamilyDef[]> = {
     { id: 'temmet', name: '템멧 가', rank: 4, bloodline: ['singer', 'spirit'], crest: 'candle', traits: { compassion: 13, devotion: 5 }, desc: '등불지기의 집안. 골목의 마지막 불은 언제나 이 집에서 꺼진다.', role: '등불지기. 골목의 등불을 켜고 끄며, 밤에 일어나는 일을 가장 먼저 본다.', bloodWhy: '등불 아래에서 부르는 세이렌의 노래와, 불이 꺼지지 않게 지켜 주는 정령의 바람.' },
   ],
   well: [
-    { id: 'numbered', name: '번호의 집', rank: 0, bloodline: ['wraith', 'godRemnant'], crest: 'hand', traits: { devotion: 13, compassion: 5 }, desc: '계약을 잃은 자들이 모여 이룬 집. 가문의 이름 대신 숫자로 서로를 부른다.', role: '우물의 마지막 피난처. 계약을 잃었거나 버려진 사람은 누구든 이 집 문을 두드리면 숫자 하나를 받는다.', bloodWhy: '잃은 것을 끝까지 붙드는 망령과, 버려진 자들이 마지막으로 매달리는 신의 잔재.' },
+    { id: 'numbered', name: '번호로 불리는 집', rank: 0, bloodline: ['wraith', 'godRemnant'], crest: 'hand', traits: { devotion: 13, compassion: 5 }, desc: '계약을 잃은 자들이 모여 이룬 집. 가문의 이름 대신 숫자로 서로를 부른다.', role: '우물의 마지막 피난처. 계약을 잃었거나 버려진 사람은 누구든 이 집 문을 두드리면 숫자 하나를 받는다.', bloodWhy: '잃은 것을 끝까지 붙드는 망령과, 버려진 자들이 마지막으로 매달리는 신의 잔재.' },
     { id: 'drowse', name: '드로우즈 가', rank: 1, lifespanMod: -20, bloodline: ['spirit', 'hungry'], crest: 'spiral', traits: { suspicion: 10, devotion: 8 }, desc: '우물 바닥의 목소리를 받아 적는 집안. 마흔을 넘긴 이가 드물다.', role: '첫 계약의 봉인을 지켜보는 기록자. 바닥의 목소리가 무엇을 말하는지 아는 유일한 집안이라, 봉인이 흔들리면 가장 먼저 안다.', bloodWhy: '바닥의 목소리를 실어 나르는 정령과, 그 목소리가 앗아 가는 수명을 대신 먹어 주는 아귀. 그래도 마흔을 넘기는 이가 드물다.' },
     { id: 'gorrin', name: '고린 가', rank: 2, bloodline: ['hungry', 'beast'], crest: 'thorn', traits: { ambition: 10, cold: 8 }, desc: '포식자 길드에 계약체를 빼앗긴 집안. 아이들은 그림자 숨기는 법부터 배운다.', role: '포식자 길드의 원수. 길드의 사냥철이 오면 우물 곳곳에 경고를 돌리고, 갈 곳 없는 아이들에게 그림자 숨기는 법을 가르쳐 준다.', bloodWhy: '다시는 빼앗기지 않으려고, 사납게 물어뜯는 아귀와 끝까지 버티는 베히모스처럼 질긴 그림자만 들여 왔다.' },
   ],
