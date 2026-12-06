@@ -57,6 +57,7 @@ export interface Settings {
   sfxVolume: number; // 효과음 0~1
   fontScale: number; // 글자 크기 배율 (0.9 / 1 / 1.15 / 1.3)
   introSeen: boolean; // 이 도시의 이야기와 규칙을 한 번 보았는가
+  tips?: string[]; // 이미 보여 준 '처음 보는 것' 안내
 }
 
 export interface SaveData {

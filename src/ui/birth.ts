@@ -32,6 +32,7 @@ export interface BirthOpts {
   seed?: number; // 운명 번호로 태어날 때
   daily?: string; // 오늘의 운명이면 그 날짜
   era?: Era; // 비밀 이름의 생을 같은 운명으로 다시 살 때: 천 년 전은 곧장 장부가 깨지고, 왕은 곧장 왕좌로 오른다
+  first?: boolean; // 처음 사는 생: 태어난 곳 한 줄과 계약체만. 가문·출생 기록·혈서·기질은 살면서 알게 된다
 }
 
 export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo: BirthOpts = {}) {
@@ -97,7 +98,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       stage.dataset.d = s.district; // 구역마다 다른 빛깔
       const g = DISTRICT_GUIDE[s.district];
       level.textContent = `${g.level} · ${g.tagline}`;
-      sub.textContent = `${RANKS[s.rank].name} · ${UI.rankOf(RANKS.length - s.rank, RANKS.length)}`;
+      sub.textContent = RANKS[s.rank].name; // 높이는 위 줄(구역의 층)이 이미 말로 알려 준다: 숫자는 뺐다
       desc.textContent = RANKS[s.rank].desc;
       // 출생 기록: 주소·날짜·이곳의 삶·사람들의 기질
       record.innerHTML = '';
@@ -111,7 +112,7 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
         [UI.recWork, g.work],
         [UI.recTemper, `${g.temper} (${temper})`],
       ] as const) record.append(el('dt', '', k), el('dd', '', v));
-      record.hidden = false;
+      record.hidden = !!bo.first;
       const guideBtn = el('button', 'link-btn place-guide', UI.guideLink);
       guideBtn.onclick = (e) => {
         e.stopPropagation();
@@ -271,9 +272,10 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
       el('h1', '', c.name),
       el('p', 'emblem-desc', `${c.nature}. ${josa(c.gives, '을')} 주고, ${josa(c.takes, '을')} 대가로 가져간다.`),
       ...(c.about ? [el('p', 'emblem-about', c.about)] : []),
-      innate(),
+      ...(bo.first ? [] : [innate()]),
     );
     stage.append(art, text);
+    if (step >= steps.length) hint.textContent = UI.birthHintLast; // 첫 생에는 이 장면이 마지막
   }
 
   // ── 5. 혈서의 내력
@@ -830,7 +832,9 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
   }
 
   const isDoom = s.contractor.kind === 'calamity';
-  const steps = [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, ...(isDoom ? [doom] : []), contract, oathLore];
+  const steps = bo.first
+    ? [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, ...(isDoom ? [doom] : []), contract]
+    : [place, ...(s.rank >= BALANCE.crownRank ? [royal] : []), naming, lineage, ...(isDoom ? [doom] : []), contract, oathLore];
   if (bo.era === 'ancient') {
     s = newLife(seed, ANCIENT_NAME, bo.life);
     s.flags.push('replayed');

@@ -23,6 +23,7 @@ import { showAppraisal } from './appraisal';
 import { recordLife, save, type SaveData } from './storage';
 
 const SPEEDS = [1, 2, 4, 8];
+const YEAR_MS = 4000; // 1배속에서 한 해가 흐르는 시간 (사건이 없는 해도 이만큼 흐른다)
 // 1배속 ≈ 한 판 15분. 대기 시간 = 기본 + (새로 나온 글자 수 × 글자당 시간)
 const BASE_DELAY = 2200; // ms
 const PER_CHAR = 105; // ms ≈ 초당 9~10자
@@ -113,7 +114,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   const fontBtn = fontButton(settings, () => save(data));
   const exitBtn = el('button', 'btn', UI.exit);
   ctrl.append(pauseBtn, seg, skipBtn, autoBtn, fontBtn, soundBtn, exitBtn);
-  top.append(ident, mini, ctrl, crisisBanner);
+  // 올해 막대: 한 해가 지나는 동안 차오른다
+  const lifeBar = el('div', 'lifebar');
+  lifeBar.setAttribute('role', 'img');
+  top.append(ident, mini, ctrl, lifeBar, crisisBanner);
 
   const body = el('div', 'body');
   const story = el('main', 'story');
@@ -171,6 +175,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     pauseBtn.setAttribute('aria-pressed', String(paused));
     speedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === speedIdx)));
     autoBtn.setAttribute('aria-pressed', String(settings.autoDecide));
+    syncYear();
     tabBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'log' : 'status') === app.dataset.tab)));
   }
 
@@ -184,6 +189,47 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     } else if (e.kind === 'change') into.append(el('p', 'f-change', e.text));
     else if (e.kind === 'title') into.append(el('p', 'f-title', e.text));
     else for (const para of e.text.split('\n\n')) into.append(el('p', 'f-text', para));
+  }
+
+  // ── 처음 보는 것: 혈서·정산·기질·계층 같은 장치가 처음 나오는 순간에만 한 줄로 알려 준다 (처음 세 생 동안)
+  // 첫 생에는 기질 막대도 숨겨 두었다가, 기질이 처음 바뀔 때 안내와 함께 나타난다
+  const firstLife = data.history.length === 0;
+  const tipOn = data.history.length < 3;
+  const tipsSeen = new Set(settings.tips ?? []);
+  let tip = '';
+  let tipStart = -1;
+  let tipScan = s.log.length;
+  function pickTip(curStart: number) {
+    if (!tipOn) return;
+    const fresh = s.log.slice(tipScan);
+    tipScan = s.log.length;
+    const keys: string[] = [];
+    if (s.awaiting && !done) {
+      const vc = visibleChoices(s);
+      if (s.awaiting === FINAL_EVENT.id) keys.push('final');
+      if (vc.some((c) => c.lastWord)) keys.push('lastWord');
+      if (vc.some((c) => c.risky)) keys.push('risky');
+    }
+    for (const e of fresh) {
+      if (e.kind !== 'change') continue;
+      if (e.text.startsWith(`${UI.rank} ·`)) keys.push('rank');
+      else if (e.text.startsWith(`${UI.bond} ·`)) keys.push('bond');
+      else if (e.text.startsWith(`${UI.lost} ·`)) keys.push('lost');
+      else if (TRAITS.some((k) => e.text.startsWith(`${TRAIT_DEFS[k].name} ·`))) keys.push('trait');
+    }
+    if (s.seen[s.seen.length - 1]?.startsWith('h_')) keys.push('house');
+    const k = keys.find((x) => !tipsSeen.has(x) && UI.tips[x]);
+    if (!k) return;
+    tipsSeen.add(k);
+    settings.tips = [...tipsSeen];
+    save(data);
+    tip = UI.tips[k];
+    tipStart = curStart;
+  }
+  function tipLine() {
+    const p = el('p', 'tip');
+    p.append(el('span', 'tip-label', UI.tipLabel), document.createTextNode(tip));
+    return p;
   }
 
   function renderCurrent(g: Group | undefined) {
@@ -206,6 +252,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       rest.forEach((e) => followLine(e, follow));
       current.append(follow);
     }
+    if (tip && g.start === tipStart) current.append(tipLine());
     if (done) {
       const rec = recordLife(data, s);
       save(data);
@@ -331,6 +378,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
         for (const para of ev.text.split('\n\n')) text.append(el('p', '', para));
         panel.append(text);
       }
+      if (tip && g?.start === tipStart) panel.append(tipLine());
       panel.append(choiceList());
       if (s.awaiting === FINAL_EVENT.id) panel.append(lockedEndings());
       if (settings.autoDecide && !visibleChoices(s).some((c) => !c.lastWord && !c.final)) panel.append(el('p', 'cd-note', UI.autoHold));
@@ -340,13 +388,104 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     if (fresh && !folded) (panel.querySelector('.opt') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
+  // 한 해는 늘 같은 길이로 흐른다(YEAR_MS, 배속 반영). 막대는 '올해': 비어서 차오르고, 해가 바뀌면 다시 처음부터.
+  // 이야기가 몇 해를 건너뛰면(사건 없는 해), 다음 글은 그 해들이 막대 위에서 하나씩 다 지나간 뒤에야 나온다.
+  // 선택을 기다리거나 멈추거나 전면 연출이 떠 있는 동안에는 시간도 멈춘다
+  let shownAge = s.age;
+  let ageTimer = 0; // '다음 선택까지'로 건너뛸 때만 쓰는 빠른 넘김
+  let yearAnim: Animation | null = null;
+  let pending: StepResult | null = null; // 해가 다 지나기를 기다리는 다음 글
+  let fullYear = true; // 빠른 넘김이 아닌, 제 길이로 흐르는 해
+  let rateScale = 1; // 올해 읽을 글이 한 해보다 길면 막대를 그만큼 천천히 채운다 (꽉 찬 채로 멈춰 있지 않게)
+  const ageSpan = el('span', 'age-tick num');
+  const stageSpan = el('span');
+  const yearFill = el('span', 'yb-fill');
+  lifeBar.append(yearFill);
+  function startYear(ms = YEAR_MS) {
+    yearAnim?.cancel();
+    yearAnim = yearFill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    fullYear = ms === YEAR_MS;
+    rateScale = 1;
+    yearAnim.onfinish = yearDone;
+    syncYear();
+  }
+  function syncYear() {
+    if (!yearAnim) return;
+    if (fullYear) yearAnim.playbackRate = SPEEDS[speedIdx] * rateScale;
+    if (yearAnim.playState === 'finished') return;
+    if (paused || done || busy || (s.awaiting && pending === null)) yearAnim.pause();
+    else yearAnim.play();
+  }
+  function showAge(age: number, bump: boolean) {
+    const idx = STAGES.findIndex((st) => age <= st.ageMax);
+    ageSpan.textContent = UI.age(age);
+    stageSpan.textContent = ` · ${STAGES[idx < 0 ? STAGES.length - 1 : idx].name}`;
+    lifeBar.setAttribute('aria-label', UI.age(age));
+    if (!bump) return;
+    ageSpan.classList.remove('bump');
+    void ageSpan.offsetWidth;
+    ageSpan.classList.add('bump');
+  }
+  /** 한 해가 다 찼다: 기다리는 글이 있으면 다음 해로 넘어가고, 그 해에 닿으면 글을 내놓는다 */
+  function yearDone() {
+    if (pending === null || shownAge >= s.age) return; // 올해 일이 아직 남았다: 꽉 찬 채로 기다린다
+    showAge(++shownAge, true);
+    startYear();
+    if (shownAge >= s.age) {
+      const r = pending;
+      pending = null;
+      after(r);
+    }
+  }
+  /** 사건 없는 해를 건너뛰지 않는다: 나이가 올랐으면 그만큼의 해를 다 보낸 뒤에 after() */
+  function afterYears(r: StepResult) {
+    if (s.age <= shownAge || !yearAnim) return after(r);
+    clearTimeout(timer);
+    pending = r;
+    if (yearAnim.playState === 'finished') yearDone();
+    else syncYear();
+  }
+  /** 올해 남은 글을 미리 읽어 본다(복사본으로, 실제 상태는 건드리지 않는다): 다 읽는 데 걸릴 시간에 맞춰 막대가 꽉 차게 */
+  function planYear(firstDelay: number) {
+    if (!yearAnim || !fullYear || pending !== null || yearAnim.playState === 'finished') return;
+    let need = firstDelay * SPEEDS[speedIdx]; // 1배속 기준 ms
+    const c = structuredClone(s);
+    let read = c.log.length;
+    for (let i = 0; i < 60; i++) {
+      const r = step(c);
+      if (c.age !== s.age || r === 'ending') break;
+      if (r === 'choice') { need += BASE_DELAY; break; } // 고른 뒤에도 올해 글이 이어질 수 있다: 한 번 읽을 만큼 여유
+      need += BASE_DELAY + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * PER_CHAR;
+      read = c.log.length;
+    }
+    const left = (1 - (Number(yearAnim.effect?.getComputedTiming().progress) || 0)) * YEAR_MS;
+    rateScale = need > left ? left / need : 1;
+    syncYear();
+  }
+  function tickAge() {
+    clearTimeout(ageTimer);
+    ageTimer = 0;
+    if (shownAge > s.age) shownAge = s.age;
+    if (shownAge >= s.age) return showAge(shownAge, false);
+    const gap = s.age - shownAge;
+    showAge(++shownAge, true);
+    const quick = gap > 12 ? 70 : 140;
+    startYear(gap > 1 ? quick : YEAR_MS);
+    if (gap > 1) ageTimer = window.setTimeout(tickAge, quick);
+  }
+
   function renderIdent() {
     ident.innerHTML = '';
     ident.append(
       el('span', 'reg num', registryNo(s.seed)),
       el('span', s.flags.includes('name_erased') ? 'name erased' : 'name', s.name),
-      el('span', 'sub', `${UI.age(s.age)} · ${STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name} · ${rankName(s)}`),
     );
+    const sub = el('span', 'sub');
+    sub.append(ageSpan, stageSpan, ` · ${rankName(s)}`);
+    ident.append(sub);
+    if (!yearAnim) startYear();
+    if (!ageTimer && pending === null) tickAge(); // 세는 중이거나 해가 지나기를 기다리는 중이면 그대로 둔다
+    syncYear();
   }
 
   function bar(value: number, cls = 'bar') {
@@ -494,6 +633,8 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     setMood(!s.ending && (seal || doom) ? 'crisis' : 'calm');
     const groups = group(s.log);
     const curIdx = lastEpisode(groups);
+    pickTip(groups[curIdx]?.start ?? -1);
+    top.classList.toggle('no-traits', firstLife && !tipsSeen.has('trait'));
     renderCurrent(groups[curIdx]);
     renderLedger(groups.filter((_, i) => i !== curIdx));
     renderDialog(groups[curIdx]);
@@ -505,13 +646,15 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   // ── 진행
   function schedule() {
     clearTimeout(timer);
-    if (paused || done) return;
+    syncYear();
+    if (paused || done || pending !== null) return; // 해가 지나기를 기다리는 중이면 그 해들이 끝날 때 after()가 이어 간다
     // 마지막 한 줄이 아니라, 지난번 이후 새로 나온 글 전체를 읽을 시간을 준다
     // (선택 직후 결과 문단 + 대사 + 변화가 한꺼번에 나오므로)
     const chars = s.log.slice(readUpTo).reduce((a, e) => a + e.text.length, 0);
     readUpTo = s.log.length;
     const delay = (BASE_DELAY + chars * PER_CHAR) / SPEEDS[speedIdx];
     timer = window.setTimeout(advance, delay);
+    planYear(delay);
   }
 
   function scheduleAutoDecide() {
@@ -536,6 +679,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   function play(queue: SpectacleOpts[], then: () => void) {
     const next = queue.shift();
     busy = !!next;
+    syncYear();
     if (!next) return then();
     // 자동 결정 중에는 연출도 잠시 보여 준 뒤 스스로 넘어간다
     const autoMs = settings.autoDecide ? AUTO_SPECTACLE_MS : undefined;
@@ -566,14 +710,20 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
 
   function advance() {
-    after(step(s));
+    afterYears(step(s));
   }
 
   /** 다음 선택까지: 선택지(또는 결말)가 나올 때까지 한 번에 넘긴다. 사이에 쌓인 징조 연출은 after()가 차례로 띄운다 */
   function skipToChoice() {
-    if (busy || done || s.awaiting) return;
+    if (busy || done) return;
     clearTimeout(timer);
-    let r = step(s);
+    let r: StepResult;
+    if (pending !== null) { // 해가 지나기를 기다리던 글부터 꺼낸다
+      r = pending;
+      pending = null;
+      if (r !== 'continue') return after(r);
+    } else if (s.awaiting) return;
+    r = step(s);
     for (let i = 0; r === 'continue' && i < 500; i++) r = step(s);
     readUpTo = s.log.length;
     after(r);

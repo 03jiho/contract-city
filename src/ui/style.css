@@ -103,6 +103,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ident .name { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; }
 .name.erased { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--seal); }
 .ident .sub { font-size: 0.8rem; color: var(--dim); }
+.lifebar { grid-column: 1 / -1; position: relative; height: 5px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.yb-fill { position: absolute; inset: 0; background: var(--seal-ink); transform-origin: left; transform: scaleX(1); border-radius: inherit; }
+.age-tick { display: inline-block; }
+.age-tick.bump { animation: age-bump 0.3s ease-out; }
+@keyframes age-bump { 0% { color: var(--seal-ink); transform: translateY(-2px); } 100% { color: inherit; transform: none; } }
+.no-motion .age-tick.bump { animation: none; }
 .mini { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
 .mini li { display: grid; gap: 0.25rem; }
 .mini .mh { display: flex; justify-content: space-between; gap: 0.3rem; font-size: 0.7rem; }
@@ -1431,3 +1437,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 선택지의 성향·관계 화살표: 이야기를 먼저 읽도록 흐리게 깔고, 가리키거나 고를 때 또렷해진다 (위험·혈서 표시는 그대로) */
 .opt .fx.up, .opt .fx.down, .opt .fx.rel { opacity: 0.38; transition: opacity 0.2s; }
 .opt:hover .fx, .opt:focus-visible .fx { opacity: 1; }
+
+.topbar.no-traits .mini { display: none; }
+/* 처음 보는 것: 장치가 처음 나올 때 한 줄 안내 */
+.tip { margin: 0.9rem 0 0; padding: 0.55rem 0.75rem; border-left: 2px solid var(--voice); background: color-mix(in srgb, var(--voice) 8%, transparent); font-size: 0.85rem; line-height: 1.6; color: var(--ink); }
+.tip-label { display: block; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--voice); margin-bottom: 0.15rem; }
+.cd-panel .tip { margin: 0 0 0.8rem; }
+.intro-panel.brief .intro-more { margin-top: 1rem; font-size: 0.82rem; color: var(--dim); }

@@ -141,13 +141,18 @@ export function showLoading(root: HTMLElement, done: () => void) {
 }
 
 // ── 이 도시의 이야기와 규칙 ───────────────────────────────────
-export function showIntro(onClose: () => void) {
+/** brief: 처음 들어온 사람에게는 이야기 한 문단만. 규칙은 살면서 '처음 보는 것'으로 하나씩 알려 준다 */
+export function showIntro(onClose: () => void, brief = false) {
   const overlay = el('div', 'intro-overlay');
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', UI.introTitle);
-  const panel = el('div', 'intro-panel frame');
+  const panel = el('div', brief ? 'intro-panel frame brief' : 'intro-panel frame');
   panel.append(el('p', 'intro-label', UI.introLabel), el('h2', 'intro-title', UI.introTitle));
-  for (const p of UI.introStory) panel.append(el('p', 'intro-text', p));
+  for (const p of brief ? UI.introStory.slice(0, 1) : UI.introStory) panel.append(el('p', 'intro-text', p));
+  if (brief) {
+    panel.append(el('p', 'intro-text', UI.introStory[1].split('. ').slice(-1)[0]), el('p', 'intro-more', UI.introMore));
+    return finishIntro(overlay, panel, onClose);
+  }
   const facts = el('dl', 'intro-facts');
   for (const [n, label] of UI.introFacts) {
     const d = el('div');
@@ -165,6 +170,10 @@ export function showIntro(onClose: () => void) {
   const notes = el('ul', 'intro-notes');
   for (const n of UI.introNotes) notes.append(el('li', '', n));
   panel.append(notes);
+  finishIntro(overlay, panel, onClose);
+}
+
+function finishIntro(overlay: HTMLElement, panel: HTMLElement, onClose: () => void) {
   const enter = el('button', 'btn primary big intro-enter', UI.introEnter);
   const close = () => {
     overlay.remove();
@@ -233,7 +242,7 @@ export function showTitle(root: HTMLElement, data: SaveData, actions: TitleActio
   if (!data.settings.introSeen) {
     data.settings.introSeen = true;
     save(data);
-    showIntro(() => {});
+    showIntro(() => {}, true);
   }
 }
 

@@ -28,6 +28,7 @@ function beginBirth(inherit?: NonNullable<Parameters<typeof startBirth>[2]>['lif
     seed,
     daily,
     era,
+    first: data.history.length === 0, // 첫 생: 출생 화면을 가볍게
     life: inherit ?? { past: data.meta.lastLife, world: data.meta.world },
   });
 }
