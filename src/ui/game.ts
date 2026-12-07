@@ -572,6 +572,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     oaths.classList.add('oaths');
     const marks = oaths.querySelector('.v')!;
     for (let i = 0; i < BALANCE.lastWords; i++) marks.append(el('span', i < s.lastWords ? 'oath-mark live' : 'oath-mark spent'));
+    marks.append(el('span', 'oath-count', UI.oathsLeft(s.lastWords)));
     contract.append(oaths, kv(UI.lifespanLabel, UI.lifespanAt(lifespanOf(s))));
     if (s.treasure) contract.append(kv(UI.treasureLabel, TREASURES[s.treasure] + (s.flags.includes('treasure_lost') ? ` (${UI.taken})` : '')));
     contract.append(el('p', 'note', c.nature + '.'));
@@ -583,7 +584,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const abandoned = s.flags.includes('abandoned');
     rel.classList.add('relation', `bond-${bond}`);
     const relHead = el('div', 'rel-head');
-    relHead.append(el('span', 'rel-stage', abandoned ? UI.abandonedShort : BOND_NAMES[bond]), el('span', 'rel-kind', c.name));
+    const stage = el('span', 'rel-stage');
+    stage.append(el('small', 'rel-k', UI.bondLabel), abandoned ? UI.abandonedShort : BOND_NAMES[bond]);
+    relHead.append(stage, el('span', 'rel-kind', c.name));
     rel.append(relHead, el('p', 'rel-desc', abandoned ? UI.relAbandoned : c.relation[bond]));
     const meter = (label: string, track: HTMLElement, value: number) => {
       const row = el('div', 'rel-meter');
@@ -607,6 +610,10 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     const sides = el('div', 'rel-sides');
     sides.append(el('span', '', UI.sideIt), el('span', 'lean', UI.domLean(s.dominance)), el('span', '', UI.sideYou));
     rel.append(meter(UI.affinity, aTrack, s.affinity), meter(UI.dominance, dTrack, s.dominance), sides);
+    // 다음 관계 단계: 친밀 눈금이 무엇인지 처음 보는 사람도 알 수 있게
+    const [t1, t2, t3] = BALANCE.bondThresholds;
+    const next = s.affinity < t1 ? UI.bondNext(t1, BOND_NAMES.companion) : s.affinity < t2 ? UI.bondNext(t2, BOND_NAMES.accomplice) : s.affinity < t3 ? UI.bondNext(t3, `${BOND_NAMES.master} 또는 ${BOND_NAMES.mastered}`) : '';
+    if (next && !abandoned) rel.append(el('p', 'rel-next', next));
 
     const titles = card(UI.titles);
     const stamps = el('div', 'stamps');

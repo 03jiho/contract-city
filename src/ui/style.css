@@ -611,6 +611,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bond-master .rel-stage { color: #d7b06a; }
 .bond-mastered .rel-stage, .bond-accomplice .rel-stage { color: var(--seal-ink); }
 .rel-kind { font-size: 0.74rem; color: var(--faint); }
+.rel-k { margin-right: 0.45rem; font-family: var(--sans); font-size: 0.7rem; font-weight: 400; color: var(--faint); }
+.rel-next { margin: 0.35rem 0 0; padding-left: 3.2rem; font-size: 0.7rem; color: var(--dim); }
+.oath-count { margin-left: 0.3rem; font-size: 0.72rem; color: var(--dim); }
 .rel-desc { margin: 0.35rem 0 0.8rem; font-family: var(--serif); font-size: 0.86rem; line-height: 1.7; color: #c9c0b3; }
 .rel-meter { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: center; gap: 0.6rem; margin: 0.45rem 0; font-size: 0.8rem; }
 .rel-meter .k { color: var(--dim); }
