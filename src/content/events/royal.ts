@@ -170,7 +170,7 @@ export const royal: EventDef[] = [
     when: { ageMin: 16 },
     text:
       '국왕이 사냥을 나간 밤, {name:은} 집무실 서랍을 열었다. 아버지가 손바닥으로 덮던 그 장부였다. 첫 장은 하이델력 원년이었다.\n\n' +
-      '해마다 이름이 하나씩 적혀 있었다. 천 년 동안, 한 해도 빠짐없이. 이름 옆에는 같은 글씨로 같은 말이 적혀 있었다. "드림." 맨 마지막 줄에 {friend:의} 이름이 있었다. 그리고 그 아래에 빈칸이 하나 더, 이미 그어져 있었다.',
+      '해마다 이름이 하나씩 적혀 있었다. 천 년 동안, 한 해도 빠짐없이. 이름 옆에는 같은 글씨로 같은 말이 적혀 있었다. "바침." 맨 마지막 줄에 {friend:의} 이름이 있었다. 그리고 그 아래에 빈칸이 하나 더, 이미 그어져 있었다.',
     choices: [
       { text: '빈칸을 오래 들여다본다', effects: { traits: { suspicion: 5, cold: 2 }, flags: ['ry_ledger'] }, result: '빈칸 맨 아래에 아주 작게, 아버지의 글씨가 아닌 글씨로 적혀 있었다. "다음 왕이 채울 것."' },
       { text: '{friend:의} 이름을 손끝으로 쓸어 본다', effects: { traits: { compassion: 5 }, flags: ['ry_ledger'] }, result: '종이가 따뜻했다. 마치 아직 누가 그 아래에 살아 있는 것처럼.' },
@@ -248,7 +248,7 @@ export const royal: EventDef[] = [
     stage: 'youth',
     when: { flags: ['ry_mirror'], ageMin: 15 },
     weight: 15,
-    text: '거울 앞에서 {name:은} 자기 그림자를 보았다. 하나는 {contractor}의 것이었다. 다른 하나는 거울의 방 초상화 속 왕들의 것과 같은 모양으로, 우물 쪽으로 기울어 있었다. 둘째인 줄 알았던 그림자가, 사실은 셋째였다.',
+    text: '거울 앞에서 {name:은} 자기 그림자를 보았다. 하나는 {contractor}의 것이었다. 그런데 그 밑에 그림자가 하나 더 겹쳐 있었다. 거울의 방 초상화 속 왕들의 것과 같은 모양으로, 우물 쪽으로 기운 그림자. {name}의 그림자는 둘이 아니라 셋이었다.',
     choices: [
       { text: '{contractor:에게} 묻는다', effects: { traits: { suspicion: 4 }, affinity: 4 }, result: '{contractor:이} 오래 침묵하다 말했다. "나는 네 것이다. 그것은 이 핏줄의 것이다. 나보다 먼저 와 있었다."' },
       { text: '등불을 끄고 잠든다', effects: { traits: { cold: 3 } }, result: '어둠 속에서도 무언가 아래로 기울어 있는 느낌은 사라지지 않았다.' },
@@ -456,10 +456,10 @@ export const royal: EventDef[] = [
     stage: 'youngAdult',
     when: { flags: ['ry_crowned'], ageMin: 26 },
     weight: 20,
-    text: '궁정 화가가 왕의 초상을 그렸다. 완성된 그림에는 그림자가 둘이었다. {contractor}의 그림자는 없었다. 대신 우물 쪽으로 기운 그림자가 두 개였다. 화가는 그린 기억이 없다고 맹세했다.',
+    text: '궁정 화가가 왕의 초상을 그렸다. 완성된 그림 속 왕의 발밑에는 그림자가 둘이었다. 하나는 왕 자신의 것. 다른 하나는 {contractor}의 것이 아니라, 우물 쪽으로 기운 그 그림자였다. 화가는 그린 기억이 없다고 맹세했다.',
     choices: [
       { text: '거울의 방에 건다', effects: { traits: { devotion: 3, cold: 3 } }, result: '천 년의 왕들 옆에 {name:의} 초상이 걸렸다. 모든 그림자가 같은 쪽으로 기울어 있었다. 마치 줄을 선 것처럼.' },
-      { text: '불태운다', effects: { traits: { impulse: 4, suspicion: 3 }, dominance: 4 }, result: '그림은 타지 않았다. 재가 되어야 할 캔버스에서 그림자 두 개만 남아, 벽을 타고 아래로 흘러내렸다.' },
+      { text: '불태운다', effects: { traits: { impulse: 4, suspicion: 3 }, dominance: 4 }, result: '그림은 타지 않았다. 재가 되어야 할 캔버스에서 기운 그림자만 남아, 벽을 타고 아래로 흘러내렸다.' },
     ],
   },
   {

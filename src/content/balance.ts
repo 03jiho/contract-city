@@ -27,7 +27,7 @@ export const BALANCE = {
   // 친화도·관계
   startAffinity: 15,
   affinityK: 0.6, // 성향 변화량 × 선호 가중치 × K
-  bondThresholds: [30, 60, 85] as [number, number, number], // 동반자 / 공범 / 지배·피지배
+  bondThresholds: [30, 60, 85] as [number, number, number], // 동행 / 한몸 / 군림·굴종
   voiceThreshold: 4, // 한 번에 친화도가 이만큼 움직이면 계약체가 한마디 할 수 있다
   voiceChance: 0.6,
 

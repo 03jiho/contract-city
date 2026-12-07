@@ -641,7 +641,7 @@ export const promises: EventDef[] = [
     forced: true,
     when: { ageMin: 15, ...LOW, kind: ['godRemnant'], notFlags: ['god_vow', 'god_miracle'] },
     text:
-      '무너진 신전의 제단 위에서 {contractor:이} 빛났다. "그릇을 보여 주마. 대신 무릎을 꿇어라. 앞으로 네가 고를 길 하나를 내게 맡겨라."\n\n' +
+      '무너진 신전의 제단 위에서 {contractor:이} 빛났다. "감정판이 너를 더 큰 그릇으로 읽게 해 주마. 대신 무릎을 꿇어라. 앞으로 네가 고를 길 하나를 내게 맡겨라."\n\n' +
       '"아니면 저들 앞에서 기적을 보여 주어라. 신은 보는 눈이 많을수록 커진다."',
     choices: [
       {

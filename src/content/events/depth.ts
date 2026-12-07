@@ -120,7 +120,7 @@ export const depth: EventDef[] = [
   ...purpose(
     'ledger',
     [
-      '{contractor}의 장부에 {name:이} 모르는 줄이 하나 있었다. 날짜가 {name}이 태어나기 백 년 전이었다.',
+      '{contractor}의 장부에 {name:이} 모르는 줄이 하나 있었다. 날짜가 {name:이} 태어나기 백 년 전이었다.',
       '계약소 서고에서 증조부의 이름을 찾았다. 이름 옆에 "미납"이라는 붉은 글씨가 있었다. 그 아래 할아버지, 아버지, 그리고 빈칸 하나.',
       '{contractor:은} 매년 같은 날 저울에 아무것도 올리지 않고 눈금을 읽었다. 눈금은 해마다 조금씩 가벼워졌다.',
     ],
@@ -141,10 +141,10 @@ export const depth: EventDef[] = [
       '{name:이} 흥얼거리면 {contractor}의 숨소리가 느려졌다. 노래를 멈추면 땅 밑에서 무언가 뒤척였다. 어머니가 불러 주던 자장가였다.',
     ],
     {
-      text: '{contractor:이} 눈을 떴다. 이번에는 오래 깨어 있었다. 그것이 낮게 울었고, {name:은} 그 울음을 알아들었다. 하이델은 그것의 등 위에 지어졌다. 그것이 잠든 동안만 도시가 서 있다. {name:과} 계약한 이유는 단 하나, 자장가를 부를 사람이 필요해서였다.\n\n그런데 이제 그것이 일어나고 싶어 했다. 한 번만, 하늘을 보고 싶다고.',
+      text: '{contractor:이} 눈을 떴다. 이번에는 오래 깨어 있었다. 그것이 낮게 울었고, {name:은} 그 울음을 알아들었다. 비유가 아니었다. 하이델은 정말로 그것의 등 위에 지어졌다. 사람들이 땅이라고 믿는 것은 그것의 등껍질이었고, 그것이 잠든 동안만 도시가 서 있을 수 있었다. {name:과} 계약한 이유는 단 하나, 자장가를 부를 사람이 필요해서였다.\n\n그런데 이제 그것이 일어나고 싶어 했다. 한 번만, 하늘을 보고 싶다고.',
       choices: [
         { text: '노래로 다시 재운다', hint: HINT, effects: { traits: { devotion: 6, compassion: 3 }, affinity: 6, dominance: 6, flags: ['pur_kept'] }, result: '{name:은} 밤새 노래했다. 목이 쉬고 새벽이 올 때까지. 그것은 아쉬운 듯 눈을 감았다. 도시는 아무것도 모른 채 아침을 맞았다.' },
-        { text: '하늘을 보여 준다. 하룻밤만', effects: { traits: { impulse: 6, compassion: 4 }, affinity: 14, toll: 12, flags: ['pur_gave'] }, result: '그날 밤 하이델 남쪽 담장 세 개가 무너졌다. 그것은 별을 오래 올려다보았다. 새벽이 오기 전 스스로 돌아와 누웠다. 다시는 깨지 않겠다는 듯이.' },
+        { text: '하늘을 보여 준다. 하룻밤만', effects: { traits: { impulse: 6, compassion: 4 }, affinity: 14, toll: 12, flags: ['pur_gave'] }, result: '그것은 등 위의 도시가 쏟아지지 않도록, 몸은 그대로 둔 채 아주 천천히 고개만 들었다. 그래도 땅이 기울어 하이델 남쪽 담장 세 개가 무너졌다. 그것은 별을 오래 올려다보았다. 새벽이 오기 전 스스로 돌아와 누웠다. 다시는 깨지 않겠다는 듯이.' },
         { text: '함께 잠들겠다고 한다', effects: { traits: { devotion: 8 }, affinity: 10, dominance: -8, flags: ['pur_shared'] }, result: '그날부터 {name:은} 하루의 절반을 잤다. 꿈속에서 둘은 하늘을 걸었다. 깨어 있는 사람들은 그 생을 반쯤 잃었다고 했다. {name:은} 반을 얻었다고 했다.' },
       ],
     },
@@ -251,11 +251,14 @@ export const depth: EventDef[] = [
     id: 'end_friend',
     stage: 'elder',
     forced: true,
-    when: { flags: ['met_friend'], notFlags: ['informer'], ageMin: 62 },
+    when: { flags: ['met_friend'], notFlags: ['informer', 'friend_gone'], ageMin: 62 },
     text: '{friend:과} 둘이 어릴 적 골목 끝 계단에 다시 앉았다. 둘 다 무릎이 아팠다. {friend:이} 물었다. "우리 처음 만났을 때 기억나? 네 그림자가 둘인 거 보고도 내가 도망 안 갔잖아."',
     choices: [
       { text: '"그래서 평생 고마웠어."', hint: HINT, effects: { traits: { devotion: 5, compassion: 3 } }, result: '{friend:은} 대답 대신 어깨를 기대 왔다. 해가 질 때까지. 어릴 때처럼. {contractor:은} 그날도 그 둘을 오래 지켜보았다.' },
-      { text: '비밀 암호를 말해 본다', effects: { traits: { devotion: 4 }, regain: '친구와의 비밀 암호' }, result: '반쯤 틀렸다. {friend:이} 나머지 반을 채웠다. 두 노인은 골목이 떠나가라 웃었다.' },
+      { text: '{friend:이} 계단을 툭툭 치는 곳을 내려다본다', when: { flags: ['friend_promise', 'summer_traded'] }, effects: { traits: { devotion: 4, compassion: 4 } }, result: '아래에서 일곱 번째 칸이었다. "여기가 우리 약속한 자리잖아." {name:은} 기억나지 않았다. 그 여름은 오래전 {friend}의 어머니 얼굴과 바꿔 버렸으니까. {friend:은} {name}의 얼굴을 보고 알아챘다. 그리고 아무것도 묻지 않고, 그 여름 이야기를 처음부터 들려주었다.' },
+      { text: '"약속 지켰네. 이 계단에서 다시 만나자던 거."', when: { flags: ['friend_promise'], notFlags: ['summer_traded'] }, effects: { traits: { devotion: 5 } }, result: '{friend:은} 한참 웃다가 눈가를 훔쳤다. "너 그거 기억하고 있었구나. 나만 기억하는 줄 알았어." 둘은 열두 살 그 여름처럼 새끼손가락을 걸었다. 이번에는 다음 약속을 정하지 않았다.' },
+      { text: '{friend}의 어머니 이야기를 들려준다', when: { flags: ['friend_trust'] }, effects: { traits: { compassion: 5 } }, result: '오래전 그 밤 {friend:이} 들려준 이야기를, {name:은} 한 줄도 빼놓지 않고 다시 들려주었다. {friend:은} 눈을 감고 들었다. "맞아. 우리 엄마, 그런 사람이었어."' },
+      { text: '어릴 적 잃어버린 비밀 암호를 말해 본다', when: { treasure: ['friend'] }, effects: { traits: { devotion: 4 }, regain: '친구와의 비밀 암호' }, result: '반쯤 틀렸다. {friend:이} 나머지 반을 채웠다. 두 노인은 골목이 떠나가라 웃었다.' },
     ],
   },
   {

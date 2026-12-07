@@ -34,7 +34,7 @@ export const toll: EventDef[] = [
     stage: ['youth', 'youngAdult', 'midlife'],
     when: { tollMin: 34, tollMax: 49, notFlags: ['treasure_lost', 'treasure_guarded'] },
     weight: 26,
-    text: '꿈속에서 {contractor:의} 장부를 보았다. 붉은 선이 한 줄 그어져 있었고, 그 옆에 {treasure:이} 적혀 있었다. 잉크가 거의 그 선에 닿아 있었다.\n\n깨어났을 때 베개가 젖어 있었다.',
+    text: '꿈속에서 {contractor:의} 장부를 보았다. 붉은 선이 한 줄 그어져 있었고, 그 옆에 {treasure:이} 적혀 있었다. 그동안 치른 대가를 적은 잉크가 거의 그 선에 닿아 있었다.\n\n깨어났을 때 베개가 젖어 있었다.',
     choices: [
       { text: '다른 것을 먼저 내주고 시간을 번다', effects: { traits: { cold: 4, devotion: 3 }, toll: -6, lose: '젊은 날의 얼굴 몇 개' }, result: '"좋다. 이자는 나중에 받지." 젊은 날 함께 웃던 얼굴 몇이 기억에서 지워졌다. 붉은 선은 조금 멀어졌다.' },
       { text: '{treasure:과} 남은 날을 함께 보낸다', hint: HINT, effects: { traits: { compassion: 5, devotion: 3, ambition: -3 }, affinity: 4 }, result: '빼앗길 것을 알고 나니, 하루하루가 이상하게 선명했다. {name:은} 그것을 끝까지 눈에 담아 두기로 했다.' },
@@ -58,7 +58,7 @@ export const toll: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { tollMin: 72, tollMax: 92 },
     weight: 24,
-    text: '{contractor:이} 먼저 흥정을 걸어 왔다. 처음 있는 일이었다. "장부가 얼마 남지 않았다. 원한다면 다른 것으로 갚아도 좋다. 네 이름 뒤에 붙은 것들, 아니면 네가 아직 기억하는 것들로."',
+    text: '{contractor:이} 먼저 흥정을 걸어 왔다. 처음 있는 일이었다. "장부가 얼마 남지 않았다. 원한다면 다른 것으로 갚아도 좋다. 네 신분이나, 네가 아직 기억하는 것들로."',
     choices: [
       { text: '신분으로 갚는다', effects: { traits: { ambition: -5, devotion: 2 }, rank: -2, toll: -12 }, result: '다음 날 {family}의 장부에서 {name}의 자리가 지워졌다. 계단 두 칸을 내려갔다. 장부의 잉크는 한참 물러났다.' },
       { text: '기억으로 갚는다', effects: { traits: { cold: 4 }, toll: -10, lose: '어린 시절 전부' }, result: '어린 시절이 통째로 사라졌다. 어디서 태어났는지는 알았지만, 그곳의 냄새는 몰랐다. {contractor:은} 만족스러워했다.' },

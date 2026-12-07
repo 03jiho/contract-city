@@ -25,7 +25,7 @@ export const hidden: EventDef[] = [
     stage: [],
     text:
       '균열은 하루에 한 뼘씩 넓어졌다. 계약소는 문을 닫았고, 회랑은 계단을 끊었다. 사람들은 우물 쪽을 보지 않으려 애썼다.\n\n' +
-      '{contractor:이} 속삭였다. "봉인을 다시 닫을 방법은 둘뿐이다. 거역할 수 없는 말이거나, 그 말을 쓸 사람의 전부거나."',
+      '{contractor:이} 속삭였다. "봉인을 다시 닫을 방법은 둘뿐이다. 혈서로 명령하거나, 누군가 제 몸을 봉인으로 바치거나."',
     choices: [
       {
         text: '명령한다. "봉인으로 돌아가라."',
@@ -33,7 +33,7 @@ export const hidden: EventDef[] = [
         result: '혈서가 우물 바닥까지 닿았다. 균열이 신음하며 닫혔다. 아침이 오자 하늘은 다시 잿빛이었다. 아무도 무슨 일이 있었는지 몰랐다.',
         lastWord: {
           twisted: { flags: ['crisis_over', 'sealed_by_oath'], lose: '{contractor}의 목소리', toll: 10 },
-          twistedResult: '균열은 닫혔다. {contractor}를 함께 끌고 들어가는 방식으로. 그림자는 아직 둘이었지만, 그것은 더는 말하지 않았다.',
+          twistedResult: '균열은 닫혔다. {contractor:을} 함께 끌고 들어가는 방식으로. 그림자는 아직 둘이었지만, 그것은 더는 말하지 않았다.',
         },
       },
       {

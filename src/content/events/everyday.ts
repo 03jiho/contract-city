@@ -69,7 +69,7 @@ export const everyday: EventDef[] = [
     stage: ['youth', 'youngAdult', 'midlife'],
     when: { kind: ['mirror'] },
     weight: 16,
-    text: '빚쟁이가 문을 두드렸다. 갚을 돈은 없었다. {contractor:이} 속삭였다. "옆집 사람 얼굴 빌려줄까? 저 사람은 그 얼굴한테는 빚이 없잖아."',
+    text: '빚쟁이가 문을 두드렸다. 갚을 돈은 없었다. {contractor:이} 속삭였다. "옆집 사람 얼굴로 나가 볼까? 빚쟁이가 찾는 건 네 얼굴이지, 그 얼굴이 아니잖아."',
     choices: [
       { text: '옆집 사람 얼굴로 문을 연다', effects: { traits: { suspicion: 4, cold: 3 }, affinity: 6 }, result: '빚쟁이는 머리를 긁적이며 돌아갔다. 그날 밤 옆집 사람이 길에서 영문도 모른 채 멱살을 잡혔다는 소문이 돌았다.' },
       { text: '내 얼굴로 나가서 사정한다', hint: HINT, effects: { traits: { devotion: 3, suspicion: -2 }, affinity: -4 }, result: '빚쟁이는 한 달을 더 주었다. 도플갱어는 {name}의 정직한 얼굴을 흉내 내며 하루 종일 놀렸다.' },

@@ -5,7 +5,7 @@
 // 아홉 비밀을 모두 보면 업적 '아홉 개의 비밀'.
 import type { EventDef } from '../../engine/types';
 
-// 개인의 비밀: 공범 이상으로 깊어진 관계에서만
+// 개인의 비밀: 한몸 이상으로 깊어진 관계에서만
 const HINT = '이 선택은 마음에 흔적을 남긴다';
 const DEEP = [{ bond: ['accomplice', 'master', 'mastered'] as ('accomplice' | 'master' | 'mastered')[] }];
 
@@ -18,7 +18,7 @@ export const secrets: EventDef[] = [
     stage: ['youngAdult', 'midlife'],
     when: { kind: ['demon'], tierMin: { ambition: 3 }, affinityMin: 60 },
     weight: 20,
-    text: '장부 맨 뒷장에 처음 보는 글씨가 생겼다. 누렇게 바랜 종이, 지금은 아무도 쓰지 않는 옛 글자. 서명란에는 이름 대신 손톱자국 하나가 찍혀 있었다.\n\n{contractor:은} 그 장을 보고 아주 오래 아무 말도 하지 않았다.',
+    text: '{contractor:의} 장부 맨 뒷장에 처음 보는 글씨가 생겼다. 누렇게 바랜 종이, 지금은 아무도 쓰지 않는 옛 글자. 서명란에는 이름 대신 손톱자국 하나가 찍혀 있었다.\n\n{contractor:은} 그 장을 보고 아주 오래 아무 말도 하지 않았다.',
     choices: [
       { text: '그 장이 무엇인지 묻는다', effects: { traits: { suspicion: 3 }, affinity: 4, flags: ['demon_omen'] }, result: '"내가 처음 맺은 계약이다. 천 년 동안 닫혀 있던 장이, 왜 지금 네 장부에 나타났는지는 나도 모르겠군." 그것은 웃지 않았다.' },
       { text: '모른 척 장부를 덮는다', effects: { traits: { cold: 3 }, flags: ['demon_omen'] }, result: '덮어도 소용없었다. 다음 날 아침, 그 장은 장부 맨 앞에 와 있었다.' },
@@ -178,7 +178,7 @@ export const secrets: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { kind: ['ledger'], ageMin: 40, any: DEEP },
     weight: 30,
-    text: '아누비스가 장부를 넘기다 멈췄다. "…오기(誤記)다." 처음 듣는 당황한 목소리였다.\n\n장부에서 {name}의 이름과 다른 사람의 이름이 뒤바뀌어 적혀 있었다. 그 사람은 우물에 사는 늙은 짐꾼이었다. 장부대로라면 그는 {name}의 남은 날을, {name:은} 그의 남은 날을 살게 되어 있었다.',
+    text: '아누비스가 장부를 넘기다 멈췄다. "…오기(誤記)다." 처음 듣는 당황한 목소리였다.\n\n장부에서 {name}의 이름과 우물에 사는 늙은 짐꾼의 이름이 뒤바뀌어 적혀 있었다. 이대로 두면 {name:이} 치를 대가는 짐꾼이, 짐꾼이 치를 대가는 {name:이} 치르게 된다. 날이 얼마 남지 않은 노인의 대가는 아주 가벼웠다.',
     choices: [
       { text: '장부를 바로잡는다', hint: HINT, effects: { traits: { devotion: 5, compassion: 3 }, affinity: 10, flags: ['secret_ledger'] }, result: '"정확하군." 아누비스가 처음으로 {name}에게 고개를 숙였다. 그 주에 늙은 짐꾼은 조용히 세상을 떴다. 장례식에 간 사람은 {name} 하나뿐이었다.' },
       { text: '그대로 둔다', effects: { traits: { cold: 6, ambition: 3 }, affinity: -5, toll: -12, flags: ['secret_ledger'] }, result: '{name}의 장부가 조금 가벼워졌다. 우물의 늙은 짐꾼은 이유도 모른 채 하루가 다르게 쇠약해졌다. 아누비스는 그 줄을 오래 쳐다보았다. "…기록은 기록이다."' },

@@ -195,7 +195,7 @@ export const lives: EventDef[] = [
     choices: [
       { text: '경주에 나간다', when: { gradeMin: 4 }, effects: { traits: { ambition: 5, impulse: 3 }, toll: 4 }, result: '{contractor:은} 상대의 그림자를 찢어 놓았다. 진 쪽의 아이가 그날 밤 무엇을 잃었는지는 아무도 말하지 않았다. 가문은 기뻐했다.' },
       { text: '경주에 나간다', when: { gradeMax: 3 }, effects: { traits: { ambition: 3, impulse: 3 }, toll: 10, rank: -1, flags: ['gilded_shamed'] }, result: '{contractor:은} 세 걸음도 버티지 못하고 흩어졌다. 등급표대로였다. 진 쪽의 대가는 {name:이} 치렀고, 가문 어른은 연회가 끝날 때까지 {name:을} 쳐다보지 않았다.' },
-      { text: '경주 전날 밤, 상대 가문의 하인을 매수해 약점을 캐낸다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { suspicion: 5, cold: 4 }, toll: 6, flags: ['won_by_wit'] }, result: '상대의 계약체는 종소리를 싫어했다. 경주가 시작되자 연회장 종탑이 울렸고, 그 그림자는 제풀에 흩어졌다. 등급표를 뒤집은 것은 재능이 아니라 하룻밤의 발품이었다. 그 하인이 언제까지 입을 다물지는 알 수 없었다.' },
+      { text: '경주 전날 밤, 상대 가문의 하인을 매수해 약점을 캐낸다', when: { gradeMax: 3, any: [{ tierMin: { suspicion: 2 } }, { tierMin: { ambition: 2 } }, { tierMin: { cold: 2 } }] }, effects: { traits: { suspicion: 5, cold: 4 }, toll: 6, flags: ['won_by_wit', 'bribed_servant'] }, result: '상대의 계약체는 종소리를 싫어했다. 경주가 시작되자 연회장 종탑이 울렸고, 그 그림자는 제풀에 흩어졌다. 등급표를 뒤집은 것은 재능이 아니라 하룻밤의 발품이었다. 그 하인이 언제까지 입을 다물지는 알 수 없었다.' },
       { text: '"그림자는 놀이 도구가 아닙니다."', hint: HINT, effects: { traits: { compassion: 5, devotion: -2 }, affinity: 4, flags: ['gilded_outcast'] }, result: '연회장이 조용해졌다. 그날 이후 연회 초대장이 오지 않았다. {contractor:은} 묘하게 만족스러워했다.' },
       { text: '져 주고, 진 쪽의 대가를 대신 치른다', effects: { traits: { devotion: 4, cold: 2 }, toll: 8, affinity: 3 }, result: '모두가 비웃었다. 상대 가문의 아이만은 웃지 않았다. 몇 년 뒤, 그 아이가 의회에서 {name}의 편에 섰다.' },
     ],
@@ -205,7 +205,7 @@ export const lives: EventDef[] = [
     stage: ['youngAdult', 'midlife'],
     when: { district: ['gilded'] },
     weight: 14,
-    text: '의회 표결 하루 전, 반대파 가문의 계약자 셋이 한꺼번에 "정산"되었다. 대가가 갑자기 차오른 것이다. 누군가 그들의 장부에 숫자를 더 적어 넣은 게 분명했다.\n\n다음 표결에서 반대할 이름이 적힌 명단이 {name}의 책상 위에 놓여 있었다. 맨 위에 {name}의 이름이 있었다.',
+    text: '의회 표결 하루 전, 반대파 가문의 계약자 셋이 한꺼번에 "정산"되었다. 대가가 갑자기 차오른 것이다. 누군가 그들의 장부에 숫자를 더 적어 넣은 게 분명했다.\n\n다음 차례로 정산될 이름들이 적힌 명단이 {name}의 책상 위에 놓여 있었다. 맨 위에 {name}의 이름이 있었다.',
     choices: [
       { text: '먼저 표를 돌린다', effects: { traits: { cold: 5, ambition: 4 }, rank: 1 }, result: '표결은 만장일치였다. {name}의 이름은 명단에서 지워졌다. 명단에는 다른 이름이 대신 적혔다.' },
       { text: '명단을 반대파에게 흘린다', effects: { traits: { suspicion: 5, impulse: 3 }, toll: 4, flags: ['court_spy'] }, result: '반대파는 살았다. 누가 흘렸는지 찾는 일이 시작되었다. {name:은} 그날부터 잠을 설쳤다.' },

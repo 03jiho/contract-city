@@ -30,7 +30,7 @@ export const midlife: EventDef[] = [
     weightMods: [{ when: { tierMin: { suspicion: 2 } }, x: 3 }],
     text:
       '오래된 계약소 기록을 뒤지던 {name:은} 이상한 문장 하나를 발견했다. {contractor}에 관한 기록이었다.\n\n' +
-      '지금까지 들어온 말과, 딱 한 군데가 달랐다.',
+      '지금까지 {contractor:이} 해 준 말과 딱 한 군데가 달랐다.',
     choices: [
       {
         text: '끝까지 확인한다',

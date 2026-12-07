@@ -18,7 +18,7 @@ export const special: EventDef[] = [
       {
         text: '"더 높은 곳."',
         effects: { traits: { ambition: 8 }, affinity: 6, toll: 6, lose: '첫 기억 하나' },
-        result: '다음 날, 계약소에서 {name}의 이름을 부르는 목소리가 달라져 있었다. 그리고 무엇을 처음 기억했었는지가 생각나지 않았다.',
+        result: '다음 날, 계약소 사람들이 {name}의 이름을 부르는 목소리가 공손해져 있었다. 대신 가장 오래된 기억 하나가 떠오르지 않았다.',
       },
       {
         text: '"아무것도."',
@@ -135,7 +135,7 @@ export const special: EventDef[] = [
         text: '실 한 가닥을 직접 끊어 본다',
         hint: '이 선택은 마음에 흔적을 남긴다',
         effects: { traits: { suspicion: 6, impulse: 3 }, dominance: 8, flags: ['severance_thread'] },
-        result: '실이 끊어지는 소리는 아주 작았다. {contractor:이} 처음으로 움찔했다. 사제가 속삭였다. "진짜는 정산의 날에 끊는다. 그때까지 한마디를 아껴 두어라."',
+        result: '실이 끊어지는 소리는 아주 작았다. {contractor:이} 처음으로 움찔했다. 사제가 속삭였다. "진짜는 정산의 날에 끊는다. 그때까지 혈서 한 줄을 아껴 두어라."',
       },
       {
         text: '아직은 때가 아니다',
@@ -282,7 +282,7 @@ export const special: EventDef[] = [
         result: '이름이 돌아왔다. 입 안에서 낯선 사탕처럼 굴러다녔다.',
         lastWord: {
           twisted: { flags: ['name_erased'], toll: 6, lose: '이름' },
-          twistedResult: '{contractor:은} 이름을 돌려주었다. 다만 그것은 {contractor}가 기억하는 이름, 오래전 다른 계약자의 이름이었다. {name:은} 그 이름에 대답하지 않기로 했다.',
+          twistedResult: '{contractor:은} 이름을 돌려주었다. 다만 그것은 {contractor:이} 기억하는 이름, 오래전 다른 계약자의 이름이었다. {name:은} 그 이름에 대답하지 않기로 했다.',
           byKind: {
             demon: { twistedResult: '악마는 이름을 돌려주었다. 계약서에 적힌 글자 그대로. 다만 다른 사람들은 여전히 그 글자를 읽지 못했다.' },
             wraith: { twistedResult: '망령은 이름을 돌려주었다. 그 이름을 부를 수 있는 것이 이제 망령 하나뿐이라는 것만 빼면.' },

@@ -39,7 +39,7 @@ export const kinds: EventDef[] = [
     stage: ['youngAdult', 'midlife'],
     when: { kind: ['wraith'], any: [{ flags: ['lover'] }, { flags: ['partner'] }, { flags: ['has_heir'] }] },
     weight: 26,
-    text: '그 사람 곁에 있을 때마다 방이 추워졌다. 촛불이 꺼지고, 거울에 서리가 꼈다. {contractor:이} 질투하고 있었다.',
+    text: '아끼는 사람 곁에 있을 때마다 방이 추워졌다. 촛불이 꺼지고, 거울에 서리가 꼈다. {contractor:이} 질투하고 있었다.',
     choices: [
       { text: '망령을 달랜다', effects: { traits: { devotion: 5 }, affinity: 8, dominance: -6 }, result: '"너는 나만 보면 돼." 그날 밤은 따뜻했다. 다음 날 그 사람이 {name}의 얼굴을 잠깐 알아보지 못했다.' },
       { text: '그 사람을 지키기 위해 거리를 둔다', hint: HINT, effects: { traits: { compassion: 4, devotion: -4 } }, result: '그 사람은 이유를 몰랐다. 망령은 이유를 알았고, 만족했다.' },
@@ -77,7 +77,7 @@ export const kinds: EventDef[] = [
     stage: ['midlife', 'elder'],
     when: { kind: ['spirit'] },
     weight: 22,
-    text: '"하나 더 가져가야 한다." {contractor:이} 무심하게 말했다. "무엇을 줄지는 네가 골라."',
+    text: '"감각을 하나 더 가져가야 한다." {contractor:이} 무심하게 말했다. "무엇을 줄지는 네가 골라."',
     choices: [
       { text: '미각', effects: { traits: { cold: 4 }, lose: '맛', toll: 4 }, result: '그날 이후 모든 음식이 젖은 재 맛이 났다. 먹는 일은 의무가 되었다.' },
       { text: '청각', hint: HINT, effects: { traits: { suspicion: 4 }, lose: '소리', toll: 4 }, result: '세상이 조용해졌다. 대신 {contractor}의 목소리만은 여전히 또렷했다.' },

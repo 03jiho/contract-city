@@ -71,11 +71,11 @@ export const society: EventDef[] = [
     when: { rankMax: 5 },
     weight: 16,
     text:
-      '징수관이 골목을 돌며 "그림자세"를 걷었다. 회랑의 봄 축제 비용이라고 했다.\n\n' +
-      '그림자 하나에 은화 한 닢. {name}의 그림자는 둘이었다.',
+      '징수관이 골목을 돌며 "그림자세"를 걷었다. 회랑에서 열리는 봄 축제의 비용을 골목 사람들에게 대라는 것이었다.\n\n' +
+      '세금은 그림자 하나에 은화 한 닢. 하이델 사람은 누구나 그림자가 둘이니, 한 사람이 두 닢씩 내야 했다. 골목에서는 일주일 치 밥값이었다.',
     choices: [
       { text: '두 닢을 낸다', effects: { traits: { impulse: -4 }, toll: 6 }, result: '그 주 내내 저녁은 묽은 수프였다. 회랑의 불꽃놀이는 골목에서도 잘 보였다.' },
-      { text: '그림자 하나를 숨긴다', effects: { traits: { suspicion: 5 }, flags: ['tax_evader'] }, result: '{contractor:은} 기꺼이 벽 속으로 숨었다. 징수관은 장부에 표시를 하나 남기고 지나갔다.' },
+      { text: '계약체의 그림자를 숨기고 한 닢만 낸다', effects: { traits: { suspicion: 5 }, flags: ['tax_evader'] }, result: '{contractor:은} 기꺼이 벽 속으로 숨었다. 징수관은 장부에 표시를 하나 남기고 지나갔다.' },
       { text: '징수관 앞을 막아선다', hint: HINT, effects: { traits: { impulse: 6, compassion: 3 }, flags: ['marked_by_inspectors'] }, result: '골목 사람들이 뒤에서 지켜봤다. 아무도 나서지 않았고, 아무도 잊지 않았다.' },
     ],
   },
@@ -97,7 +97,7 @@ export const society: EventDef[] = [
     when: { rankMax: 3 },
     weight: 14,
     text:
-      '이웃집이 아이의 계약체를 회랑의 귀족에게 팔기로 했다. 계약체를 떼어 내면 아이는 우물로 내려가야 한다.\n\n' +
+      '이웃집이 아이의 계약체를 회랑의 귀족에게 팔기로 했다. 계약체를 잃은 사람은 우물 밑바닥으로 내려가야 한다. 아이도 예외가 아니었다.\n\n' +
       '대신 그 집은 삼 년을 먹고살 수 있다.',
     choices: [
       { text: '거래를 막는다', hint: HINT, effects: { traits: { compassion: 6 }, toll: 4 }, result: '이웃은 {name:을} 원망했다. 아이는 계약체를 지켰고, 그해 겨울 그 집은 셋이 굶었다.' },
@@ -182,7 +182,7 @@ export const society: EventDef[] = [
     choices: [
       { text: '평화 협정을 맺는다', hint: HINT, effects: { traits: { compassion: 5, ambition: -3 }, flags: ['arven_peace'] }, result: '아르벤의 사람들은 그림자가 하나였다. 협정서에 서명하는 {name}의 그림자를, 그들은 오래 쳐다보았다.' },
       { text: '계약체의 힘으로 위협한다', effects: { traits: { ambition: 5, cold: 3 }, affinity: 4, flags: ['arven_hostile'] }, result: '아르벤의 장로는 겁먹지 않았다. "당신은 그것을 부리는 게 아니라, 그것에 부려지고 있소."' },
-      { text: '몰래 망명 제안을 듣는다', effects: { traits: { suspicion: 5 }, flags: ['arven_contact', 'faction_severance'] }, result: '계약을 끊는 방법이 있다고 했다. 정산의 날, 끊을 말 하나만 남아 있다면.' },
+      { text: '몰래 망명 제안을 듣는다', effects: { traits: { suspicion: 5 }, flags: ['arven_contact', 'faction_severance'] }, result: '계약을 끊는 방법이 있다고 했다. 정산의 날까지 혈서 한 줄만 남아 있다면.' },
     ],
   },
   {

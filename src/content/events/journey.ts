@@ -84,7 +84,7 @@ export const journey: EventDef[] = [
     text: '골목 아이들이 내기를 했다. 우물 둘째 사다리까지 내려갔다 오는 아이가 대장이다. 아무도 먼저 나서지 않았다.',
     choices: [
       { text: '먼저 내려간다', effects: { traits: { impulse: 6, ambition: 3 } }, result: '둘째 사다리 아래에서 누군가 {name}의 발목을 잡았다. 차가운 손이었다. 비명을 지르며 올라왔지만, 그날부터 대장은 {name:이었}다.' },
-      { text: '내기를 판다: 누가 내려갈지에 건다', effects: { traits: { suspicion: 4, ambition: 4 } }, result: '모두가 겁쟁이 쪽에 걸었고, {name:은} 그 반대에 걸었다. 결국 아무도 내려가지 않았고, 판돈은 {name}의 주머니로 들어갔다.' },
+      { text: '아무도 안 내려간다는 쪽에 돈을 건다', effects: { traits: { suspicion: 4, ambition: 4 } }, result: '모두가 누군가는 내려간다는 쪽에 걸었고, {name:은} 아무도 안 내려간다는 쪽에 걸었다. 결국 아무도 내려가지 않았고, 판돈은 {name}의 주머니로 들어갔다.' },
       { text: '"그만둬. 거긴 진짜로 사람이 죽어."', hint: HINT, effects: { traits: { compassion: 4, suspicion: 2 } }, result: '아이들이 겁쟁이라고 놀렸다. 일주일 뒤, 옆 골목 아이 하나가 그 사다리에서 돌아오지 않았다.' },
     ],
   },
@@ -305,13 +305,13 @@ export const journey: EventDef[] = [
   {
     id: 'jy_wit_blackmail',
     stage: ['youth', 'youngAdult', 'midlife'],
-    when: { flags: ['won_by_wit'] },
+    when: { flags: ['bribed_servant'] },
     weight: 20,
-    text: '그날 매수했던 하인이 찾아왔다. 옷이 좋아져 있었다. "그때 일 기억하시죠? 회랑 사람들이 알면 재미있어할 것 같은데."',
+    text: '경주 전날 밤 매수했던 그 하인이 찾아왔다. 옷이 좋아져 있었다. "그때 일 기억하시죠? 회랑 사람들이 알면 재미있어할 것 같은데."',
     choices: [
       { text: '돈을 준다', effects: { traits: { cold: 3, suspicion: 4 }, rank: -1, flags: ['paying_blackmail'] }, result: '하인은 매해 봄마다 왔다. 매해 금액이 조금씩 올랐다. 이긴 경기 한 판의 값은 생각보다 비쌌다.' },
       { text: '더 큰 약점으로 되받는다', when: { any: [...WIT] }, effects: { traits: { suspicion: 6, cold: 5 } }, result: '하인이 주인의 금고에서 무엇을 빼돌렸는지 {name:은} 이미 알고 있었다. 짧은 대화였다. 하인은 다시 오지 않았다.' },
-      { text: '먼저 스스로 밝힌다', hint: HINT, effects: { traits: { devotion: 5, impulse: 4 }, rank: -2, unflags: ['won_by_wit'] }, result: '회랑은 등급이 낮은 자가 꾀로 이긴 것을 용서하지 않았다. 가문 이름에서 {name}의 줄이 지워졌다. 그날 밤 처음으로 아무도 두렵지 않았다.' },
+      { text: '먼저 스스로 밝힌다', hint: HINT, effects: { traits: { devotion: 5, impulse: 4 }, rank: -2, unflags: ['bribed_servant'] }, result: '회랑은 등급이 낮은 자가 꾀로 이긴 것을 용서하지 않았다. 가문 이름에서 {name}의 줄이 지워졌다. 그날 밤 처음으로 아무도 두렵지 않았다.' },
     ],
   },
 ];

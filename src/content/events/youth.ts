@@ -78,7 +78,7 @@ export const youth: EventDef[] = [
     choices: [
       {
         text: '모른 척한다',
-        effects: { traits: { cold: 5, devotion: -4 }, affinity: 8 },
+        effects: { traits: { cold: 5, devotion: -4 }, affinity: 8, flags: ['friend_taken'] },
         result: '{friend:은} 사흘 뒤 끌려갔다. 그날 밤 {contractor:이} 속삭였다. {say:good_choice} 그 말이 처음으로 기쁘게 들렸다.',
       },
       {
@@ -118,7 +118,7 @@ export const youth: EventDef[] = [
     id: 'y_brawl',
     stage: 'youth',
     when: { rankMax: 9 },
-    text: '재의 골목에서 시비가 붙었다. 상대의 그림자가 바닥에서 일어나 이빨을 드러냈다.',
+    text: '재의 골목에서 시비가 붙었다. 상대의 계약체가 그림자에서 일어나 이빨을 드러냈다.',
     choices: [
       {
         text: '맞선다',

@@ -270,7 +270,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     current.classList.toggle('is-ending', head.kind === 'ending');
 
     const meta = el('div', 'cur-meta');
-    meta.append(el('span', 'num', UI.age(head.age)), el('span', '', head.kind === 'ending' ? (isAncient(s) ? UI.ancientFinal : isRoyal(s) ? UI.royalFinal : isRisette(s) ? UI.risetteFinal : UI.finalStage) : STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
+    // 생애 단계 이름은 지난 기록의 묶음 제목에만 둔다: 지금 카드에는 나이만 (결말 카드는 결말 표시)
+    meta.append(el('span', 'num', UI.age(head.age)));
+    if (head.kind === 'ending') meta.append(el('span', '', isAncient(s) ? UI.ancientFinal : isRoyal(s) ? UI.royalFinal : isRisette(s) ? UI.risetteFinal : UI.finalStage));
     current.append(meta);
     const text = el('div', 'cur-text');
     for (const para of head.text.split('\n\n')) text.append(el('p', '', para));
@@ -393,7 +395,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     dialog.innerHTML = '';
     const panel = el('div', 'cd-panel');
     const head = el('div', 'cd-head');
-    head.append(el('span', 'num', UI.age(s.age)), el('span', 'cd-stage', STAGES[Math.min(s.stageIndex, STAGES.length - 1)].name));
+    head.append(el('span', 'num', UI.age(s.age)));
     const fold = el('button', 'btn cd-fold', folded ? UI.unfoldChoice : UI.foldChoice);
     fold.onclick = () => {
       folded = !folded;
@@ -428,7 +430,6 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   let fullYear = true; // 빠른 넘김이 아닌, 제 길이로 흐르는 해
   let rateScale = 1; // 올해 읽을 글이 한 해보다 길면 막대를 그만큼 천천히 채운다 (꽉 찬 채로 멈춰 있지 않게)
   const ageSpan = el('span', 'age-tick num');
-  const stageSpan = el('span');
   const yearFill = el('span', 'yb-fill');
   lifeBar.append(yearFill);
   let yearLen = YEAR_MS; // 지금 흐르는 해의 제 길이
@@ -450,9 +451,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     else yearAnim.play();
   }
   function showAge(age: number, bump: boolean) {
-    const idx = STAGES.findIndex((st) => age <= st.ageMax);
     ageSpan.textContent = UI.age(age);
-    stageSpan.textContent = ` · ${STAGES[idx < 0 ? STAGES.length - 1 : idx].name}`;
     lifeBar.setAttribute('aria-label', UI.age(age));
     if (!bump) return;
     ageSpan.classList.remove('bump');
@@ -461,7 +460,11 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   }
   /** 한 해가 다 찼다: 기다리는 글이 있으면 다음 해로 넘어가고, 그 해에 닿으면 글을 내놓는다 */
   function yearDone() {
-    if (pending === null || shownAge >= s.age) return; // 올해 일이 아직 남았다: 꽉 찬 채로 기다린다
+    if (pending === null || shownAge >= s.age) {
+      // 막대가 다 찼는데 다음 글이 아직 대기 중이다(어림이 빗나감): 꽉 찬 채로 기다리지 않고 바로 넘긴다
+      if (pending === null && timer && !paused && !done && !busy && !s.awaiting) { clearTimeout(timer); timer = 0; advance(); }
+      return;
+    }
     showAge(++shownAge, true);
     startYear();
     if (shownAge >= s.age) {
@@ -481,20 +484,36 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   /** 올해 남은 글을 미리 읽어 본다(복사본으로, 실제 상태는 건드리지 않는다): 다 읽는 데 걸릴 시간에 맞춰 막대가 꽉 차게 */
   function planYear(firstDelay: number) {
     if (!yearAnim || !fullYear || pending !== null || yearAnim.playState === 'finished') return;
-    let need = firstDelay * SPEEDS[speedIdx]; // 1배속 기준 ms
-    const c = structuredClone(s);
-    let read = c.log.length;
-    for (let i = 0; i < 60; i++) {
-      const r = step(c);
-      if (c.age !== s.age || r === 'ending') break;
-      if (r === 'choice') { need += baseDelay(s.age); break; } // 고른 뒤에도 올해 글이 이어질 수 있다: 한 번 읽을 만큼 여유
-      need += baseDelay(s.age) + c.log.slice(read).reduce((a, e) => a + e.text.length, 0) * perChar();
-      read = c.log.length;
-    }
+    const need = firstDelay * SPEEDS[speedIdx] + restOfYear(structuredClone(s), 'continue'); // 1배속 기준 ms
     const left = (1 - (Number(yearAnim.effect?.getComputedTiming().progress) || 0)) * yearLen;
     rateScale = need > left ? left / need : 1;
     syncYear();
   }
+  /** 복사본 c에서 올해 남은 글을 다 읽는 데 드는 막대 시간(1배속 ms). 선택지를 만나면(고르는 동안 막대는 멈춘다)
+   *  고를 수 있는 선택마다 결과와 그 뒤 올해 글까지 따져 가장 긴 쪽을 잡는다: 고른 뒤 막대가 꽉 찬 채로 글만 이어지지 않게 */
+  function restOfYear(c: LifeState, r: StepResult, deep = false): number {
+    let need = 0;
+    for (let i = 0; i < 60; i++) {
+      if (r === 'choice') {
+        if (deep) return need;
+        let worst = 0;
+        for (const ch of visibleChoices(c)) {
+          const d = structuredClone(c);
+          const read = d.log.length;
+          const rr = choose(d, ch.index);
+          if (d.age !== s.age || rr === 'ending') continue;
+          worst = Math.max(worst, baseDelay(s.age) + chars(d.log.slice(read)) + restOfYear(d, rr, true));
+        }
+        return need + worst;
+      }
+      const read = c.log.length;
+      r = step(c);
+      if (c.age !== s.age || r === 'ending') break;
+      if (r !== 'choice') need += baseDelay(s.age) + chars(c.log.slice(read)); // 선택지 글은 막대가 멈춘 동안 읽는다
+    }
+    return need;
+  }
+  const chars = (es: LogEntry[]) => es.reduce((a, e) => a + e.text.length, 0) * perChar();
   function tickAge() {
     clearTimeout(ageTimer);
     ageTimer = 0;
@@ -514,7 +533,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       el('span', s.flags.includes('name_erased') ? 'name erased' : 'name', s.name),
     );
     const sub = el('span', 'sub');
-    sub.append(ageSpan, stageSpan, ` · ${rankName(s)}`);
+    sub.append(ageSpan, ` · ${rankName(s)}`);
     ident.append(sub);
     if (!yearAnim) startYear();
     if (!ageTimer && pending === null) tickAge(); // 세는 중이거나 해가 지나기를 기다리는 중이면 그대로 둔다
@@ -612,7 +631,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     rel.append(meter(UI.affinity, aTrack, s.affinity), meter(UI.dominance, dTrack, s.dominance), sides);
     // 다음 관계 단계: 친밀 눈금이 무엇인지 처음 보는 사람도 알 수 있게
     const [t1, t2, t3] = BALANCE.bondThresholds;
-    const next = s.affinity < t1 ? UI.bondNext(t1, BOND_NAMES.companion) : s.affinity < t2 ? UI.bondNext(t2, BOND_NAMES.accomplice) : s.affinity < t3 ? UI.bondNext(t3, `${BOND_NAMES.master} 또는 ${BOND_NAMES.mastered}`) : '';
+    const next = s.affinity < t1 ? UI.bondNext(t1, BOND_NAMES.companion) : s.affinity < t2 ? UI.bondNext(t2, BOND_NAMES.accomplice) : s.affinity < t3 ? UI.bondNextTop(t3) : '';
     if (next && !abandoned) rel.append(el('p', 'rel-next', next));
 
     const titles = card(UI.titles);

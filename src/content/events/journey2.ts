@@ -311,7 +311,7 @@ export const journey2: EventDef[] = [
     weight: 8,
     text: '왕가의 방계가 {name:을} 사냥에 초대했다. 사냥터에서 그가 넌지시 말했다. "의장 자리가 곧 빈다네. 의장이 사고를 당하면 말일세."',
     choices: [
-      { text: '음모에 가담한다', effects: { traits: { ambition: 7, cold: 6 } }, result: '사냥철이 끝나기 전에 의장의 말이 절벽에서 미끄러졌다.', next: 'jm_royal_outcome' },
+      { text: '음모에 가담한다', effects: { traits: { ambition: 7, cold: 6 } }, result: '사냥철이 끝나기 전에 의장이 탄 말이 절벽에서 미끄러졌다.', next: 'jm_royal_outcome' },
       { text: '의장에게 몰래 알린다', effects: { traits: { devotion: 5, suspicion: 4 }, rank: 1, flags: ['saved_speaker'] }, result: '의장은 살았다. 방계는 다음 해 북쪽 영지로 쫓겨났다. 의장은 {name}에게 아무것도 묻지 않고 한 계단을 놓아 주었다.' },
       { text: '못 들은 척한다', effects: { traits: { cold: 4 } }, result: '의장은 그해 겨울 사냥터에서 죽었다. 사고라고 했다. 장례식에서 방계가 {name}의 어깨를 두드렸다. 그 손이 무거웠다.' },
     ],

@@ -9,8 +9,8 @@ export const bonds: EventDef[] = [
   {
     id: 'n_friend_meet',
     stage: 'childhood',
-    when: { ageMin: 4 },
-    weight: 18,
+    forced: true, // 소꿉친구는 모든 생에 있다: 뒤의 계단 약속·한밤의 부탁·마지막 계단 장면이 여기서 이어진다
+    when: { ageMin: 5 }, // 단짝의 첫 대가(lives.ts c_first_toll_friend, 6세)보다 먼저 만난다
     text: '같은 골목의 {friend:과} 처음 말을 텄다. {friend:은} {name}의 그림자가 둘인 걸 보고도 도망치지 않은 첫 번째 아이였다.',
     choices: [
       { text: '매일 같이 논다', hint: HINT, effects: { traits: { devotion: 4, compassion: 2 }, flags: ['friend_close'] }, result: '해가 질 때까지 둘은 골목을 쏘다녔다. {contractor:은} 그 아이를 오래 지켜보았다.' },
@@ -31,13 +31,13 @@ export const bonds: EventDef[] = [
   {
     id: 'n_friend_bitter',
     stage: ['youngAdult', 'midlife'],
-    when: { flags: ['informer'] },
+    when: { any: [{ flags: ['informer'] }, { flags: ['friend_taken'] }] }, // 밀고했거나, 모른 척해서 끌려가게 두었다
     weight: 30,
     text: '계약소 감옥에서 {friend:이} 나왔다. 그리고 곧장 {name}의 집 앞에 섰다. 그림자가 하나뿐이었다. 감옥에서 계약체를 빼앗긴 것이다.',
     choices: [
-      { text: '무릎 꿇고 사과한다', hint: HINT, effects: { traits: { compassion: 5, devotion: 3 } }, result: '{friend:은} 오래 내려다보다가 돌아섰다. 용서는 아니었다. 다만 그날 이후 다시 오지 않았다.' },
-      { text: '문을 닫는다', effects: { traits: { cold: 4, devotion: -4 } }, result: '문 너머에서 아무 소리도 나지 않았다. 다음 날 아침, 문간에 재 한 줌이 놓여 있었다.' },
-      { text: '{contractor}에게 처리하게 한다', effects: { traits: { cold: 6, compassion: -5 }, affinity: 6, flags: ['blood_on_hands'] }, result: '그날 밤 이후 {friend}의 이름은 어떤 장부에도 남지 않았다.' },
+      { text: '무릎 꿇고 사과한다', hint: HINT, effects: { traits: { compassion: 5, devotion: 3 }, flags: ['friend_gone'] }, result: '{friend:은} 오래 내려다보다가 돌아섰다. 용서는 아니었다. 다만 그날 이후 다시 오지 않았다.' },
+      { text: '문을 닫는다', effects: { traits: { cold: 4, devotion: -4 }, flags: ['friend_gone'] }, result: '문 너머에서 아무 소리도 나지 않았다. 다음 날 아침, 문간에 재 한 줌이 놓여 있었다.' },
+      { text: '{contractor}에게 처리하게 한다', effects: { traits: { cold: 6, compassion: -5 }, affinity: 6, flags: ['blood_on_hands', 'friend_gone'] }, result: '그날 밤 이후 {friend}의 이름은 어떤 장부에도 남지 않았다.' },
     ],
   },
   {
@@ -60,7 +60,67 @@ export const bonds: EventDef[] = [
     text: '{love:이} 먼저 떠났다. 마지막 날 {love:은} {name}의 그림자 둘을 번갈아 쓰다듬으며 말했다. "둘 다 고마웠어."',
     choices: [
       { text: '곁을 지킨다', hint: HINT, effects: { traits: { devotion: 6 } }, result: '등불이 꺼질 때까지 손을 놓지 않았다. {contractor:은} 그날 아무것도 가져가지 않았다.' },
+      { text: '{love}의 수첩을 펼친다', when: { flags: ['love_knows'] }, effects: { traits: { devotion: 5, compassion: 3 } }, result: '수첩에는 {name:이} 계약체에게 내준 것들이 {love}의 글씨로 빼곡했다. 잊어버린 노래의 첫 소절, 어머니가 끓이던 국 맛, 처음 만난 날의 날씨. 마지막 장에는 이렇게 적혀 있었다. "잊어도 돼. 내가 대신 기억해 둘게."' },
+      { text: '식탁에서 한 약속을 지킨다', when: { flags: ['love_promise'] }, effects: { traits: { devotion: 6 }, affinity: 3 }, result: '"끝까지 옆에 있겠다"던 그 말대로, {name:은} 마지막 숨까지 {love}의 손을 놓지 않았다. {contractor:은} 장부에서 그 약속이 적힌 줄을 찾아 조용히 선을 그었다. 지켜진 약속이었다.' },
       { text: '{contractor}에게 데려가지 말라고 빈다', effects: { traits: { devotion: 4 }, affinity: 5, dominance: -10, toll: 8 }, result: '{contractor:은} 고개를 저었다. {say:not_mine} 처음으로 미안한 목소리였다.' },
+    ],
+  },
+
+  // ── 관계가 깊어지는 순간들: 만남과 마지막 장면 사이. 여기서 고른 것이 마지막 장면의 선택지로 돌아온다
+  {
+    id: 'n_friend_stairs',
+    stage: 'youth',
+    when: { flags: ['met_friend'], notFlags: ['lost_friend', 'friend_taken', 'informer'] },
+    weight: 40,
+    text:
+      '골목 끝 계단은 {friend:과} {name}의 자리였다. 열두 살 여름, 해가 다 지도록 거기 앉아 있다가 {friend:이} 불쑥 말했다.\n\n' +
+      '"어른이 되면 너는 회랑으로 올라가고, 나는 우물로 내려갈지도 몰라. 등급이 다르면 그렇게 된대."',
+    choices: [
+      { text: '"그래도 이 계단에서 다시 만나자."', hint: HINT, effects: { traits: { devotion: 5, compassion: 2 }, flags: ['friend_promise'] }, result: '{friend:은} 새끼손가락을 내밀었다. 둘은 손가락을 건 채 계단 몇 번째 칸인지까지 정했다. 아래에서 일곱 번째. {contractor:은} 그 약속을 하찮다는 듯 쳐다보았지만, 끝까지 듣고 있었다.' },
+      { text: '"그럼 나는 꼭 위로 올라갈 거야."', effects: { traits: { ambition: 5 } }, result: '{friend:은} 잠깐 말이 없다가 웃었다. "그래. 올라가면 나 잊지 마." 그 웃음이 조금 늦게 나왔다는 걸 {name:은} 한참 뒤에야 알았다.' },
+      { text: '{contractor}에게 정말 그렇게 되는지 묻는다', effects: { traits: { suspicion: 3 }, affinity: 3 }, result: '{contractor:은} {friend}의 그림자를 한 번 훑어보고 말했다. "저 아이 계약체는 작다. 장부는 공평하지 않다." {name:은} 그 말을 {friend}에게 전하지 않았다.' },
+    ],
+  },
+  {
+    id: 'n_friend_night',
+    stage: 'youngAdult',
+    when: { flags: ['met_friend'], notFlags: ['lost_friend', 'friend_gone', 'informer'] },
+    weight: 34,
+    text:
+      '한밤중에 {friend:이} 문을 두드렸다. 눈이 벌겠다.\n\n' +
+      '"계약체가 대가로 우리 엄마 얼굴을 가져갔어. 아무리 떠올리려 해도 안 돼. 목소리는 남았는데, 얼굴이 없어."',
+    choices: [
+      { text: '밤새 어머니 이야기를 들어 준다', hint: HINT, effects: { traits: { compassion: 5, devotion: 3 }, flags: ['friend_trust'] }, result: '{friend:은} 어머니가 어떤 사람이었는지 하나씩 말했다. 웃을 때 왼쪽 눈이 먼저 감기던 것, 국에 꼭 파를 너무 많이 넣던 것. {name:은} 그걸 전부 외워 두었다. 언젠가 {friend:이} 그것마저 잃으면 대신 말해 줄 수 있도록.' },
+      { text: '{contractor}에게 되찾을 방법을 묻는다', effects: { traits: { devotion: 5 }, toll: 6, lose: '어린 날의 여름 하나', flags: ['summer_traded'] }, result: '{contractor:은} 한참 생각하다 말했다. "가져간 걸 돌려줄 수는 없다. 다만 네 기억 하나와 바꿔 줄 수는 있지." {name:은} 열두 살 여름 하나를 내주었다. 다음 날 {friend:은} 어머니 얼굴을 되찾았다. {name:은} 그 여름에 무슨 일이 있었는지 다시는 떠올리지 못했다.' },
+      { text: '"하이델 사람은 다 그렇게 살아."', effects: { traits: { cold: 4, devotion: -3 } }, result: '{friend:은} 고개를 끄덕이고 돌아갔다. 틀린 말은 아니었다. 그 뒤로 {friend:은} 힘든 일을 {name}에게 말하지 않았다.' },
+    ],
+  },
+  {
+    id: 'n_love_notice',
+    stage: ['youngAdult', 'midlife'],
+    when: { flags: ['lover'], ageMin: 22 },
+    weight: 26,
+    text:
+      '{love:이} 아침 식탁 건너편에서 {name}의 얼굴을 오래 들여다보았다.\n\n' +
+      '"요즘 너, 웃을 때 반 박자 늦어. 어제는 내가 좋아하는 노래 제목도 몰랐고. 그 그림자가 또 뭘 가져간 거야?"',
+    choices: [
+      { text: '잃은 것을 솔직히 말한다', hint: HINT, effects: { traits: { devotion: 5, suspicion: -4 }, flags: ['love_knows'] }, result: '{name:은} 계약체가 가져간 것들을 하나씩 말했다. {love:은} 울지 않았다. 대신 그날부터 작은 수첩을 들고 다니며, {name:이} 잊어버린 것들을 대신 적기 시작했다.' },
+      { text: '"아무것도 아니야." 웃어넘긴다', effects: { traits: { suspicion: 4 } }, result: '{love:은} 더 묻지 않았다. 다만 그날 밤, 등을 돌리고 누운 {love}의 어깨가 오래 깨어 있었다.' },
+      { text: '{contractor}가 대신 대답하게 둔다', effects: { affinity: 4, traits: { cold: 3 } }, result: '그림자가 벽에서 일어나 말했다. "이 사람이 잃은 건 별것 아니다. 아직은." {love:은} 그날 처음으로 {name}의 그림자를 무서워했다.' },
+    ],
+  },
+  {
+    id: 'n_love_table',
+    stage: 'midlife',
+    when: { any: [{ flags: ['lover'] }, { flags: ['partner'] }], flags: ['met_love'], ageMin: 36 },
+    weight: 26,
+    text:
+      '저녁 식탁에서 {love:이} 숟가락을 내려놓고 물었다. "정산의 날이 오면, 너는 어떻게 돼?"\n\n' +
+      '하이델 사람이면 누구나 아는 날이었다. 계약체가 마지막 장부를 펼치고, 평생 미뤄 둔 대가를 받아 가는 날. 둘은 그 이야기를 한 번도 꺼낸 적이 없었다.',
+    choices: [
+      { text: '"끝까지 네 옆에 있을 방법을 찾을게."', hint: HINT, effects: { traits: { devotion: 6 }, flags: ['love_promise'] }, result: '{love:은} 대답 대신 식탁 위로 손을 뻗어 {name}의 손을 오래 잡고 있었다. {contractor:은} 그 약속을 장부 한쪽에 적어 두었다. 지켜지는지 보겠다는 듯이.' },
+      { text: '"그날이 오면 나를 잊어 줘."', effects: { traits: { cold: 3, compassion: 2 } }, result: '{love:은} 접시를 거칠게 내려놓았다. "그건 네가 정할 일이 아니야." 둘은 처음으로 크게 다퉜다. 그리고 다툰 채로, 같은 이불을 덮고 잤다.' },
+      { text: '대답을 피한다', effects: { traits: { suspicion: 3 } }, result: '{love:은} 더 묻지 않았다. 묻지 않은 게 아니라, 물을 수 없게 된 거였다. 그날 저녁 국은 끝까지 식어 있었다.' },
     ],
   },
 

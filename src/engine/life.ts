@@ -546,6 +546,8 @@ function present(s: LifeState, ev: EventDef): StepResult {
   const vc = visibleChoices(s, ev);
   if (vc.length) {
     s.awaiting = ev.id;
+    // 혈서 선택지가 처음 눈앞에 나왔다(그때 '처음 보는 것' 안내도 뜬다): 이제부터 혈서를 아는 것으로 친다
+    if (vc.some((c) => c.lastWord) && !s.flags.includes('oath_known')) s.flags.push('oath_known');
     // 고를 것이 하나뿐이면 멈추지 않고 그대로 간다 (정산·혈서·어긋날 수 있는 선택·돌이킬 수 없는 선택은 멈춘다)
     const only = vc.length === 1 ? vc[0] : null;
     if (only && !ev.hold && ev.id !== FINAL_EVENT.id &&!only.lastWord && !only.final && !only.risky) return choose(s, only.index);

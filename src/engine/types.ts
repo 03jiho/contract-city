@@ -8,7 +8,7 @@ export type ContractorKind = 'demon' | 'wraith' | 'spirit' | 'godRemnant' | 'hun
 /** 생애에 다시 나오는 세 사람 */
 export type NpcRole = 'friend' | 'rival' | 'love';
 export type District = 'gilded' | 'registry' | 'ash' | 'well';
-/** 계약체 → 동반자 → 공범 → 지배자(내가 쥠) / 피지배자(그것이 쥠) */
+/** 낯선 사이 → 동행 → 한몸 → 군림(내가 쥠) / 굴종(그것이 쥠) */
 export type BondStage = 'bound' | 'companion' | 'accomplice' | 'master' | 'mastered';
 export type EndingId =
   | 'settlement' | 'inheritance' | 'fusion' | 'severance' | 'dominion'

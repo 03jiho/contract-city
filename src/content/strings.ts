@@ -18,11 +18,11 @@ export const TREASURES: Record<TreasureId, string> = {
 };
 
 export const BOND_NAMES: Record<BondStage, string> = {
-  bound: '채무',
-  companion: '동반자',
-  accomplice: '공범',
-  master: '지배자',
-  mastered: '피지배자',
+  bound: '낯선 사이',
+  companion: '동행',
+  accomplice: '한몸',
+  master: '군림',
+  mastered: '굴종',
 };
 
 export const UI = {
@@ -98,6 +98,7 @@ export const UI = {
   relationCard: '계약체와 당신',
   bondLabel: '관계',
   bondNext: (at: number, name: string) => `친밀 ${at}부터 ${name}`,
+  bondNextTop: (at: number) => `친밀 ${at}부터 주도권에 따라 ${BOND_NAMES.master} 또는 ${BOND_NAMES.mastered}`,
   oathsLeft: (n: number) => (n > 0 ? `${n}줄 남음` : '남은 혈서 없음'),
   recAddress: '주소',
   recDate: '날짜',
@@ -115,7 +116,8 @@ export const UI = {
   guideRegard: '사람들이 계약체를 대하는 법',
   lifeSummary: '이 생에서 일어난 일',
   familyRole: '가문의 역할',
-  familyBlood: (names: string) => `핏줄의 그림자 · ${names}`,
+  // 출생 연출: 가문에 대대로 붙어 온 계약체. 뒤에 bloodWhy(왜 이 계약체들인가)가 이어진다
+  familyBlood: (names: string) => `핏줄의 그림자 · ${names}. 이 가문에 대대로 붙어 온 계약체라, 이 집 아이에게는 이들이 유독 자주 찾아온다`,
   guideFamilies: '이 구역의 가문',
   apLabel: '계약 감정식',
   apIntro: [

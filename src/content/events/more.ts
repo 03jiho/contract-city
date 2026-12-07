@@ -135,8 +135,8 @@ export const more: EventDef[] = [
     when: { flags: ['lover'] },
     weight: 30,
     text:
-      '오래전 그 등불지기가 돌아왔다. 다른 사람의 그림자를 하나 더 달고서.\n\n' +
-      '"내 계약체가 너를 원해." 그 사람이 떨리는 목소리로 말했다.',
+      '어린 시절 골목에서 등불을 켜 주던 {love:이} 몇 해 만에 찾아왔다. 얼굴은 핼쑥했고, 발밑의 두 번째 그림자는 전보다 훨씬 짙었다. 그 사람의 계약체가 굶주려 있었다.\n\n' +
+      '"대가를 더 내지 않으면 날 먹겠대. 그런데 너를 데려오면 봐주겠대." 그 사람이 떨리는 목소리로 말했다. "내 계약체가 원하는 건 너야."',
     choices: [
       { text: '함께 도망친다', hint: HINT, effects: { traits: { impulse: 7, devotion: 4 }, flags: ['eloped'] }, result: '이름 없는 우물 아래로, 그 아래로. 둘의 그림자는 넷이 되어 엉켰다.' },
       { text: '돌려보낸다', effects: { traits: { cold: 4, devotion: -4 } }, result: '등불이 하나 꺼졌다. {name:은} 그 골목을 다시 지나지 않았다.' },
@@ -158,10 +158,10 @@ export const more: EventDef[] = [
   {
     id: 'm_old_friend_severance',
     stage: 'midlife',
-    when: { flags: ['met_friend'], notFlags: ['faction_severance'] },
+    when: { flags: ['met_friend'], notFlags: ['faction_severance', 'friend_gone'] },
     text:
       '이십 년 만에 {friend:이} 찾아왔다. 해방회가 되어 있었다.\n\n' +
-      '"계약은 끊을 수 있어. 대신 정산의 날까지, 거역할 수 없는 말 하나를 아껴 둬야 해."',
+      '"계약은 끊을 수 있어. 대신 정산의 날까지 혈서 한 줄을 아껴 둬야 해."',
     choices: [
       { text: '그 길에 함께한다', hint: HINT, effects: { traits: { suspicion: 5, compassion: 3 }, flags: ['faction_severance'] }, result: '친구는 {name}의 손바닥에 실 한 가닥을 감아 주었다. 잊지 말라는 뜻이었다.' },
       { text: '돌려보낸다', effects: { traits: { cold: 4, devotion: -4 } }, result: '친구는 문간에서 한 번 돌아보았다. "아껴 둬. 언젠가 알게 될 거야."' },
@@ -234,7 +234,7 @@ export const more: EventDef[] = [
     choices: [
       { text: '있는 그대로 말해 준다', hint: HINT, effects: { traits: { compassion: 5 } }, result: '아이는 무서워했다. 그래도 끝까지 들었다.' },
       { text: '"아무것도 아끼지 마라"고 말한다', effects: { traits: { cold: 4, devotion: -3 } }, result: '아이는 고개를 끄덕였다. 그 말이 맞는지는 {name}도 몰랐다.' },
-      { text: '"한마디는 꼭 아껴 둬라"고 말한다', effects: { traits: { devotion: 4 } }, result: '아이는 무슨 뜻인지 몰랐다. 언젠가 알게 될 것이다.' },
+      { text: '"혈서 한 줄은 꼭 아껴 둬라"고 말한다', effects: { traits: { devotion: 4 } }, result: '아이는 무슨 뜻인지 몰랐다. 언젠가 알게 될 것이다.' },
     ],
   },
   {
