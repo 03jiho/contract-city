@@ -77,7 +77,7 @@ export const calamity: EventDef[] = [
       {
         text: '"내 안으로 들어가. 아무도 다치게 하지 마."',
         lastWord: {
-          twisted: { traits: { cold: 3 }, dominance: 5, lose: '감정관 셋의 이름', toll: 6, flags: ['appraised'] },
+          twisted: { traits: { cold: 3 }, dominance: 5, toll: 6, flags: ['appraised'] },
           twistedResult: '아무도 다치지 않았다. 감정관 셋은 그날 이후 자기 이름을 기억하지 못했을 뿐이다. 다친 것은 아니었다.',
         },
         effects: { traits: { compassion: 3 }, dominance: 10, flags: ['appraised'] },

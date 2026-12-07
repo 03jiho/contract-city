@@ -63,7 +63,7 @@ export const depth: EventDef[] = [
     {
       text: '{contractor:이} 말했다. 감각을 하나씩 모아 왔다고. 맛, 냄새, 온기. 그것들을 다 모으면 바람도 사람이 될 수 있다는 오래된 소문을 믿었다고. "이제 하나 남았다. 보는 것."\n\n그것은 빼앗지 않았다. 처음으로 부탁했다.',
       choices: [
-        { text: '눈을 준다', hint: HINT, effects: { traits: { compassion: 7 }, affinity: 15, lose: '보는 것', flags: ['pur_gave'] }, result: '어둠이 내렸다. 그리고 누군가 {name}의 손을 잡았다. 따뜻한, 사람의 손이었다. "보여. 네가 보던 게 이런 거였구나." 그 목소리가 울고 있었다.' },
+        { text: '눈을 준다', hint: HINT, effects: { traits: { compassion: 7 }, affinity: 15, lose: '두 눈의 빛', flags: ['pur_gave'] }, result: '어둠이 내렸다. 그리고 누군가 {name}의 손을 잡았다. 따뜻한, 사람의 손이었다. "보여. 네가 보던 게 이런 거였구나." 그 목소리가 울고 있었다.' },
         { text: '거절한다. 모은 감각도 돌려 달라고 한다', effects: { traits: { suspicion: 5, ambition: 3 }, dominance: 12, affinity: -8, regain: '꿀사과의 단맛', flags: ['pur_kept'] }, result: '{contractor:은} 아무 말 없이 감각들을 돌려주었다. 다시 바람이 되었다. 그날 먹은 사과는 놀랄 만큼 달았다. 그리고 놀랄 만큼 쓸쓸했다.' },
         { text: '"사람이 되면 뭘 하고 싶은데?"', effects: { traits: { devotion: 4 }, affinity: 8, flags: ['pur_asked'] }, result: '그것은 한참 생각했다. "너랑 같은 것을 먹어 보고 싶다." 그날 둘은 장터에서 꿀사과 하나를 나눠 먹었다. 맛을 아는 것은 그것뿐이었다.' },
       ],

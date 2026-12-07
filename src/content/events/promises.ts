@@ -440,8 +440,8 @@ export const promises: EventDef[] = [
       {
         text: '남은 말을 주고 짐승을 붙든다',
         when: { affinityMin: 50 },
-        effects: { toll: 10, affinity: 12, traits: { devotion: 5, cold: 3 }, lose: '말', unflags: ['beast_roused'], flags: ['wordless'] },
-        risk: { chance: 0.2, effects: { rank: -1, toll: 14, affinity: 4, lose: '말', flags: ['wordless', 'beast_rampage'] }, result: '말을 받아 삼킨 짐승은 오히려 더 크게 울부짖었다. {name:은} 말을 잃었고, 짐승은 멈추지 않았다. 그날 시장의 일은 수배서가 되었다.' },
+        effects: { toll: 10, affinity: 12, traits: { devotion: 5, cold: 3 }, lose: '말하는 능력', unflags: ['beast_roused'], flags: ['wordless'] },
+        risk: { chance: 0.2, effects: { rank: -1, toll: 14, affinity: 4, lose: '말하는 능력', flags: ['wordless', 'beast_rampage'] }, result: '말을 받아 삼킨 짐승은 오히려 더 크게 울부짖었다. {name:은} 말을 잃었고, 짐승은 멈추지 않았다. 그날 시장의 일은 수배서가 되었다.' },
         result: '"…말. 받는다. 그럼 너 말 듣는다." 짐승은 멈췄다. 그날 이후 {name:은} 다시는 말하지 못했다. 짐승은 그 뒤로 {name}의 손짓 하나에 멈추었다.',
       },
     ],

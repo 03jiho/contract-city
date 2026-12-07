@@ -5,18 +5,26 @@ const HINT = '이 선택은 마음에 흔적을 남긴다';
 
 // 감정식 전날 밤: 통지서가 오고, 계약체가 한마디 한다. 등불 아래 그림자로 등급을 어렴풋이 비춘다 (숫자는 말하지 않는다)
 const EVE_HEAD = '계약소에서 감정식 통지서가 왔다. 내일 아침, 계약소 대강당. 손목을 깨끗이 씻고 올 것.\n\n';
-const EVE_HINT: [string, { gradeMin?: number; gradeMax?: number }, string, string][] = [
-  ['low', { gradeMax: 2 }, '그날 밤, 등불 아래 {name}의 그림자는 유난히 짧고 옅었다. 손목을 아무리 들여다보아도 아무것도 보이지 않았다. 통지서의 글씨만 또렷했다.', ''],
-  ['mid', { gradeMin: 3, gradeMax: 4 }, '그날 밤, 등불 아래 {name}의 그림자는 여느 때와 같은 크기였다. 그 사실이 이상하게 마음을 놓이게 했다.', ''],
-  ['high', { gradeMin: 5 }, '그날 밤, 등불이 세 번 꺼졌다 켜졌다. 그때마다 {name}의 그림자는 벽을 넘어 천장까지 닿아 있었다. 손목 안쪽이 미지근하게 뜨거웠다.', ' {contractor:은} 그 뒤로 아무 말도 하지 않았다. 처음 있는 일이었다.'],
+// 전날 밤의 그림자. 아래쪽 세 등급은 문장이 겹쳐서 밤만 보고는 등급을 단정할 수 없다(하등급은 생마다 둘 중 하나).
+// 상·특·규격 외는 저마다 다르다: 높은 등급의 밤은 알아챌 수 있어야 감정식이 기다려진다
+const SHORT = '그날 밤, 등불 아래 {name}의 그림자는 유난히 짧고 옅었다. 손목을 아무리 들여다보아도 아무것도 보이지 않았다. 통지서의 글씨만 또렷했다.';
+const SAME = '그날 밤, 등불 아래 {name}의 그림자는 여느 때와 같은 크기였다. 그 사실이 이상하게 마음을 놓이게 했다.';
+const EVE_HINT: [string, { gradeMin?: number; gradeMax?: number }, string[], string][] = [
+  ['lowest', { gradeMax: 1 }, [SHORT], ''],
+  ['low', { gradeMin: 2, gradeMax: 2 }, [SHORT, SAME], ''],
+  ['mid', { gradeMin: 3, gradeMax: 3 }, [SAME], ''],
+  ['upper', { gradeMin: 4, gradeMax: 4 }, ['그날 밤, 등불 아래 {name}의 그림자는 평소보다 한 뼘쯤 길게 늘어져 있었다. 손목 안쪽이 아주 조금 따끔거렸다.'], ''],
+  ['special', { gradeMin: 5, gradeMax: 5 }, ['그날 밤, 등불이 한 번 크게 흔들렸다. {name}의 그림자는 방바닥을 다 덮고 벽 중간까지 기어올라 있었다. 손목 안쪽이 미지근하게 뜨거웠다.'], ''],
+  ['high', { gradeMin: 6 }, ['그날 밤, 등불이 세 번 꺼졌다 켜졌다. 그때마다 {name}의 그림자는 벽을 넘어 천장까지 닿아 있었다. 손목 안쪽이 데일 듯 뜨거웠다.'], ' {contractor:은} 그 뒤로 아무 말도 하지 않았다. 처음 있는 일이었다.'],
 ];
-const appraisalEve: EventDef[] = EVE_HINT.map(([id, grade, hint, quiet]) => ({
+const appraisalEve: EventDef[] = EVE_HINT.map(([id, grade, variants, quiet]) => ({
   id: `y_appraisal_eve_${id}`,
   stage: 'youth',
   forced: true, // y_appraisal보다 앞에 두어 먼저 일어난다
   when: { kind: BASIC_KINDS, notFlags: ['appraised'], ...grade },
-  text: EVE_HEAD + '{contractor:은} 어깨 너머로 통지서를 들여다보았다. {say:appraisal_eve}\n\n' + hint + quiet,
-  abandonedText: EVE_HEAD + '발밑의 그림자는 아무 말도 하지 않았다. 오래전부터 그랬다.\n\n' + hint,
+  text: EVE_HEAD + '{contractor:은} 어깨 너머로 통지서를 들여다보았다. {say:appraisal_eve}\n\n{variant}' + quiet,
+  abandonedText: EVE_HEAD + '발밑의 그림자는 아무 말도 하지 않았다. 오래전부터 그랬다.\n\n{variant}',
+  variants,
   choices: [
     { text: '손목을 소매 속에 숨기고 잠든다', effects: { traits: { suspicion: 3 } }, result: '꿈에서도 은침이 반짝였다.' },
     { text: '무엇이 나와도 받아들이겠다고 다짐한다', effects: { traits: { ambition: 3 } }, result: '잠은 늦게 왔다. 그래도 왔다.' },

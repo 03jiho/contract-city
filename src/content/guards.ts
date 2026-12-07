@@ -35,8 +35,8 @@ export const GUARD_EVENTS: EventDef[] = [
               twistedResult: '망령은 {treasure:을} 놓아주었다. 대신 그것과 함께할 수 있었던 남은 해들을 가져갔다. 곁에 있되, 오래 있지는 못할 것이다.',
             },
             spirit: {
-              twisted: { flags: ['treasure_guarded'], lose: '{treasure}의 목소리를 듣는 귀' },
-              twistedResult: '정령은 {treasure:을} 남겨 두었다. 다만 그날부터 {treasure}의 목소리가 들리지 않았다. 바로 곁에 있는데도.',
+              twisted: { flags: ['treasure_guarded'], lose: '{treasure:이} 곁에 있다는 느낌' },
+              twistedResult: '정령은 {treasure:을} 남겨 두었다. 다만 그날부터 그것이 곁에 있다는 게 느껴지지 않았다. 바로 곁에 있는데도.',
             },
             godRemnant: {
               twisted: { flags: ['treasure_guarded'], lose: '{treasure:을} 스스로 지킬 자유', dominance: -12 },

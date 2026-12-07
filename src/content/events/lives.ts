@@ -58,7 +58,7 @@ export const lives: EventDef[] = [
     forced: true,
     when: { treasure: ['name'], ageMin: 6 },
     text: '누군가 {name:을} 불렀다. {name:은} 한 박자 늦게 돌아보았다. 그 이름이 자기 것이라는 걸 아주 잠깐 잊었기 때문이다.\n\n{contractor:은} 이름의 소리 한 조각을 맛보았다. 그 뒤로도 가끔, 불리는 순간 한 박자가 비었다. 첫 대가였다.',
-    effects: { traits: { cold: 3, devotion: 2 }, toll: 4, lose: '부르면 곧장 돌아보던 귀' },
+    effects: { traits: { cold: 3, devotion: 2 }, toll: 4, lose: '이름이 불리면 곧장 알아채던 감각' },
   },
 
   // ══ 맞수·연인의 첫 만남 ══

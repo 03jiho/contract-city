@@ -109,6 +109,8 @@ export interface EventDef {
   text: string;
   /** 계약이 버려진 생(계약체가 떠남)에서 text 대신 쓴다 */
   abandonedText?: string;
+  /** 본문의 {variant} 자리에 생마다 하나를 골라 넣는다 (seed로 고르므로 같은 생에서는 늘 같다) */
+  variants?: string[];
   effects?: Effects; // 선택지가 없을 때 적용
   choices?: ChoiceDef[];
   next?: string; // 연쇄
@@ -124,7 +126,7 @@ export interface FillerDef {
 export interface TitleRule {
   min?: Partial<Traits>; // 모두 이상
   allBelow?: number; // 모든 성향이 미만
-  countAbove?: [threshold: number, count: number]; // threshold 초과인 성향이 count개 이상
+  countAbove?: [threshold: number, count: number]; // threshold 이상인 성향이 count개 이상
   between?: [lo: number, hi: number]; // 모든 성향이 lo 이상 hi 이하 (고른 마음)
   fromStage?: number; // 이 단계(index)부터 판정
 }

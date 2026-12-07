@@ -14,7 +14,7 @@ export function ruleHolds(rule: TitleRule, traits: Traits, stageIndex: number, s
   if (rule.between && TRAITS.some((t) => traits[t] < rule.between![0] - slack || traits[t] > rule.between![1] + slack)) return false;
   if (rule.countAbove) {
     const [th, n] = rule.countAbove;
-    if (TRAITS.filter((t) => traits[t] > th - slack).length < n) return false;
+    if (TRAITS.filter((t) => traits[t] >= th - slack).length < n) return false; // 화면의 '깊음'(75 이상)과 같은 기준
   }
   return true;
 }

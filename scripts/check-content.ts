@@ -23,7 +23,8 @@ const conds: [string, Condition][] = [];
 const effects: Effects[] = [];
 
 for (const e of [...EVENTS, ...GUARD_EVENTS]) {
-  texts.push([e.id, e.text]);
+  // {variant}는 variants 중 하나로 바뀐다: 후보마다 펼쳐서 검사 (variants 없이 {variant}만 쓰면 알 수 없는 치환으로 잡힌다)
+  for (const t of e.variants ? e.variants.map((v) => e.text.replace('{variant}', v)) : [e.text]) texts.push([e.id, t]);
   if (e.when) conds.push([e.id, e.when]);
   e.weightMods?.forEach((m) => conds.push([e.id, m.when]));
   if (e.effects) effects.push(e.effects);

@@ -79,8 +79,8 @@ export const kinds: EventDef[] = [
     weight: 22,
     text: '"감각을 하나 더 가져가야 한다." {contractor:이} 무심하게 말했다. "무엇을 줄지는 네가 골라."',
     choices: [
-      { text: '미각', effects: { traits: { cold: 4 }, lose: '맛', toll: 4 }, result: '그날 이후 모든 음식이 젖은 재 맛이 났다. 먹는 일은 의무가 되었다.' },
-      { text: '청각', hint: HINT, effects: { traits: { suspicion: 4 }, lose: '소리', toll: 4 }, result: '세상이 조용해졌다. 대신 {contractor}의 목소리만은 여전히 또렷했다.' },
+      { text: '미각', effects: { traits: { cold: 4 }, lose: '맛을 느끼는 감각', toll: 4 }, result: '그날 이후 모든 음식이 젖은 재 맛이 났다. 먹는 일은 의무가 되었다.' },
+      { text: '청각', hint: HINT, effects: { traits: { suspicion: 4 }, lose: '소리를 듣는 감각', toll: 4 }, result: '세상이 조용해졌다. 대신 {contractor}의 목소리만은 여전히 또렷했다.' },
       { text: '통증', effects: { traits: { impulse: 5 }, lose: '아픔', toll: 4 }, result: '더는 아프지 않았다. 그래서 다치는 줄도 몰랐다.' },
     ],
   },

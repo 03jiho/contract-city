@@ -13,7 +13,7 @@ export const TITLES: TitleDef[] = [
   // ── 세 갈래 (세 성향 모두 60 이상)
   { id: 'ledger_lord', name: '장부의 주인', group: 'triple', desc: '차갑게 재고, 끝까지 의심하고, 끝없이 오른다. 도시의 장부가 이 사람의 손에서 쓰인다.', rule: { min: { cold: 60, ambition: 60, suspicion: 60 } } },
   { id: 'burning_saint', name: '타오르는 성인', group: 'triple', desc: '남을 위해 뛰어들고, 맹세를 지키고, 함께 탄다.', rule: { min: { compassion: 60, devotion: 60, impulse: 60 } } },
-  { id: 'gravekeeper', name: '무덤지기', group: 'triple', desc: '아무도 믿지 않고, 아무것도 느끼지 않으면서, 단 하나의 무덤만은 매일 쓴다.', rule: { min: { cold: 60, suspicion: 60, devotion: 60 } } },
+  { id: 'gravekeeper', name: '무덤지기', group: 'triple', desc: '아무도 믿지 않고, 아무것도 느끼지 않으면서, 단 하나의 무덤만은 매일 찾아가 돌본다.', rule: { min: { cold: 60, suspicion: 60, devotion: 60 } } },
   { id: 'tyrant_seed', name: '폭군의 씨앗', group: 'triple', desc: '원하는 것은 지금, 방해하는 것은 차갑게.', rule: { min: { cold: 60, ambition: 60, impulse: 60 } } },
   { id: 'rebel_heart', name: '반역의 심장', group: 'triple', desc: '위를 의심하고, 아래를 아끼고, 참지 않는다.', rule: { min: { compassion: 60, suspicion: 60, impulse: 60 } } },
   { id: 'kingmaker', name: '왕을 세우는 자', group: 'triple', desc: '오르되 자기 자리를 위해서가 아니다. 섬기는 이를 위해 계산한다.', rule: { min: { ambition: 60, devotion: 60, cold: 60 } } },

@@ -62,7 +62,7 @@ export const ancient: EventDef[] = [
         text: '등불 밖으로 걸어 나가 사제 앞에 선다',
         effects: { traits: { ambition: 5, impulse: 3 }, dominance: 6, flags: ['an_seen_by_temple'] },
         result: '사제는 바닥의 그림자 둘을 오래 내려다보았다. 그리고 무릎을 꿇었다. 두려워서인지 경배해서인지, 그 자신도 모르는 얼굴이었다.',
-        risk: { by: 'dominance', chance: 0.3, effects: { traits: { suspicion: 4 }, toll: 6, flags: ['an_seen_by_temple'], lose: '사제의 그림자' }, result: '사제가 몸을 숙이는 순간 발밑의 것이 먼저 움직였다. 사제는 그림자 없이 돌아갔다. 다음 날 신전은 그 사제가 병으로 누웠다고 알렸다.' },
+        risk: { by: 'dominance', chance: 0.3, effects: { traits: { suspicion: 4 }, toll: 6, flags: ['an_seen_by_temple'] }, result: '사제가 몸을 숙이는 순간 발밑의 것이 먼저 움직였다. 사제는 그림자 없이 돌아갔다. 다음 날 신전은 그 사제가 병으로 누웠다고 알렸다.' },
       },
     ],
   },
