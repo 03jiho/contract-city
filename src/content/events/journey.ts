@@ -294,7 +294,7 @@ export const journey: EventDef[] = [
   {
     id: 'jy_leave_home',
     stage: 'youth',
-    when: { ageMin: 16 },
+    when: { ageMin: 16, ageMax: 17, rankMax: 7 },
     text: '열여섯이 되자 아버지가 말했다. "이제 네 밥은 네가 벌어라." 집에는 더 어린 입들이 있었다.',
     choices: [
       { text: '계단 위로 일자리를 찾아 떠난다', effects: { traits: { ambition: 5, impulse: 3 }, rank: 1 }, result: '짐은 보따리 하나였다. 위 동네의 첫 일은 남의 집 마당 쓸기였다. 그래도 위 동네였다.' },

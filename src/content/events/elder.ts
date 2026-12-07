@@ -68,17 +68,6 @@ export const elder: EventDef[] = [
     effects: { traits: { devotion: 2, cold: 2 } },
   },
   {
-    id: 'e2_rival_bed',
-    stage: 'elder',
-    when: { flags: ['met_rival'] },
-    weight: 14,
-    text: '{rival:이} 앓아누웠다는 소식이 왔다. 평생 {name}의 앞길을 막던 이름이었다. 전갈을 가져온 아이가 말했다. "마지막으로 한번 보고 싶대요."',
-    choices: [
-      { text: '찾아간다', hint: '이 선택은 마음에 흔적을 남긴다', effects: { traits: { compassion: 5, devotion: 2 }, toll: -4 }, result: '{rival:은} 많이 작아져 있었다. 둘은 옛날 이야기를 했다. 누가 이겼는지는 끝내 말하지 않았다. 돌아오는 길에 장부가 한 줄 가벼워진 것 같았다.' },
-      { text: '가지 않는다', effects: { traits: { cold: 4, ambition: 2 } }, result: '사흘 뒤 부고가 왔다. {name:은} 그 종이를 접어 서랍 깊숙이 넣었다. 버리지는 못했다.' },
-    ],
-  },
-  {
     id: 'e2_ledger_stranger',
     stage: 'elder',
     weight: 12,

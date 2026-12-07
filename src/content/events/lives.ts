@@ -67,7 +67,7 @@ export const lives: EventDef[] = [
     stage: 'childhood',
     when: { ageMin: 6, notFlags: ['met_rival'] },
     weight: 22,
-    text: '같은 골목에 {rival:이} 이사 왔다. 첫날부터 {name}보다 빨리 달리고, 높이 오르고, 큰 소리로 웃었다. 동네 아이들이 {rival}의 편에 섰다.\n\n{rival:은} 지나가며 {name}의 그림자를 밟았다. 일부러였다.',
+    text: '옆집에 {rival:이} 이사 왔다. 첫날부터 {name}보다 빨리 달리고, 높이 오르고, 큰 소리로 웃었다. 동네 아이들이 {rival}의 편에 섰다.\n\n{rival:은} 지나가며 {name}의 그림자를 밟았다. 일부러였다.',
     choices: [
       { text: '똑같이 밟아 준다', effects: { traits: { impulse: 4, ambition: 3 } }, result: '둘은 그날 해가 질 때까지 서로의 그림자를 밟았다. 그때부터 {rival:은} {name}의 맞수였다.' },
       { text: '못 본 척하고 더 빨리 달린다', effects: { traits: { ambition: 5, impulse: -2 } }, result: '다음 날 {name:은} {rival}보다 먼저 골목 끝에 닿았다. {rival:은} 이를 갈았다.' },
@@ -93,7 +93,7 @@ export const lives: EventDef[] = [
     stage: 'youth',
     forced: true,
     when: { flags: ['appraised'], gradeMax: 1, notFlags: ['branded'] },
-    text: '감정관은 {name}의 손목 안쪽에 달군 인장을 눌렀다. 최하등급의 표식, 검은 동그라미 하나. 장내가 조용해졌다.\n\n그날부터 계약소의 문은 {name}에게 열리지 않았다. 품삯은 절반으로 깎였고, 사람들은 그 표식을 보고 길을 비켜 갔다. 계약을 제대로 치르지 못할 자라는 뜻이었다.',
+    text: '감정관은 {name}의 손목 안쪽에 달군 인장을 눌렀다. 최하등급의 표식, 검은 동그라미 하나. 장내가 조용해졌다.\n\n그날부터 계약소의 문은 {name}에게 열리지 않았다. 혼담과 일자리가 하나씩 끊겼고, 사람들은 그 표식을 보고 길을 비켜 갔다. 계약을 제대로 치르지 못할 자라는 뜻이었다.',
     choices: [
       { text: '긴소매로 표식을 가린다', effects: { traits: { suspicion: 5, cold: 2 }, rank: -1, toll: 4, flags: ['branded', 'brand_hidden'] }, result: '여름에도 긴소매를 입었다. 들키는 날이면 모든 것이 처음부터였다.' },
       { text: '표식을 드러내고 가장 낮은 일을 받는다', hint: HINT, effects: { traits: { devotion: 4, ambition: -3 }, rank: -1, flags: ['branded'] }, result: '우물 사다리를 오르내리는 일이 주어졌다. 하루 품삯은 빵 두 개였다. 그래도 거짓말은 하지 않아도 됐다.' },

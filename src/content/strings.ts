@@ -304,7 +304,6 @@ export const UI = {
   // 노년기에 들어서면 장부의 마지막 장이 귀띔한다: 정산 말고 열려 있는 끝이 몇 갈래인가, 없다면 노려 볼 만한 끝 하나
   elderPaths: (n: number) => `장부의 마지막 장이 저절로 펼쳐졌다. 정산 말고도 길이 ${['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'][n - 1] ?? n} 갈래 나 있었다. 남은 해 동안 그 길들이 지워질 수도, 늘어날 수도 있다.`,
   nextLife: '다음 생에 남는 것',
-  threadLine: (name: string, hint: string) => `실마리 · 다음 생의 장년기에 '${name}'의 꿈을 꾸게 된다. ${hint}`,
   worldLeftLine: (w: string) => `도시에 남은 것 · ${({ world_ruined: '무너진 첨탑. 다음 생의 하이델은 반쯤 부서진 채 다시 세워지고 있을 것이다.', world_sealed: '우물 바닥의 이름 없는 봉인. 다음 생의 사람들은 그 앞에 등불을 켤 것이다.', world_severance: '끊어진 계약 하나. 해방회는 더 이상 지하에 숨지 않을 것이다.', world_throne: '동전에 새겨진 얼굴. 다음 생의 사람들은 그 얼굴로 빵을 살 것이다.', world_kingless: '비어 있는 왕좌. 다음 생의 은화에는 새길 얼굴이 없을 것이다.' } as Record<string, string>)[w] ?? '이 생의 흔적. 다음 생의 하이델은 조금 달라져 있을 것이다.'}`,
   progressLine: (e: [number, number], a: [number, number], c: [number, number]) => `모은 것 · 결말 ${e[0]}/${e[1]} · 업적 ${a[0]}/${a[1]} · 만난 계약체 ${c[0]}/${c[1]}`,
   midOnly: (hint: string) => `서른다섯 번째 겨울, 장부 한 장이 바람에 저절로 넘어갔다. 빈 칸 아래로 희미한 글씨가 비쳤다. "${hint}" 아직 늦지 않았다는 뜻인지도 몰랐다.`,

@@ -273,7 +273,6 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
     };
     line('nl-head', UI.nextLife);
     if (r.worldLeft) line('nl-item', UI.worldLeftLine(r.worldLeft));
-    if (r.thread) line('nl-item', UI.threadLine(ENDINGS[r.thread].name, ENDINGS[r.thread].lockedHint ?? ''));
     line('nl-item nl-dim', progress);
     nextBox = box;
   }

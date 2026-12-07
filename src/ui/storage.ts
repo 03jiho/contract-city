@@ -5,7 +5,6 @@ import { OLD_RANK_MAP } from '../content/ranks';
 import { lifeSummary } from '../content/summary';
 import { BASIC_KINDS } from '../content/contractors';
 import { SECRET_IDS } from '../content/events/secrets';
-import { THREAD_ENDINGS } from '../content/events/threads';
 import { bondOf } from '../engine/affinity';
 import type { BondStage, ContractorKind, EndingId, LifeState, LogKind, Traits } from '../engine/types';
 
@@ -39,7 +38,6 @@ export interface LifeRecord {
   summary?: [string, string][]; // 이 생에서 일어난 일 (content/summary.ts, 이전 기록에는 없음)
   story?: [LogKind, string][]; // 다시 읽기용 본문 (최근 STORY_KEEP개 생에만 남긴다)
   worldLeft?: string; // 이 생으로 도시에 새로 남은 것 (world_*)
-  thread?: EndingId; // 이 생이 다음 생에 넘긴 실마리
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -72,7 +70,7 @@ export interface SaveData {
   codex: Codex;
   history: LifeRecord[]; // 최근 생애가 앞
   /** 다회차: 도시에 누적된 상태(world_*), 지난 생 (fragmentsSpent는 옛 저장 호환용, 더는 쓰지 않음) */
-  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number; thread?: EndingId };
+  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number };
 }
 
 const defaults = (): SaveData => ({
@@ -176,9 +174,6 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
     data.meta.world.push(w);
     rec.worldLeft = w;
   }
-  // 실마리: 아직 닿지 못한 결말 하나를 다음 생의 꿈으로 넘긴다
-  const unseen = THREAD_ENDINGS.filter((e) => !data.codex.endings.includes(e));
-  data.meta.thread = rec.thread = unseen.length ? unseen[s.seed % unseen.length] : undefined;
   data.meta.lastLife = { name: rec.erased ? '이름 없는 자' : rec.name, contractor: rec.contractor, ending: rec.ending };
   return rec;
 }
@@ -211,7 +206,8 @@ export function unlockLive(data: SaveData, s: LifeState): string[] {
 
 /** 업적이 생기기 전에 쌓인 기록으로도 얻을 수 있는 업적은 불러올 때 채워 준다 */
 function backfill(data: SaveData): SaveData {
-  const got = data.codex.achievements;
+  // 없어진 업적(예: 실마리의 끝)은 도감에서 뺀다
+  const got = (data.codex.achievements = data.codex.achievements.filter((id) => ACHIEVEMENTS.some((a) => a.id === id)));
   const give = (id: string, ok: boolean) => ok && !got.includes(id) && got.push(id);
   give('first_ledger', data.history.length > 0);
   give('five_shadows', ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'].every((k) => data.codex.contractors.includes(k)));

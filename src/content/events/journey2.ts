@@ -131,7 +131,7 @@ export const journey2: EventDef[] = [
   {
     id: 'ja_spy',
     stage: ['youngAdult', 'midlife'],
-    when: { notFlags: ['faction_inspectors'] },
+    when: { notFlags: ['faction_inspectors'], rankMax: 9 },
     text: '감찰관 하나가 술집에서 {name}의 옆자리에 앉았다. "자네 골목에서 무슨 말들이 오가는지 알려 주면, 자네 이름은 장부에서 늘 깨끗할 걸세."',
     choices: [
       { text: '정보원이 된다', effects: { traits: { cold: 5, suspicion: 4 }, rank: 1, flags: ['informer'] }, result: '한 달에 한 번, 이름 몇 개를 적어 냈다. 그 이름들이 하나씩 골목에서 사라졌다. {name}의 이름은 늘 깨끗했다.' },
@@ -288,7 +288,7 @@ export const journey2: EventDef[] = [
     stage: ['midlife', 'elder'],
     text: '기침이 멈추지 않았다. 의사는 고개를 저었다. 회랑의 치유사라면 고칠 수 있지만, 값은 {name:이} 가진 것의 절반이라고 했다.',
     choices: [
-      { text: '절반을 낸다', effects: { traits: { devotion: 2 }, rank: -1 }, result: '기침이 멈췄다. 가진 것의 절반과 함께. 치유사의 집 대문은 {name}의 집 대문보다 세 배 컸다.' },
+      { text: '절반을 낸다', effects: { traits: { devotion: 2 }, rank: -1 }, result: '기침이 멈췄다. 가진 것의 절반과 함께. 치유사는 금화를 세는 동안 한 번도 고개를 들지 않았다.' },
       { text: '버틴다', effects: { traits: { cold: 4, devotion: 3 }, toll: 8 }, result: '두 해 동안 기침을 달고 살았다. 기침은 결국 멈췄다. 몸 안 어딘가가 조금 비어 있었다.' },
       { text: '계약의 힘으로 숨을 빌린다', effects: { traits: { ambition: 3 }, toll: 6 }, result: '아침에 일어나니 숨이 깊었다. 다만 숨을 쉴 때마다 차가운 바람이 폐 속을 한 바퀴 돌았다.' },
     ],

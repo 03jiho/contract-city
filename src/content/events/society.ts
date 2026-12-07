@@ -200,7 +200,7 @@ export const society: EventDef[] = [
   {
     id: 'u_succession',
     stage: ['midlife', 'elder'],
-    when: { rankMin: 12 },
+    when: { rankMin: 12, notFlags: ['abandoned'] },
     weight: 20,
     text: '왕이 쓰러졌다. 왕좌까지 남은 사람은 셋. 그중 하나가 {name}의 손을 잡으며 말했다. "당신의 계약체가 필요합니다."',
     choices: [
