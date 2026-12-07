@@ -13,6 +13,9 @@ import { dailyDate, dailyStreak, save, type SaveData } from './storage';
 import { rankName } from '../engine/life';
 import type { Era } from '../engine/types';
 
+/** 빌드 시각 (vite.config.ts) */
+declare const __BUILD__: string;
+
 export type CodexTab = 'lives' | 'codex' | 'achievements';
 export interface TitleActions {
   begin: () => void;
@@ -383,6 +386,7 @@ export function showHome(root: HTMLElement, data: SaveData, actions: TitleAction
     actions.replay(seed);
   };
   col.append(pills, fate);
+  col.append(el('p', 'home-version num', __BUILD__)); // 배포 확인용, 희미하게
   screen.append(col);
   root.append(screen);
   (cur ? (col.querySelector('.home-row') as HTMLElement) : big).focus();

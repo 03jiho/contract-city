@@ -470,7 +470,8 @@ export function startBirth(root: HTMLElement, onDone: (s: LifeState) => void, bo
     const shards = el('div', 'shards');
     // 조각마다 화면 전체를 복제하므로 무거운 것(입자·스카이라인·패널)은 한 번 걷어 낸 사본을 쓴다. 조각 수도 14개 안팎으로
     const snap = stage.cloneNode(true) as HTMLElement;
-    snap.querySelectorAll('.pa-fx, .skyline, .place-guide, .birth-panel, .place-record').forEach((n) => n.remove());
+    // 금 층(전체 화면 SVG)까지 조각마다 다시 그리면 깨지는 순간 프레임이 끊긴다: 조각에는 넣지 않는다 (금을 따라 갈라지는 모양으로 충분)
+    snap.querySelectorAll('.pa-fx, .skyline, .place-guide, .birth-panel, .place-record, .crack-layer').forEach((n) => n.remove());
     const angles: number[] = [];
     for (let a = 0; a < Math.PI * 2 - 0.5; a += 0.75 + Math.random() * 0.4) angles.push(a);
     const pt = (a: number, rr: number) => `${(ix + Math.cos(a) * rr).toFixed(0)}px ${(iy + Math.sin(a) * rr).toFixed(0)}px`;
