@@ -4,6 +4,8 @@ import { ACHIEVEMENTS } from '../content/achievements';
 import { OLD_RANK_MAP } from '../content/ranks';
 import { lifeSummary } from '../content/summary';
 import { BASIC_KINDS } from '../content/contractors';
+import { SECRET_IDS } from '../content/events/secrets';
+import { THREAD_ENDINGS } from '../content/events/threads';
 import { bondOf } from '../engine/affinity';
 import type { BondStage, ContractorKind, EndingId, LifeState, LogKind, Traits } from '../engine/types';
 
@@ -36,6 +38,8 @@ export interface LifeRecord {
   daily?: string; // 오늘의 운명으로 산 생이면 그 날짜 (YYYY-MM-DD)
   summary?: [string, string][]; // 이 생에서 일어난 일 (content/summary.ts, 이전 기록에는 없음)
   story?: [LogKind, string][]; // 다시 읽기용 본문 (최근 STORY_KEEP개 생에만 남긴다)
+  worldLeft?: string; // 이 생으로 도시에 새로 남은 것 (world_*)
+  thread?: EndingId; // 이 생이 다음 생에 넘긴 실마리
 }
 
 /** 여러 생에 걸쳐 모은 것 (도감) */
@@ -46,7 +50,7 @@ export interface Codex {
   contractors: string[];
   achievements: string[];
   achievementsSeen: string[]; // 업적 탭에서 이미 본 업적 (나머지는 NEW)
-  achievementsAt: Record<string, { date: string; life: number }>; // 언제, 몇 번째 생에서 얻었나
+  achievementsAt: Record<string, { date: string; life: number; seed?: number }>; // 언제, 몇 번째 생에서 얻었나 (seed: 생 도중에 얻었으면 그 생)
 }
 
 export interface Settings {
@@ -68,7 +72,7 @@ export interface SaveData {
   codex: Codex;
   history: LifeRecord[]; // 최근 생애가 앞
   /** 다회차: 도시에 누적된 상태(world_*), 지난 생 (fragmentsSpent는 옛 저장 호환용, 더는 쓰지 않음) */
-  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number };
+  meta: { world: string[]; lastLife?: { name: string; contractor: ContractorKind; ending: EndingId }; fragmentsSpent: number; ranks?: number; thread?: EndingId };
 }
 
 const defaults = (): SaveData => ({
@@ -158,17 +162,23 @@ export function recordLife(data: SaveData, s: LifeState): LifeRecord {
   const days = new Set([rec.daily, ...data.history.map((h) => h.daily)].filter((d): d is string => !!d));
   const ctx = { s, endingsSeen: data.codex.endings, contractorsMet: data.codex.contractors, lineageDepth: depth, eventsSeen: data.codex.events, dailyStreak: rec.daily ? dailyStreak(days, rec.daily) : 0 };
   const fresh = ACHIEVEMENTS.filter((a) => !data.codex.achievements.includes(a.id) && a.test(ctx)).map((a) => a.id);
-  if (fresh.length) {
-    rec.achievements = fresh;
-    add(data.codex.achievements, fresh);
-    for (const id of fresh) data.codex.achievementsAt[id] = { date: rec.date, life: data.history.length + 1 };
-  }
+  add(data.codex.achievements, fresh);
+  for (const id of fresh) data.codex.achievementsAt[id] = { date: rec.date, life: data.history.length + 1 };
+  // 엔딩 카드의 '새로 얻은 업적': 생 도중에 바로 얻은 것까지
+  const midLife = Object.entries(data.codex.achievementsAt).filter(([id, at]) => at.seed === s.seed && !fresh.includes(id)).map(([id]) => id);
+  if (midLife.length + fresh.length) rec.achievements = [...midLife, ...fresh];
   data.history = [rec, ...data.history].slice(0, HISTORY_MAX);
   data.history.forEach((h, i) => i >= STORY_KEEP && delete h.story);
   // 도시에 남는 것: 다음 생들의 하이델이 달라진다
   const leaves: Partial<Record<EndingId, string>> = { ruin: 'world_ruined', savior: 'world_sealed', severance: 'world_severance', throne: 'world_throne', royal_last: 'world_kingless', risette_swap: 'world_risette_swap', risette_empty: 'world_risette_empty', risette_hanged: 'world_risette_hanged', dominion: 'world_throne', rampage: 'world_ruined', calamity_seal: 'world_sealed', conquest: 'world_throne', ancient_first: 'world_first_pact', ancient_well: 'world_well_eye', ancient_ruin: 'world_kaldeon' };
   const w = leaves[rec.ending];
-  if (w && !data.meta.world.includes(w)) data.meta.world.push(w);
+  if (w && !data.meta.world.includes(w)) {
+    data.meta.world.push(w);
+    rec.worldLeft = w;
+  }
+  // 실마리: 아직 닿지 못한 결말 하나를 다음 생의 꿈으로 넘긴다
+  const unseen = THREAD_ENDINGS.filter((e) => !data.codex.endings.includes(e));
+  data.meta.thread = rec.thread = unseen.length ? unseen[s.seed % unseen.length] : undefined;
   data.meta.lastLife = { name: rec.erased ? '이름 없는 자' : rec.name, contractor: rec.contractor, ending: rec.ending };
   return rec;
 }
@@ -182,6 +192,23 @@ export function load(): SaveData {
   }
 }
 
+/** 생 도중 판정: live 업적 중 조건을 채운 것을 바로 얻는다. 새로 얻은 id를 돌려준다 (저장은 부르는 쪽에서) */
+export function unlockLive(data: SaveData, s: LifeState): string[] {
+  const ctx = {
+    s,
+    endingsSeen: data.codex.endings,
+    contractorsMet: [...new Set([...data.codex.contractors, s.contractor.kind])],
+    lineageDepth: 1,
+    eventsSeen: [...new Set([...data.codex.events, ...s.seen])],
+    dailyStreak: 0,
+  };
+  const fresh = ACHIEVEMENTS.filter((a) => a.live && !data.codex.achievements.includes(a.id) && a.test(ctx)).map((a) => a.id);
+  const date = new Date().toISOString();
+  data.codex.achievements.push(...fresh);
+  for (const id of fresh) data.codex.achievementsAt[id] = { date, life: data.history.length + 1, seed: s.seed };
+  return fresh;
+}
+
 /** 업적이 생기기 전에 쌓인 기록으로도 얻을 수 있는 업적은 불러올 때 채워 준다 */
 function backfill(data: SaveData): SaveData {
   const got = data.codex.achievements;
@@ -190,6 +217,7 @@ function backfill(data: SaveData): SaveData {
   give('five_shadows', ['demon', 'wraith', 'spirit', 'godRemnant', 'hungry'].every((k) => data.codex.contractors.includes(k)));
   give('nine_shadows', BASIC_KINDS.every((k) => data.codex.contractors.includes(k)));
   give('collector', data.codex.endings.length >= 8);
+  give('nine_secrets', SECRET_IDS.every((id) => data.codex.events.includes(id)));
   return data;
 }
 

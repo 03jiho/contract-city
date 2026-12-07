@@ -172,6 +172,9 @@ export const UI = {
   achSummary: (total: number, got: number, hidden: number) => `${total}개 중 ${got}개 · 숨겨진 업적 ${hidden}개`,
   achFilter: { all: '전체', got: '달성', locked: '미달성' } as Record<'all' | 'got' | 'locked', string>,
   achFresh: '새로 얻은 업적',
+  achGot: '업적 달성',
+  // 이름이 지워진 채 왕좌에 앉았을 때: 왕좌 결말의 '이후 도시에 남은 것'을 대신한다
+  namelessThrone: '새 왕의 이름은 어떤 장부에도 적히지 않았다. 새로 찍은 은화에는 왕의 이름 대신 빈 테두리만 새겨졌다. 사람들은 그 왕을 이름 없는 왕이라 불렀고, 계약소는 모든 장부의 첫 줄을 비워 두었다.',
   achHiddenDesc: '아직 장부에 적히지 않은 일',
   achNone: '보여 줄 업적이 없다.',
   nthLife: (n: number) => `${n}번째 생`,
@@ -300,6 +303,11 @@ export const UI = {
   bloodPaid: (years: number, age: number, now: number) => `피로 썼다. 정산의 날이 ${years}년 앞당겨졌다 ${age > now ? `(정산 예정 ${age}세 무렵)` : '(정산의 날이 이미 닥쳤다)'}`,
   // 노년기에 들어서면 장부의 마지막 장이 귀띔한다: 정산 말고 열려 있는 끝이 몇 갈래인가, 없다면 노려 볼 만한 끝 하나
   elderPaths: (n: number) => `장부의 마지막 장이 저절로 펼쳐졌다. 정산 말고도 길이 ${['한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'][n - 1] ?? n} 갈래 나 있었다. 남은 해 동안 그 길들이 지워질 수도, 늘어날 수도 있다.`,
+  nextLife: '다음 생에 남는 것',
+  threadLine: (name: string, hint: string) => `실마리 · 다음 생의 장년기에 '${name}'의 꿈을 꾸게 된다. ${hint}`,
+  worldLeftLine: (w: string) => `도시에 남은 것 · ${({ world_ruined: '무너진 첨탑. 다음 생의 하이델은 반쯤 부서진 채 다시 세워지고 있을 것이다.', world_sealed: '우물 바닥의 이름 없는 봉인. 다음 생의 사람들은 그 앞에 등불을 켤 것이다.', world_severance: '끊어진 계약 하나. 해방회는 더 이상 지하에 숨지 않을 것이다.', world_throne: '동전에 새겨진 얼굴. 다음 생의 사람들은 그 얼굴로 빵을 살 것이다.', world_kingless: '비어 있는 왕좌. 다음 생의 은화에는 새길 얼굴이 없을 것이다.' } as Record<string, string>)[w] ?? '이 생의 흔적. 다음 생의 하이델은 조금 달라져 있을 것이다.'}`,
+  progressLine: (e: [number, number], a: [number, number], c: [number, number]) => `모은 것 · 결말 ${e[0]}/${e[1]} · 업적 ${a[0]}/${a[1]} · 만난 계약체 ${c[0]}/${c[1]}`,
+  midOnly: (hint: string) => `서른다섯 번째 겨울, 장부 한 장이 바람에 저절로 넘어갔다. 빈 칸 아래로 희미한 글씨가 비쳤다. "${hint}" 아직 늦지 않았다는 뜻인지도 몰랐다.`,
   elderOnly: (hint: string) => `장부의 마지막 장이 저절로 펼쳐졌다. 아직 정산 한 줄뿐이었다. 그 아래 희미한 글씨가 비쳤다. "${hint}"`,
   reckoningEarly: '장부의 마지막 줄이 찼다. 여든을 다 채우지는 못했다. 피로 쓴 것들과 이곳의 삶이 그만큼의 해를 가져갔다.',
   lifespanLabel: '정산 예정',

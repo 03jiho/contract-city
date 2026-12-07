@@ -17,7 +17,7 @@ export const BALANCE = {
   /** 재능(계약 등급) 1~6 출현 가중치. 6 = 규격 외(이레귤러). 계층과 무관하게 정해진다 */
   gradeWeights: [28, 28, 22, 13, 7, 2],
   /** 이벤트 뒤에 붙는 분위기 한 줄 개수 [최소, 최대] */
-  fillersBetween: [0, 2] as [number, number], // 한 줄마다 한 해씩 흐른다
+  fillersBetween: [0, 1] as [number, number], // 한 줄마다 한 해씩 흐른다
 
   // 칭호
   maxTitles: 2,

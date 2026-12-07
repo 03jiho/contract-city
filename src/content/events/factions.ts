@@ -152,7 +152,7 @@ export const factions: EventDef[] = [
   {
     id: 'fi_2',
     stage: ['youngAdult', 'midlife'],
-    when: { flags: ['faction_inspectors', 'insp_1', 'met_friend'], notFlags: ['insp_2'] },
+    when: { flags: ['faction_inspectors', 'insp_1', 'met_friend'], notFlags: ['insp_2', 'friend_gone', 'friend_taken', 'lost_friend'] },
     weight: 60,
     text: '해방회 소탕 명령이 내려왔다. 명단 맨 위에 익숙한 이름이 있었다. {friend}. 어린 시절 함께 골목을 뛰어다니던 그 이름이었다.\n\n"자네가 그를 안다지. 직접 데려오게." 상관이 말했다.',
     choices: [
@@ -162,10 +162,10 @@ export const factions: EventDef[] = [
     ],
   },
   {
-    // 친구를 만난 적이 없는 생: 명단 맨 위에는 옛 스승이 있다
+    // 친구를 잃었거나 만난 적 없는 생: 명단 맨 위에는 옛 스승이 있다
     id: 'fi_2b',
     stage: ['youngAdult', 'midlife'],
-    when: { flags: ['faction_inspectors', 'insp_1'], notFlags: ['insp_2', 'met_friend'] },
+    when: { flags: ['faction_inspectors', 'insp_1'], notFlags: ['insp_2'], any: [{ notFlags: ['met_friend'] }, { flags: ['friend_gone'] }, { flags: ['friend_taken'] }, { flags: ['lost_friend'] }] },
     weight: 60,
     text: '해방회 소탕 명령이 내려왔다. 명단 맨 위에 익숙한 이름이 있었다. {name}에게 글을 가르쳐 준 골목의 늙은 필경사였다. 그가 해방회의 전단을 베껴 쓰고 있었다.\n\n"자네가 그를 안다지. 직접 데려오게." 상관이 말했다.',
     choices: [

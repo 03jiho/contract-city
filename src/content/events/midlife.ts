@@ -123,4 +123,52 @@ export const midlife: EventDef[] = [
       '거울 속 얼굴이 조금씩 낯설어졌다. 웃는 모양이 {contractor}의 웃음을 닮아가고 있었다.',
     effects: { traits: { cold: 3 } },
   },
+  // ── 장년기의 갈림길: 정산 말고 다른 끝으로 이어지는 문
+  {
+    id: 'm2_arven_barge',
+    stage: 'midlife',
+    when: { notFlags: ['arven_contact'] },
+    weight: 12,
+    text: '강가에 낯선 깃발을 단 거룻배가 닿았다. 아르벤에서 소금을 싣고 온 배였다. 선원들의 발치에는 그림자가 하나씩뿐이었다. 그런데도 다들 웃고 있었다.',
+    choices: [
+      { text: '선원에게 국경 너머의 삶을 묻는다', hint: HINT, effects: { traits: { suspicion: 3, impulse: 3 }, flags: ['arven_contact'] }, result: '선원은 소금 자루에 걸터앉아 한참을 이야기했다. 장부 없는 도시, 대가 없는 아침. 헤어질 때 선원이 말했다. "건너고 싶으면 다음 배를 찾으시오. 늘 한 자리는 비워 두니까."' },
+      { text: '계약소에 수상한 배가 왔다고 알린다', effects: { traits: { ambition: 4, compassion: -3 } }, result: '이튿날 배는 묶인 채 불탔다. 계약소는 {name:을} 장부에 "협조적"이라고 적었다.' },
+      { text: '멀리서 보기만 한다', effects: { traits: { devotion: 2 } }, result: '배는 사흘 뒤 떠났다. {name:은} 그 깃발이 강 끝에서 사라질 때까지 서 있었다.' },
+    ],
+  },
+  {
+    id: 'm2_alley_flood',
+    stage: 'midlife',
+    when: { rankMax: 5, notFlags: ['hometown_hero'] },
+    weight: 12,
+    text: '장마가 길었다. 우물 쪽 골목이 허리까지 잠겼다. 계약소의 구조선은 금빛 회랑부터 돌았다. 아래쪽 골목에는 끝내 오지 않았다.',
+    choices: [
+      { text: '{contractor}의 힘을 빌려 골목 사람들을 끌어낸다', hint: HINT, effects: { traits: { compassion: 6, impulse: 3 }, toll: 8, flags: ['hometown_hero'] }, result: '사흘 밤을 물속에서 보냈다. 열여섯 명을 끌어냈다. 물이 빠진 뒤 골목 사람들은 {name}의 이름을 부르기 시작했다. 계약소의 이름보다 먼저.' },
+      { text: '내 집 식구부터 지킨다', effects: { traits: { devotion: 4, cold: 2 } }, result: '집은 지켰다. 옆집 창문이 물에 잠기는 것을 지붕 위에서 보았다.' },
+      { text: '구조선을 회랑에서 빼돌린다', effects: { traits: { impulse: 5, suspicion: 3 }, toll: 4, rank: -1 }, result: '배 한 척이 골목으로 왔다. 회랑에서는 도둑을 찾는다는 방이 붙었다. 얼굴 그림은 다행히 하나도 닮지 않았다.' },
+    ],
+  },
+  {
+    id: 'm2_heir_question',
+    stage: 'midlife',
+    when: { flags: ['has_heir'] },
+    weight: 14,
+    text: '아이가 저녁상 앞에서 물었다. "{contractor:은} 나중에 나한테 와?" 숟가락을 든 손이 멈췄다. {contractor:은} 식탁 밑에서 아무 소리도 내지 않았다.',
+    choices: [
+      { text: '"네가 원하면, 그렇게 되도록 해 볼게."', hint: HINT, effects: { traits: { devotion: 5, compassion: 3 } }, result: '아이는 고개를 끄덕이고 다시 밥을 먹었다. {contractor:은} 그날 밤 아이의 방문 앞에서 오래 머물렀다.' },
+      { text: '"그림자는 내가 데리고 간다."', effects: { traits: { cold: 4, suspicion: 2 } }, result: '아이는 더 묻지 않았다. 그날 이후로 아이는 {name}의 그림자 쪽으로 잘 다가오지 않았다.' },
+    ],
+  },
+  {
+    id: 'm2_shadow_memory',
+    stage: 'midlife',
+    when: { affinityMin: 45 },
+    weight: 12,
+    text: '{contractor:이} 처음으로 자기 기억을 보여 주겠다고 했다. {name}을 만나기 전, 오래전 다른 주인들의 기억이었다. "보고 나면 돌아가지 못한다."',
+    choices: [
+      { text: '본다', hint: HINT, effects: { traits: { devotion: 4 }, affinity: 10, toll: 5 }, result: '수십 개의 생이 한꺼번에 밀려들었다. 모두 같은 장면에서 끝났다. 정산의 날. 깨어났을 때 {contractor:이} 처음으로 {name}의 손을 잡고 있었다.' },
+      { text: '대신 네 이름을 내놓으라고 한다', effects: { traits: { cold: 4, ambition: 3 }, dominance: 12 }, result: '{contractor:은} 한참을 망설였다. 그리고 이름의 첫 글자만 알려 주었다. 그 한 글자만으로도 그것은 {name}의 말을 조금 더 듣게 되었다.' },
+      { text: '보지 않는다', effects: { traits: { suspicion: 3 } }, result: '{contractor:은} 고개를 끄덕였다. 실망한 것 같기도, 안도한 것 같기도 했다.' },
+    ],
+  },
 ];

@@ -20,7 +20,8 @@ import { showOath } from './oath';
 import { setMood, play as sfx, soundControl } from './sound';
 import { omenToSpectacle, showSpectacle, type SpectacleOpts } from './spectacle';
 import { showAppraisal } from './appraisal';
-import { recordLife, save, type SaveData } from './storage';
+import { recordLife, save, unlockLive, type SaveData } from './storage';
+import { ACHIEVEMENT_BY_ID, ACHIEVEMENTS } from '../content/achievements';
 
 const SPEEDS = [1, 2, 4, 8];
 const YEAR_MS = 4000; // 1배속에서 한 해가 흐르는 시간 (사건이 없는 해도 이만큼 흐른다)
@@ -188,7 +189,22 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   // ── 저장·조작 상태
   function persist() {
     data.current = s.ending ? null : s;
+    if (!s.ending) achToast(unlockLive(data, s)); // 결말에서는 recordLife가 판정해 엔딩 카드에 보여 준다
     save(data);
+  }
+  /** 생 도중에 얻은 업적: 화면 위에 잠깐 띄운다 */
+  const toasts = el('div', 'ach-toasts');
+  toasts.setAttribute('aria-live', 'polite');
+  app.append(toasts);
+  function achToast(ids: string[]) {
+    for (const id of ids) {
+      const a = ACHIEVEMENT_BY_ID.get(id);
+      if (!a) continue;
+      const t = el('div', 'ach-toast');
+      t.append(el('span', 'ach-toast-k', UI.achGot), el('span', 'ach-toast-n', a.name));
+      toasts.append(t);
+      setTimeout(() => t.remove(), 4500);
+    }
   }
 
   function syncControls() {
@@ -288,7 +304,9 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
       save(data);
       const actions: [string, () => void, boolean?][] = [[UI.codex, () => exit('codex')], [UI.replayFate, () => exit('replay')], [UI.again, () => exit(), true]];
       if (s.ending === 'inheritance') actions.splice(1, 0, [UI.heirContinue, () => exit('heir'), true]);
-      const panel = cardPanel(rec, actions);
+      const { endings, achievements, contractors } = data.codex;
+      const progress = UI.progressLine([endings.length, Object.keys(ENDINGS).length], [achievements.length, ACHIEVEMENTS.length], [contractors.length, Object.keys(CONTRACTORS).length]);
+      const panel = cardPanel(rec, actions, progress);
       // 버튼 줄은 결말 글 전체에 걸쳐 화면 아래에 붙도록 카드 묶음 밖(결말 칸 바로 아래)으로 뺀다
       current.append(panel, panel.querySelector('.card-actions')!);
     }

@@ -257,9 +257,26 @@ export async function shareCard(canvas: HTMLCanvasElement, r: LifeRecord) {
 }
 
 /** 카드 이미지 + 버튼 묶음. 엔딩 화면과 생애 기록에서 같이 쓴다. */
-export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void, primary?: boolean][]): HTMLElement {
+export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void, primary?: boolean][], progress?: string): HTMLElement {
   const wrapEl = document.createElement('div');
   wrapEl.className = 'card-panel';
+  let nextBox: HTMLElement | null = null;
+  // 다음 생에 남는 것: 결말 화면에서만 (progress가 있을 때). 다시 태어날 이유를 눈에 보이게
+  if (progress) {
+    const box = document.createElement('section');
+    box.className = 'next-life';
+    const line = (cls: string, t: string) => {
+      const p = document.createElement('p');
+      p.className = cls;
+      p.textContent = t;
+      box.append(p);
+    };
+    line('nl-head', UI.nextLife);
+    if (r.worldLeft) line('nl-item', UI.worldLeftLine(r.worldLeft));
+    if (r.thread) line('nl-item', UI.threadLine(ENDINGS[r.thread].name, ENDINGS[r.thread].lockedHint ?? ''));
+    line('nl-item nl-dim', progress);
+    nextBox = box;
+  }
   // 이 생에서 일어난 일: 긴 기록을 거슬러 읽지 않아도 한눈에
   if (r.summary?.length) {
     const box = document.createElement('section');
@@ -297,6 +314,7 @@ export function cardPanel(r: LifeRecord, actions: [label: string, fn: () => void
     }
     wrapEl.append(got);
   }
+  if (nextBox) wrapEl.append(nextBox); // 이 생의 정리를 다 읽은 뒤에
   if (r.rankHistory?.length) wrapEl.append(lifeGraph(r));
   if (r.bondHistory?.length) wrapEl.append(bondGraph(r));
   const canvas = drawCard(r);

@@ -190,7 +190,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ledger-head::after { content: ''; flex: 1; height: 1px; background: var(--rule-2); }
 .ledger { list-style: none; margin: 0; padding: 0; max-width: 44rem; }
 .l-row { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.9rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
-.l-age { padding-top: 0.25rem; font-size: 0.74rem; color: var(--faint); }
+.l-age { padding-top: 0.2rem; font-size: 0.86rem; color: var(--dim); }
 .l-body { min-width: 0; }
 .l-text { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1rem; line-height: 1.75; color: var(--ink); }
 .l-pick { margin: 0.5rem 0 0.15rem; font-size: 0.9rem; font-weight: 700; color: var(--seal-ink); }
@@ -1472,3 +1472,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .intro-panel.brief .intro-more { margin-top: 1rem; font-size: 0.82rem; color: var(--dim); }
 .reveal-note { margin: 0 auto 1rem; max-width: 32rem; font-size: 0.82rem; line-height: 1.6; color: var(--voice); }
 .home-first { margin: 0.4rem 0 0; text-align: center; font-size: 0.82rem; color: var(--dim); }
+
+/* 생 도중에 얻은 업적: 화면 위 가운데에 잠깐 떴다가 사라진다 (ui/game.ts achToast) */
+.ach-toasts { position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 45; display: grid; gap: 0.4rem; pointer-events: none; }
+.ach-toast { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.55rem 1rem; background: var(--paper); border: 1px solid var(--rule-2); border-left: 2px solid var(--voice); box-shadow: 0 6px 24px rgb(0 0 0 / 0.45); animation: ach-toast 4.5s ease forwards; }
+.ach-toast-k { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--voice); }
+.ach-toast-n { font-size: 0.95rem; color: var(--ink); }
+@keyframes ach-toast { 0% { opacity: 0; transform: translateY(-6px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ach-toast { animation: none; } }
+.next-life { margin: 0 0 0.6rem; padding: 0.6rem 0.8rem; border: 1px solid var(--rule-2); border-left: 2px solid var(--voice); background: var(--paper); }
+.nl-head { margin: 0 0 0.3rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--voice); }
+.nl-item { margin: 0.2rem 0; font-family: var(--serif); font-size: 0.88rem; line-height: 1.6; color: var(--ink); }
+.nl-dim { font-family: var(--sans); font-size: 0.78rem; color: var(--dim); }

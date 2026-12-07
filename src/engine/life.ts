@@ -6,6 +6,7 @@ import { bondLine, ENDINGS, FINAL_EVENT, LEGACY_LINES, SETTLEMENT_LINES } from '
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { GUARD_EVENTS } from '../content/guards';
+import { THREAD_ENDINGS } from '../content/events/threads';
 import { NAMES } from '../content/names';
 import { MAX_RANK, RANKS } from '../content/ranks';
 import { voiceOf } from '../content/voices';
@@ -33,6 +34,7 @@ export const ENGINE_FLAGS = [
   'met_friend', 'met_rival', 'met_love', 'color_returned', 'replayed', 'daily', 'bloodline', 'crowned', 'era_ancient',
   'world_first_pact', 'world_well_eye', 'world_kaldeon', 'era_royal', 'world_kingless',
   'era_risette', 'world_risette_swap', 'world_risette_empty', 'world_risette_hanged',
+  ...THREAD_ENDINGS.map((e) => `thread_${e}`),
 ];
 
 /** 비밀 이름: 이 이름으로 태어나면 천 년 전, 아직 하이델이라 불리지 않던 도시에서 첫 계약자의 생을 산다 */
@@ -334,7 +336,7 @@ function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.guard = null;
   const e = ENDINGS[id];
   const abandoned = s.flags.includes('abandoned'); // 떠난 계약체는 작별 인사를 하러 오지 않는다
-  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || withSettlementLine(s, id, e.text), epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : bondLine(s.contractor.kind, bondOf(s))]
+  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || withSettlementLine(s, id, e.text), epilogue(s).join(' '), id === 'throne' && s.flags.includes('name_erased') ? UI.namelessThrone : e.aftermath, abandoned ? UI.noFarewell : bondLine(s.contractor.kind, bondOf(s))]
     .filter(Boolean)
     .join('\n\n');
   log(s, 'ending', fill(s, text));
@@ -594,6 +596,14 @@ function elderWhisper(s: LifeState) {
   if (hints.length) log(s, 'filler', UI.elderOnly(hints[s.seed % hints.length]));
 }
 
+/** 장년기 문턱: 아직 닫힌 결말 하나의 길을 미리 비춘다 (남은 스무 해 동안 걸어 볼 수 있게). 실마리가 있는 생은 꿈이 대신한다 */
+function midWhisper(s: LifeState) {
+  if (s.flags.some((f) => f.startsWith('thread_'))) return;
+  const closed = (FINAL_EVENT.choices ?? []).filter((c) => c.effects?.ending && c.effects.ending !== 'settlement' && !matches(s, c.when));
+  const hints = closed.map((c) => ENDINGS[c.effects!.ending!].lockedHint).filter((h): h is string => !!h);
+  if (hints.length) log(s, 'filler', UI.midOnly(hints[(s.seed >>> 4) % hints.length]));
+}
+
 export function step(s: LifeState): StepResult {
   if (s.ending) return 'ending';
   if (s.awaiting) return 'choice';
@@ -638,7 +648,9 @@ export function step(s: LifeState): StepResult {
     s.age = STAGES[s.stageIndex].ageMin;
     log(s, 'stage', STAGES[s.stageIndex].name);
     speak(s, refresh(s));
-    if (s.stageIndex === STAGES.length - 1 && !isAncient(s) && !isRoyal(s) && !isRisette(s)) elderWhisper(s);
+    const now = !isAncient(s) && !isRoyal(s) && !isRisette(s);
+    if (s.stageIndex === STAGES.length - 1 && now) elderWhisper(s);
+    if (STAGES[s.stageIndex].id === 'midlife' && now) midWhisper(s);
     const toll = BALANCE.stageToll[s.stageIndex] * (BALANCE.gradeTollBase + BALANCE.gradeTollStep * s.contractor.grade);
     return payToll(s, toll) ?? 'continue';
   }
