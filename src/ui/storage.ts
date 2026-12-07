@@ -207,6 +207,16 @@ export function exportSave(data: SaveData) {
  * 기록 불러오기: 내보낸 파일을 골라 지금 기록을 덮어쓴다.
  * 남이 보낸 파일일 수도 있으므로 크기·형식·버전을 확인하고, 덮어쓰기 전에 묻는다.
  */
+/** 기록 지우기: 모든 생·도감·업적·설정을 지운다. 확인을 받은 경우에만 */
+export function clearSave(confirmText: string, onDone: () => void) {
+  if (!window.confirm(confirmText)) return;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // 저장소 접근 불가: 지울 것도 없다
+  }
+  onDone();
+}
 export function importSave(messages: { confirm: (lives: number) => string; invalid: string }, onDone: () => void) {
   const input = document.createElement('input');
   input.type = 'file';

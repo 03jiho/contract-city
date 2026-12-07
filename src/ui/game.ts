@@ -853,7 +853,12 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
     clearTimeout(timer);
     clearTimeout(autoTimer);
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('visibilitychange', onHidden);
     onExit(to);
+  }
+  // 다른 탭·앱으로 가면 멈춘다 (안 보는 사이 글이 넘어가거나 자동 결정이 고르지 않게). 돌아와도 멈춘 채로 둔다
+  function onHidden() {
+    if (document.hidden && !paused && !done) togglePause();
   }
 
   pauseBtn.onclick = togglePause;
@@ -866,6 +871,7 @@ export function startGame(root: HTMLElement, s: LifeState, data: SaveData, onExi
   };
   exitBtn.onclick = () => exit(); // 진행 상황은 이미 저장돼 있다
   document.addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', onHidden);
 
   syncControls();
   persist();

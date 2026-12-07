@@ -10,7 +10,7 @@ import { TITLES } from '../content/titles';
 import { endingEra, josa } from '../engine/life';
 import type { ContractorKind, EndingId, Era } from '../engine/types';
 import { cardPanel } from './endingCard';
-import { exportSave, importSave, save, type LifeRecord, type SaveData } from './storage';
+import { clearSave, exportSave, importSave, save, type LifeRecord, type SaveData } from './storage';
 import { backdrop, type CodexTab } from './title';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
@@ -115,7 +115,9 @@ export function showCodex(root: HTMLElement, data: SaveData, onBack: () => void,
     exp.onclick = () => exportSave(data);
     const imp = el('button', 'btn', UI.importSave);
     imp.onclick = () => importSave({ confirm: UI.importConfirm, invalid: UI.importInvalid }, () => location.reload());
-    tools.append(exp, imp);
+    const clr = el('button', 'btn btn-danger', UI.clearSave);
+    clr.onclick = () => clearSave(UI.clearConfirm(history.length), () => location.reload());
+    tools.append(exp, imp, clr);
     into.append(tools);
     if (history.length >= 2) into.append(lifeStats());
     into.append(lineage(history));

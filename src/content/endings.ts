@@ -2,7 +2,7 @@
 //   - 정산의 날(FINAL_EVENT)에 조건을 만족한 엔딩만 선택지로 나온다. 정산은 조건이 없어 항상 고를 수 있다.
 //   - final: false 인 엔딩(봉인, 무너진 도시)은 히든 사건 도중에만 도달한다.
 //   - 엔딩마다 전면 연출(art·epitaph·rarity)과 회고(epilogue: 계층의 여정, 혈서, 가장 아끼던 것, 남긴 흔적)가 붙는다.
-import type { BondStage, ContractorKind, EndingDef, EndingId, EventDef } from '../engine/types';
+import type { BondStage, ContractorKind, EndingDef, EndingId, EventDef, LifeState } from '../engine/types';
 
 export const ENDINGS: Record<EndingId, EndingDef> = {
   settlement: {
@@ -432,7 +432,21 @@ const BOND_LINES: Record<ContractorKind, Record<BondStage, string>> = {
 };
 export const bondLine = (kind: ContractorKind, bond: BondStage) => BOND_LINES[kind][bond];
 
-export const RARITY_NAMES = { common: '흔한 결말', uncommon: '드문 결말', rare: '희귀한 결말', legendary: '전설의 결말' } as const;
+/**
+ * 정산 결말의 가운데 한 줄: 가장 흔한 결말이라 매번 같은 장면이 되지 않게, 그 생에 맞는 줄을 끼운다.
+ * 맞는 것이 여럿이면 시드로 하나를 고른다. 하나도 없으면 원문 그대로.
+ */
+export const SETTLEMENT_LINES: [when: (s: LifeState) => boolean, line: string][] = [
+  [(s) => s.lastWords === 0, '손바닥의 세 줄은 모두 검게 말라 있었다. {contractor:은} 그 자국을 손끝으로 한 번 쓸었다. 셈은 정확했다.'],
+  [(s) => s.lastWords >= 3, '{contractor:은} 한 번도 쓰이지 않은 혈서 세 줄을 오래 내려다보았다. "끝까지 아꼈군. 무엇을 위해서였지?"'],
+  [(s) => s.affinity >= 70, '장부를 덮기 전에, {contractor:은} {name}의 손을 잠깐 쥐었다. 계약서 어디에도 없는 일이었다.'],
+  [(s) => s.dominance >= 70, '{contractor:은} 마지막 줄을 적기 전에 {name:을} 한 번 쳐다보았다. 허락을 구하는 눈이었다. 평생 그래 왔듯이.'],
+  [(s) => s.district === 'well', '우물 바닥에서 올라온 따뜻한 바람이 장부를 한 장 넘겼다. 우물 사람들은 그 바람을 배웅이라고 불렀다.'],
+  [(s) => s.district === 'gilded', '회랑의 종이 정오를 쳤다. 연회장은 시끄러웠고, 그 방의 문을 두드리는 사람은 아무도 없었다.'],
+  [(s) => s.losses.length >= 4, '{contractor:은} 이미 걷어 간 것들의 목록을 소리 내어 읽었다. 하나하나가 {name}에게는 한 시절이었다.'],
+];
+
+export const RARITY_NAMES = { common: '장부의 끝', uncommon: '드문 결말', rare: '희귀한 결말', legendary: '전설의 결말' } as const;
 
 /** 회고에 들어갈 "남긴 흔적" (위에서부터 우선, 최대 2개) */
 export const LEGACY_LINES: [flag: string, line: string][] = [

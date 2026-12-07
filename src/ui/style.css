@@ -659,6 +659,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .ctrl .btn { padding: 0.3rem 0.55rem; font-size: 0.78rem; }
 }
 /* 도감 기록 옮기기 · 표지 도구 · 오늘의 운명 */
+.btn-danger { border-color: var(--seal-dim); color: var(--seal-ink); }
 .codex-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
 .cover-tools { position: fixed; top: 1rem; right: 1rem; z-index: 50; display: flex; gap: 0.4rem; align-items: start; }
 .cover-tools .cover-sound { position: static; }

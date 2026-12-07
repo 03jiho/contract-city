@@ -213,6 +213,8 @@ export const UI = {
   } as Record<string, string>,
   exportSave: '기록 내보내기',
   importSave: '기록 불러오기',
+  clearSave: '기록 지우기',
+  clearConfirm: (n: number) => `지난 생애 ${n}개와 도감, 업적, 진행 중인 생이 모두 사라집니다. 되돌릴 수 없습니다. 필요하면 먼저 「기록 내보내기」로 저장해 두세요. 정말 지울까요?`,
   importConfirm: (n: number) => `이 파일의 기록(지난 생애 ${n}개)으로 지금 기록을 덮어씁니다. 지금 기록은 사라집니다. 계속할까요?`,
   importInvalid: '불러올 수 없는 파일입니다. 이 게임의 「기록 내보내기」로 만든 파일인지 확인해 주세요.',
   dailyStart: (date: string) => `오늘의 운명 · ${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일`,

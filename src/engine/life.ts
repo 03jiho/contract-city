@@ -2,7 +2,7 @@
 // 상태는 제자리에서 수정한다(mutate). UI는 매 step 뒤 state.log의 새 항목만 그리면 된다.
 import { BALANCE, STAGES } from '../content/balance';
 import { BASIC_KINDS, CONTRACTORS, GRADE_NAMES } from '../content/contractors';
-import { bondLine, ENDINGS, FINAL_EVENT, LEGACY_LINES } from '../content/endings';
+import { bondLine, ENDINGS, FINAL_EVENT, LEGACY_LINES, SETTLEMENT_LINES } from '../content/endings';
 import { EVENTS, FILLERS } from '../content/events';
 import { DISTRICT_TEMPERAMENT, FAMILIES, familyOf } from '../content/families';
 import { GUARD_EVENTS } from '../content/guards';
@@ -319,13 +319,22 @@ export function epilogue(s: LifeState): string[] {
   return out;
 }
 
+/** 정산 결말이면 첫 문단 뒤에 그 생에 맞는 한 줄을 끼운다 (content/endings.ts SETTLEMENT_LINES) */
+function withSettlementLine(s: LifeState, id: EndingId, text: string) {
+  if (id !== 'settlement') return text;
+  const fits = SETTLEMENT_LINES.filter(([when]) => when(s)).map(([, line]) => line);
+  if (!fits.length) return text;
+  const [first, ...rest] = text.split('\n\n');
+  return [first, fits[s.seed % fits.length], ...rest].join('\n\n');
+}
+
 function finish(s: LifeState, id: EndingId, early = false): StepResult {
   s.ending = id;
   s.awaiting = null;
   s.guard = null;
   const e = ENDINGS[id];
   const abandoned = s.flags.includes('abandoned'); // 떠난 계약체는 작별 인사를 하러 오지 않는다
-  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || e.text, epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : bondLine(s.contractor.kind, bondOf(s))]
+  const text = [early ? UI.earlyDeath : '', (abandoned && e.abandonedText) || withSettlementLine(s, id, e.text), epilogue(s).join(' '), e.aftermath, abandoned ? UI.noFarewell : bondLine(s.contractor.kind, bondOf(s))]
     .filter(Boolean)
     .join('\n\n');
   log(s, 'ending', fill(s, text));
