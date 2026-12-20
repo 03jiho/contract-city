@@ -3,7 +3,7 @@
 // - 그 외 같은 출처 파일(/assets/*는 해시 이름): 캐시 우선 → 없으면 받아서 저장.
 // - 새 해시 파일(index-XXXXXXXX.js 등)을 저장하면 같은 이름의 옛 해시 파일은 지운다 (배포마다 쌓이지 않게).
 // 캐시 구조를 바꾸면 CACHE 이름의 숫자를 올릴 것. 옛 캐시는 activate에서 지운다.
-const CACHE = 'contract-city-v7';
+const CACHE = 'contract-city-v8';
 const HASHED = /^\/assets\/(.+)-[\w-]{8}\.(js|css)$/; // Vite의 해시 이름
 
 /** 방금 저장한 해시 파일과 이름·확장자가 같은 옛 파일을 캐시에서 지운다 */

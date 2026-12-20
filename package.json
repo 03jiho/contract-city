@@ -10,7 +10,7 @@
     "test": "vitest run",
     "check": "tsx scripts/check-content.ts",
     "sim": "tsx scripts/simulate.ts",
-    "icons": "tsx scripts/make-icons.ts",
+    "icons": "python scripts/make-icons.py",
     "deploy": "vercel deploy --prod",
     "deploy:cloudflare": "npm run build && wrangler deploy"
   },
